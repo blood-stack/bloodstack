@@ -1,0 +1,142 @@
+const $ = (s, root = document) => root.querySelector(s)
+const $$ = (s, root = document) => [...root.querySelectorAll(s)]
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+
+// The golden-ratio split from bitty's app/layout.blood, without its stacking rule.
+export function tiles(width, height, count) {
+  const out = []
+  let x = 0, y = 0, w = width, h = height
+  for (let i = 0; i < count; i++) {
+    if (i === count - 1) { out.push({ x, y, w, h }); break }
+    const vertical = i % 2 === 0
+    const part = Math.round((vertical ? w : h) * 0.618)
+    out.push(vertical ? { x, y, w: part, h } : { x, y, w, h: part })
+    if (vertical) { x += part; w -= part } else { y += part; h -= part }
+  }
+  return out
+}
+
+// One lit shape as a staggered screen of squares, like a printed halftone.
+function halftone(canvas, shape, { cx = .5, cy = .5, r = .36, step = 4, red = true } = {}) {
+  const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, R = r * h
+  c.clearRect(0, 0, w, h)
+  for (let row = 0, y = 0; y < h; row++, y += step) for (let x = row % 2 ? step / 2 : 0; x < w; x += step) {
+    let u = (x - cx * w) / R, v = (y - cy * h) / R, z = -1
+    if (shape === 'drop') { if (v < -1.75) continue; if (v < 0) { u /= 1 + v / 1.9; v *= .5 } }
+    const d = u * u + v * v
+    if (shape === 'ring') { const q = (Math.sqrt(d) - .68) / .32; if (q * q < 1) { z = Math.sqrt(1 - q * q); const l = Math.sqrt(d); u = u / l * q; v = v / l * q } }
+    else if (d < 1) z = Math.sqrt(1 - d)
+    if (z < 0) continue
+    let light = .16 + .84 * Math.max(0, -.5 * u - .6 * v + .62 * z)
+    if (shape === 'moon') for (const [a, b, s] of [[-.3, -.2, .26], [.35, .1, .2], [-.05, .5, .22], [.2, -.5, .13]]) { const q = Math.hypot(u - a, v - b) / s; if (q < 1) light *= .45; else if (q < 1.25) light *= 1.25 }
+    const side = step * Math.min(1.05, light * 1.1)
+    c.fillStyle = light > .93 ? '#ffe9e6' : red ? '#ea2a43' : '#d9d5cd'
+    c.fillRect(x - side / 2, y - side / 2, side, side)
+  }
+}
+
+function tabs(root) {
+  const all = $$('[role=tab]', root)
+  const pick = (i, focus) => all.forEach((tab, k) => {
+    tab.setAttribute('aria-selected', k === i)
+    tab.tabIndex = k === i ? 0 : -1
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = k !== i
+    if (focus && k === i) tab.focus()
+  })
+  all.forEach((tab, i) => {
+    tab.onclick = () => pick(i)
+    tab.onkeydown = e => {
+      const to = { ArrowRight: (i + 1) % all.length, ArrowLeft: (i + all.length - 1) % all.length, Home: 0, End: all.length - 1 }[e.key]
+      if (to !== undefined) { e.preventDefault(); pick(to, true) }
+    }
+  })
+  pick(0)
+}
+
+const demos = {
+  tiles(root) {
+    const box = $('.tiles', root), names = ['fish', 'nvim', 'git log', 'htop', 'ssh', 'tail', 'make', 'top']
+    let n = 3
+    const draw = () => {
+      while (box.children.length < n) box.append(el('span', { textContent: names[box.children.length] }))
+      while (box.children.length > n) box.lastChild.remove()
+      tiles(1000, 625, n).forEach((r, i) => Object.assign(box.children[i].style, { left: r.x / 10 + '%', top: r.y / 6.25 + '%', width: r.w / 10 + '%', height: r.h / 6.25 + '%' }))
+      const text = n === 1 ? '1 shell' : `${n} shells`
+      $('[role=status]', root).textContent = text
+      box.setAttribute('aria-label', text.replace(' ', ' tiled '))
+      $('[data-act=open]', root).disabled = n === 7
+      $('[data-act=close]', root).disabled = n === 1
+    }
+    $('[data-act=open]', root).onclick = () => { n++; draw() }
+    $('[data-act=close]', root).onclick = () => { n--; draw() }
+    draw()
+  },
+  files(root) {
+    const view = $('.preview', root), list = $('.list', root)
+    const files = {
+      'surface.png': () => { const c = el('canvas', { width: 300, height: 300 }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'A cratered moon'); halftone(c, 'moon', { r: .44, step: 5, red: false }); return c },
+      'flight.py': () => 'GRAVITY = 1.62\n\ndef step(self, burn):\n    self.speed += (\n        GRAVITY - burn)\n    self.height -= (\n        self.speed)',
+      'mission.json': () => '{\n  "crew": 2,\n  "target": "Moon"\n}',
+      'README.md': () => '# moon-lander\n\nLand softly.\nDo not run out\nof fuel.',
+    }
+    const pick = b => { $$('button', list).forEach(o => o.setAttribute('aria-pressed', o === b)); view.replaceChildren(files[b.textContent]()) }
+    for (const name in files) list.append(el('button', { textContent: name, onclick: e => pick(e.currentTarget) }))
+    pick(list.firstChild)
+  },
+  video(root) {
+    const reels = $$('canvas', root).map(canvas => ({ canvas, gap: 1000 / canvas.dataset.fps, last: 0 }))
+    const sprite = el('canvas', { width: 130, height: 150 })
+    halftone(sprite, 'drop', { cy: .62, r: .3, step: 5 })
+    const paint = (canvas, t) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 700, 150); c.drawImage(sprite, 285 + 285 * Math.sin(t / 700), 0) }
+    reels.forEach(r => paint(r.canvas, 0))
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    const run = now => { frame = requestAnimationFrame(run); for (const r of reels) if (now - r.last >= r.gap - 4) { r.last = now; paint(r.canvas, now) } }
+    new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) frame = requestAnimationFrame(run) }).observe(root)
+  },
+  session(root) {
+    const start = Date.now(), button = $('[data-act=drop]', root), status = $('[role=status]', root)
+    const tick = () => { const s = `up ${Math.floor((Date.now() - start) / 1000)} s`; $('[data-count=pc]', root).textContent = s; if (!('off' in root.dataset)) $('[data-count=phone]', root).textContent = s }
+    button.onclick = () => {
+      const off = root.toggleAttribute('data-off')
+      button.textContent = off ? 'reconnect' : 'drop the connection'
+      status.textContent = off ? 'phone gone. the shell on the PC keeps counting.' : 'phone attached again, to the same running shell.'
+      tick()
+    }
+    tick(); setInterval(tick, 1000)
+  },
+  approve(root) {
+    const list = $('.tasks', root), log = $('.log', root)
+    const say = text => { log.append(el('li', { textContent: text })); while (log.children.length > 5) log.firstChild.remove() }
+    for (const [task, agent] of [['fix-login', 'claude'], ['dark-mode', 'codex'], ['faster-search', 'opencode']]) {
+      const state = el('small', { textContent: `${agent}, checks passed` })
+      const button = el('button', { textContent: 'approve' })
+      button.setAttribute('aria-label', `approve ${task}`)
+      button.onclick = () => { say(`${task} approved by you`); say(`${task} merged`); state.textContent = `${agent}, merged`; button.disabled = true; button.textContent = 'merged' }
+      list.append(el('li', {}, el('div', {}, task, state), button)); say(`${task} ready`)
+    }
+  },
+  sync(root) {
+    const values = ['vim', 'nvim', 'helix', 'nano'], status = $('[role=status]', root), sides = $$('[data-side]', root)
+    let i = 0, timer
+    for (const side of sides) side.onclick = () => {
+      clearTimeout(timer)
+      const text = `EDITOR=${values[++i % values.length]}`, other = sides.find(s => s !== side), live = side.dataset.side === 'live'
+      sides.forEach(s => s.removeAttribute('data-changed'))
+      side.dataset.changed = ''; $('code', side).textContent = text
+      status.textContent = live ? 'you edited the live file.' : 'you edited the dotfile.'
+      timer = setTimeout(() => { $('code', other).textContent = text; other.dataset.changed = ''; status.textContent = live ? 'bmoi copied it back into the dotfiles folder.' : 'bmoi updated the live file.' }, 700)
+    }
+  },
+  zoom(root) {
+    const wall = $('.wall', root), looks = [['moon', false], ['drop', true], ['ring', true], ['ball', false], ['ring', false], ['ball', true]]
+    for (let i = 0; i < 24; i++) { const c = el('canvas', { width: 260, height: 260 }), [shape, red] = looks[(i + Math.floor(i / 6) * 2) % 6]; halftone(c, shape, { cy: shape === 'drop' ? .62 : .5, r: shape === 'drop' ? .27 : .38, step: 6, red }); wall.append(c) }
+    wall.setAttribute('aria-hidden', 'true')
+    $('input', root).oninput = e => wall.style.setProperty('--size', e.target.value + 'px')
+  },
+}
+
+if (typeof document !== 'undefined') {
+  $$('[data-tabs]').forEach(tabs)
+  $$('[data-demo]').forEach(root => demos[root.dataset.demo](root))
+}

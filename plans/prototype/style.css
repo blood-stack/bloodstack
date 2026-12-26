@@ -1,0 +1,112 @@
+@font-face { font-family: Anton; src: url(fonts/anton.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Kinky; src: url(fonts/openmono-kinky-400.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Kinky; src: url(fonts/openmono-brand-700.woff2) format("woff2"); font-weight: 700; font-display: swap }
+@font-face { font-family: Cond; src: url(fonts/openmono-cond-500.woff2) format("woff2"); font-display: swap }
+:root {
+  --ground: #0a0a0a; --surface: #131211; --rule: #343230;
+  --red: #ea2a43; --red-text: #ff4258; --ink: #f4f2ee; --body: #a8a5a0;
+  color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ground); color: var(--body); font: 400 clamp(15px, 14px + .25vw, 17px)/1.7 Kinky, ui-monospace, monospace }
+.defs { position: absolute }
+#fluid { position: fixed; max-width: none; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; opacity: .55; pointer-events: none;
+  width: max(100vw, 100vh * 896 / 416); height: max(100vh, 100vw * 416 / 896) }
+/* A tall window gets the pool on its side, so it is never blown up into specks. */
+@media (orientation: portrait) { #fluid { rotate: 90deg; scale: 1.1; width: max(100vh, 100vw * 896 / 416); height: max(100vw, 100vh * 416 / 896) } }
+main, footer { width: min(100% - 40px, 1120px); margin-inline: auto }
+p, h1, h2, ul, ol, pre { margin: 0; padding: 0 }
+a { color: var(--red-text); text-underline-offset: .3em; text-decoration-thickness: 1px }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+
+header { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 48px }
+h1 { display: flex; align-items: flex-end; gap: .13em; color: var(--red); font: 400 clamp(40px, (100vw - 40px) / 5.3, 205px)/1 Anton, Impact, sans-serif; filter: url(#ink); margin-bottom: 40px }
+h1 svg { height: .86em; fill: currentColor; flex: none }
+h1 span { line-height: .86; height: .86em; display: block; margin-top: 0 }
+.lead { color: var(--ink); font-size: 1.12em; line-height: 1.85; max-width: 62ch }
+.stamp { position: relative; z-index: 0; color: var(--ground); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding-inline: .45ch; white-space: nowrap; text-decoration: none }
+.stamp::before { content: ""; position: absolute; z-index: -1; inset: -1px 0; border-radius: 2px; background: var(--red); filter: url(#stamp-ink) }
+.note { margin-top: 28px; max-width: 58ch }
+strong { font-weight: 400; color: var(--red-text) }
+nav { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 24px }
+nav a, .source { display: inline-flex; align-items: center; min-height: 44px }
+
+.project { padding-block: 56px; scroll-margin-top: 0 }
+h2 { font: 500 34px/1.1 Cond, Kinky, monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--ink); margin-bottom: 12px }
+.rail p { max-width: 46ch; color: #c9c6c0 }
+.rail .limit { margin-top: 10px; color: var(--body); font-size: .9em }
+.body { min-width: 0; margin-top: 20px }
+.try { margin-bottom: 16px }
+.try span { color: var(--ink); white-space: nowrap }
+.try span::before { content: ""; display: inline-block; border: .28em solid transparent; border-left: .44em solid var(--red); border-right: 0; margin-right: .6ch }
+.result { margin-top: 16px; color: var(--ink) }
+.caption { margin-top: 14px; font-size: .87em }
+
+[role=tablist] { display: flex; gap: 2.4ch; margin-bottom: 18px }
+[role=tab] { position: relative; background: none; border: 0; border-bottom: 1px solid #555; padding: 0; min-height: 44px; text-transform: uppercase; letter-spacing: .05em }
+[role=tab][aria-selected=true] { color: var(--ink); border-color: transparent }
+[role=tab][aria-selected=true]::after { content: ""; position: absolute; inset: auto 0 -2px; height: 4px; background: var(--red); filter: url(#stamp-ink) }
+pre { font: inherit; font-size: .92em; color: var(--ink); background: var(--surface); padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere }
+pre b { font-weight: 400; color: #77736d }
+.cut { display: inline-block; width: .55ch; height: 1.1em; vertical-align: -.2em; background: var(--red) }
+mark { background: none; color: var(--red-text) }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px }
+.controls button, .tasks button { min-height: 46px; padding: 0 16px; background: var(--surface); border: 1px solid #57534f; border-radius: 3px; color: var(--ink) }
+.controls button:active, .tasks button:active { background: var(--red); color: var(--ground) }
+button:disabled { opacity: .4; cursor: default }
+.tiles { position: relative; aspect-ratio: 16 / 11; background: var(--surface); overflow: hidden }
+.tiles span { position: absolute; padding: 8px 10px; border: 1px solid var(--rule); background: #0d0c0c; font-size: 13px; line-height: 1.4; color: var(--body); overflow: hidden; transition: left .28s, top .28s, width .28s, height .28s }
+.tiles span:last-child { border-color: var(--red); color: var(--ink) }
+.tiles span:last-child::after { content: ""; display: inline-block; width: 1ch; height: 1.1em; margin-left: 1ch; vertical-align: -.2em; background: var(--red) }
+.race { margin-top: 30px }
+.race > p:not(.versus), .reel p { display: flex; justify-content: space-between; gap: 2ch; color: var(--ink) }
+em { font-style: normal; color: var(--red-text); text-align: right }
+.versus { text-align: right; font-size: .87em; margin-bottom: 14px }
+.bar { height: 16px; margin-block: 6px 4px; background: repeating-linear-gradient(135deg, #4a4744 0 1px, transparent 1px 6px) }
+.bar i { display: block; height: 100%; width: var(--part); background: radial-gradient(circle, #0a0a0a55 .8px, transparent 1px) 0 0 / 4px 4px, var(--red) }
+
+.files { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 250px; background: var(--surface) }
+.list { padding: 8px 0; border-right: 1px solid var(--rule) }
+.list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; text-align: left; background: none; border: 0; font-size: 14px }
+.list button[aria-pressed=true] { background: var(--red); color: var(--ground); font-weight: 700 }
+.preview { padding: 16px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--ink); overflow-wrap: anywhere }
+canvas { display: block; max-width: 100% }
+.preview canvas { width: 100% }
+.reel canvas { width: 100%; background: var(--surface) }
+.reel p { margin: 8px 0 20px }
+
+.wire { display: block; width: 100%; max-width: 560px; font: 12px Kinky, monospace }
+.wire rect, .wire path:not(.link) { fill: #1d1b1a; stroke: #8d8983; stroke-width: 1.5 }
+.wire .screen { fill: #0c0b0b; stroke: none }
+.wire text { fill: var(--ink) } .wire .name { fill: var(--body); font-size: 13px }
+.wire .link { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round }
+.wire .node { fill: var(--red); stroke: var(--ink); stroke-width: 2 }
+[data-off] .link { stroke: #57534f; stroke-dasharray: 2 12 }
+[data-off] .phone text { opacity: .35 }
+
+.tasks { list-style: none }
+.tasks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 66px; border-bottom: 1px solid var(--rule); color: var(--ink) }
+.tasks small { display: block; font-size: .85em; color: var(--body) }
+.log { list-style: none; margin-top: 6px; padding: 14px 16px; background: var(--surface); font-size: 13px; min-height: 7.5em }
+.log li:last-child { color: var(--ink) }
+.sides { display: grid; gap: 12px }
+.sides button { text-align: left; min-height: 92px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; font-size: 14px }
+.sides span { display: block } .sides code { font: inherit; font-size: 17px; color: var(--ink) }
+.sides button[data-changed] { border-color: var(--red) } .sides [data-changed] code { color: var(--red-text) }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--red) }
+.wall { height: 330px; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, var(--size, 96px)); gap: 5px; justify-content: center; align-content: start }
+.wall canvas { width: var(--size, 96px); height: var(--size, 96px); background: var(--surface) }
+footer { padding-block: 56px 40px; font-size: .9em }
+
+@media (min-width: 900px) {
+  .project { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 64px; padding-block: 80px }
+  .body { margin-top: 0 }
+  .sides { grid-template-columns: 1fr 1fr }
+  .wall { height: 420px }
+  .tiles { aspect-ratio: 16 / 9 }
+}
+@media (hover: hover) { .stamp:hover::before { background: #ff5268 } .controls button:hover:enabled, .tasks button:hover, .sides button:hover { border-color: var(--ink) } [role=tab]:hover { color: var(--ink) } }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } .tiles span { transition: none } }
