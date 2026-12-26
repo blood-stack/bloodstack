@@ -27,6 +27,14 @@ The files, tasks and pictures in the demos are samples. The measurements come fr
 ## Run it
 
 ```sh
+pnpm start
+```
+
+`pnpm start` runs `scripts/serve.mjs` (installed by `serve-web --init`). It picks a free port starting at 3000, binds `0.0.0.0`, and prints both the local URL and a tailnet URL for testing on a phone.
+
+Plain static fallback:
+
+```sh
 python3 -m http.server 8000 --directory plans/prototype
 ```
 
