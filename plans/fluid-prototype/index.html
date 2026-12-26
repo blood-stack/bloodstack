@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Fluid background prototype</title>
+<style>
+body { margin: 0; background: #0a0a0a; color: #f4f2ee; font: 17px/1.65 ui-monospace, monospace; min-height: 200vh }
+#fluid { position: fixed; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; opacity: .38; pointer-events: none;
+  /* Cover the window without stretching the 896 by 416 pool. */
+  width: max(100vw, 100vh * 896 / 416); height: max(100vh, 100vw * 416 / 896) }
+main { padding: 48px 24px; max-width: 34em; margin-inline: auto }
+h1 { color: #ea2a43; font-size: 64px; line-height: 1; margin: 0 0 32px }
+p.dim { color: #a8a5a0 }
+</style>
+<canvas id="fluid" aria-hidden="true"></canvas>
+<main><h1>BLOODWORK</h1>
+<p>eight native tools by Kevin Mok, all written in Blood. a shell that repairs pasted commands, a terminal that tiles itself, a file manager with ranger's keys.</p>
+<p class="dim">young software. Blood is pre-alpha and so are these. each section says what does not work yet. move the pointer to stir the background.</p></main>
+<script type="module">
+import { startFluid } from './background.js'
+window.fluid = await startFluid(document.querySelector('#fluid'))
+</script>
+</html>

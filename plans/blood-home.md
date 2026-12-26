@@ -9,9 +9,11 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 ## Progress
 
 - [x] (2026-12-26) Research, live-site capture, font and test-harness checks, this plan.
+- [x] (2026-12-26) Fluid background prototype in `plans/fluid-prototype/`, captured and timed.
 - [ ] `page-content`
 - [ ] `page-style`
 - [ ] `page-demos`
+- [ ] `fluid-background`
 - [ ] `visual-review`
 - [ ] `publish` (ask user first)
 
@@ -31,23 +33,23 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 **Name.** The wordmark reads BLOODWORK: work done in Blood. It is not BLOOD alone, so the page cannot pass for the official site. The footer says so in words.
 
-**Colour.** Ground `#0a0a0a`, surface `#131211`, rule `#343230`, red `#ea2a43` (stamps, bars, vein), bright red `#ff4258` (links and small red text), ink `#f4f2ee`, body grey `#a8a5a0`. Blood's own `#dc1f3a` gives about 4.05:1 with the ground, under the 4.5:1 minimum for small text, so the red here is slightly lighter.
+**Colour.** Ground `#0a0a0a`, surface `#131211`, rule `#343230`, red `#ea2a43` (stamps, bars), bright red `#ff4258` (links and small red text), ink `#f4f2ee`, body grey `#a8a5a0`. Blood's own `#dc1f3a` gives about 4.05:1 with the ground, under the 4.5:1 minimum for small text, so the red here is slightly lighter.
 
 **Type.** Anton for the wordmark only. OpenMono Kinky 400 for text, OpenMono Brand 700 for stamps, OpenMono Cond 500 for section headings. All are SIL OFL fonts, copied with their licence files. Text is `clamp(15px, 14px + 0.25vw, 17px)`, line height 1.65.
 
-**The one bold element: the vein.** A red line leaves the drop in the wordmark, runs down the left margin and branches into every project, filling as the reader scrolls. It ties eight separate repos into one body of work. blood-lang.org has no such element. Everything else stays quiet: no entrance animations, cards, gradients or shadows.
+**The one bold element: the fluid.** Behind the whole page, a dim pool of red particles drifts on its own and is dragged around by the pointer. It is blood-lang.org's own simulation, a Blood program compiled to WebAssembly, so the page's background is itself Blood running. To keep it from looking gory it is drawn as fine separate dots at 38% opacity, without the original's glossy surface, highlights or splash. Everything else stays quiet: no entrance animations, cards, gradients or shadows.
 
 **Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column.
 
     desktop                                   phone
     (drop) BLOODWORK                          (drop) BLOODWORK
-      |    lead with stamped links              | lead
-      |                                         |
-      +--- BRASH      [RAW] [REPAIRED]          +- BRASH
-      |    sentence   demo                      |  sentence
-      |    source                               |  source
-      |                                         |  [RAW] [REPAIRED]
-      +--- BITTY      tiles + bars              |  demo
+    lead with stamped links                   lead
+
+    BRASH       [PASTED] [REPAIRED]           BRASH
+    sentence    demo                          sentence
+    source                                    source
+                                              [PASTED] [REPAIRED]
+    BITTY       tiles + bars                  demo
 
 **Kept from blood-lang.org because the brief asks for it:** near-black ground, monospace text, uppercase stamps and tabs, wobbly ink edges, hatched bars.
 
@@ -55,20 +57,21 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 | Source | Licence | Borrow | Avoid |
 |---|---|---|---|
-| `~/coding/blood/site` | MIT, Copyright (c) 2026 Anomaly | Drop path, two SVG ink filters, stamp and tab styling | Its React build, spring engine, WebAssembly demos and moon/airlock art |
+| `~/coding/blood/site` | MIT, Copyright (c) 2026 Anomaly | Drop path, two SVG ink filters, stamp and tab styling, `wasm-bin/airlock.wasm` (66 kB, 24 kB gzipped, no imports) and the drawing approach in `Finale.tsx` | Its React build, spring engine, glossy fluid film, sound, and moon/airlock art |
 | `~/coding/blood/site/vendor/landing-base/public/fonts` | SIL OFL 1.1 | Four woff2 files plus licence text | The other font files |
 
 ## Context and Orientation
 
 The repo is `/home/kevin/coding/blood-home`, new and local, with no remote. The site is plain HTML, CSS and one JavaScript file: no framework, package.json or build step. Final tree:
 
-    index.html  style.css  app.js  README.md  THIRD-PARTY.md
+    index.html  style.css  app.js  background.js  fluid.wasm  README.md  THIRD-PARTY.md
     fonts/      anton.woff2 openmono-kinky-400.woff2 openmono-brand-700.woff2
                 openmono-cond-500.woff2 anton-OFL.txt OpenMono-OFL.txt
     img/        banger-code.png banger-image.png banger-window.png bvid.png
                 bssh.png bring-chat.png bring-wide.png bond.png
     tests/      browser.mjs content.test.mjs style.test.mjs demos.test.mjs
-    plans/blood-home.md
+                background.test.mjs
+    plans/blood-home.md plans/fluid-prototype/
 
 Tests need Node 22 and Google Chrome. They borrow Playwright from the sibling checkout `/home/kevin/coding/portfolio-site`; `PLAYWRIGHT_FROM` overrides that path. This harness was run on 2026-12-26 with one stub test and passed in 0.76 s. `node --test` runs test files in parallel.
 
@@ -79,10 +82,11 @@ Tests need Node 22 and Google Chrome. They borrow Playwright from the sibling ch
 | `page-content` | `main` | `index.html`, `README.md`, `THIRD-PARTY.md`, `fonts/`, `img/`, `tests/browser.mjs`, `tests/content.test.mjs` | none | `node --test tests/content.test.mjs` |
 | `page-style` | `page-style` | `style.css`, `tests/style.test.mjs` | `page-content` | `node --test tests/style.test.mjs` |
 | `page-demos` | `page-demos` | `app.js`, `tests/demos.test.mjs` | `page-content` | `node --test tests/demos.test.mjs` |
-| `visual-review` | `main` | any file above | both | `node --test tests/*.test.mjs` |
+| `fluid-background` | `fluid-background` | `background.js`, `fluid.wasm`, `tests/background.test.mjs` | `page-content` | `node --test tests/background.test.mjs` |
+| `visual-review` | `main` | any file above | all three | `node --test tests/*.test.mjs` |
 | `publish` | `main` | none | `visual-review`, user approval | `curl` checks in the card |
 
-`page-style` and `page-demos` run at the same time in worktrees under `.worktrees/`. They share no file. The orchestrator reads each diff, reruns its done-check, then merges.
+`page-style`, `page-demos` and `fluid-background` run at the same time in worktrees under `.worktrees/`. They share no file. The orchestrator reads each diff, reruns its done-check, then merges.
 
 Launch command per card (not run yet):
 
@@ -90,7 +94,7 @@ Launch command per card (not run yet):
 
 ## Markup contract
 
-`page-content` writes this markup; the other two cards rely on it and never edit `index.html`.
+`page-content` writes this markup; the other cards rely on it and never edit `index.html`.
 
 - `<main>` holds `<header id="top">` then eight `<section class="project" id="SLUG">`. Each section holds `<div class="rail">` (an `h2`, one or more `p`, `<a class="source">`) and `<div class="body">`.
 - Stamp: `<a class="stamp" href="#SLUG">` or `<span class="stamp">`.
@@ -98,12 +102,18 @@ Launch command per card (not run yet):
 - Bar: `<div class="bar" style="--part:NN%"><i></i></div>`, always preceded by its numbers as text.
 - Buttons that need JavaScript carry `data-act="NAME"`. Demo roots carry `data-demo="tiles"`, `data-demo="session"` or `data-demo="sync"`. Changing status text sits in `<p role="status">`.
 - `<head>` loads `style.css` and `<script type="module" src="app.js"></script>`.
+- The first element in `<body>` is `<canvas id="fluid" aria-hidden="true"></canvas>`. The last is this script, where a failure leaves the plain ground:
+
+      <script type="module">
+      import { startFluid } from './background.js'
+      startFluid(document.querySelector('#fluid')).catch(() => {})
+      </script>
 
 ## Card `page-content`
 
 **Goal:** `index.html` reads as a complete, correct page with neither CSS nor JavaScript.
 
-**Files:** as in the shard table. **Forbidden:** `style.css`, `app.js`, everything outside this repo.
+**Files:** as in the shard table. **Forbidden:** `style.css`, `app.js`, `background.js`, `fluid.wasm`, everything outside this repo.
 
 **Steps**
 
@@ -133,7 +143,7 @@ Launch command per card (not run yet):
        // Borrow the sibling checkout's Playwright so this site keeps zero dependencies.
        const from = process.env.PLAYWRIGHT_FROM ?? '/home/kevin/coding/portfolio-site/package.json'
        const { chromium } = createRequire(from)('@playwright/test')
-       const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
+       const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm' }
 
        export async function open(options = {}) {
          const server = createServer(async (req, res) => {
@@ -155,7 +165,7 @@ Launch command per card (not run yet):
 
 3. RED: write `tests/content.test.mjs`, opening the page with `{ javaScriptEnabled: false }`. Assert: the section ids equal the eight slugs in order; every `.source` href equals `https://github.com/Kevin-Mok/SLUG`; every `img` has non-empty `alt`, `width` and `height`, and its file exists; every `href="#x"` has a matching id; every `aria-controls` has a matching id; the body text contains `not the official Blood site`; it does not contain `blooddisk` in any letter case. Run it: it fails because `index.html` does not exist.
 4. GREEN: write `index.html` with the copy below. `<html lang="en">`; title `Bloodwork: Kevin Mok's projects in Blood`; meta description `Eight native tools written in Blood, with demos and measurements.`; matching `og:title` and `og:description`; `<link rel="canonical" href="https://blood.kevin-mok.com/">`; favicon as an inline SVG data URI of the drop in `#ea2a43`. Images use `loading="lazy"`.
-5. Write `README.md` (what the site is, the preview command, the test command, how to add a project) and `THIRD-PARTY.md` (the full text of `~/coding/blood/LICENSE` for the borrowed SVG and CSS, plus the two OFL fonts and their licence paths).
+5. Write `README.md` (what the site is, the preview command, the test command, how to add a project) and `THIRD-PARTY.md` (the full text of `~/coding/blood/LICENSE` for the borrowed SVG, CSS, `fluid.wasm` and `background.js`, plus the two OFL fonts and their licence paths).
 
 **Header markup.** An `h1` with `aria-label="Bloodwork"` holds the drop and `<span aria-hidden="true">BLOODWORK</span>`. The drop is `<svg viewBox="354 297.48 316 450.54">` with this path:
 
@@ -226,20 +236,17 @@ Footer: `made by Kevin Mok. this is not the official Blood site; the look is bor
 
 **Steps**
 
-1. RED: write `tests/style.test.mjs`. At widths 320, 412, 768 and 1440 assert `document.documentElement.scrollWidth <= innerWidth`. At 412, every visible `button` and `.source` is at least 44px tall. At 1440, for `#brash`, the `.body` left edge is greater than the `.rail` right edge. `getComputedStyle(document.body).backgroundColor` is `rgb(10, 10, 10)`. After `document.fonts.ready`, `document.fonts.check('16px Anton')` is true and Anton appears in `document.fonts` with status `loaded`. With `reducedMotion: 'reduce'`, the computed `animation-name` of `main::before` is `none`. Run it: it fails on the background colour.
+1. RED: write `tests/style.test.mjs`. At widths 320, 412, 768 and 1440 assert `document.documentElement.scrollWidth <= innerWidth`. At 412, every visible `button` and `.source` is at least 44px tall. At 1440, for `#brash`, the `.body` left edge is greater than the `.rail` right edge. `getComputedStyle(document.body).backgroundColor` is `rgb(10, 10, 10)`. After `document.fonts.ready`, `document.fonts.check('16px Anton')` is true and Anton appears in `document.fonts` with status `loaded`. `#fluid` has computed `pointer-events` `none`, and its box covers the window at all four widths. Run it: it fails on the background colour.
 2. GREEN: write `style.css`. Declare the seven colours as custom properties `--ground --surface --rule --red --red-text --ink --body`, and four `@font-face` rules with `font-display: swap`.
 3. Stamps: position relative, text `#0a0a0a`, weight 700, uppercase, `padding-inline: .5ch`, `white-space: nowrap`. The red sits on `::before` (`inset: -1px 0; z-index: -1; filter: url(#stamp-ink)`), so the wobble never touches the letters. The stamp itself needs `z-index: 0`.
 4. Tabs: a row of uppercase text buttons, each with a 1px `--rule` underline; `[aria-selected=true]` gets `--ink` text and a 3px red underline with the same filter.
 5. Bars: 14px tall. The track is `repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 6px)`; the `i` is `--red`, width `var(--part)`.
-6. Vein: `main { position: relative }`. `main::before` is a 3px `--red` line in the left gutter, from below the header to the last section, `transform-origin: top`, filter `url(#ink)`. Each `.project::before` is a 3px horizontal branch from the vein to the `h2`. Fill on scroll only inside this block, so other browsers show the full line:
+6. Fluid canvas, copied from the prototype. It covers the window without stretching the 896 by 416 pool:
 
-       @media (prefers-reduced-motion: no-preference) {
-         @supports (animation-timeline: scroll()) {
-           main::before { animation: fill linear both; animation-timeline: scroll(); }
-         }
-       }
-       @keyframes fill { from { transform: scaleY(.04) } to { transform: scaleY(1) } }
+       #fluid { position: fixed; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; opacity: .38; pointer-events: none;
+         width: max(100vw, 100vh * 896 / 416); height: max(100vh, 100vw * 416 / 896) }
 
+   `pre`, `.tiles` and the tab panels get a `--surface` background, so dots never sit behind code. Set the ground on `body` and leave `html` without a background, or the canvas is hidden.
 7. Rail and body: one column below 900px; `grid-template-columns: 260px minmax(0, 1fr)` with a 48px gap from 900px. Page width at most 1200px. Sections are 112px apart on desktop and 72px on phones.
 8. `pre` uses `white-space: pre-wrap; overflow-wrap: anywhere`. Images use `max-width: 100%; height: auto`; the `bring` phone image is at most 300px wide. `.tiles` is relative with `aspect-ratio: 16 / 10`, and its spans are absolute with a 1px `--red` border.
 9. Links use `--red-text`. `:focus-visible` is a 2px `--ink` outline with a 3px offset. Hover styles sit inside `@media (hover: hover)`.
@@ -283,13 +290,32 @@ Footer: `made by Kevin Mok. this is not the official Blood site; the look is bor
 
 **Done-check:** `node --test tests/demos.test.mjs` prints `# fail 0`. **Commit:** `feat: make the project demos interactive`
 
+## Card `fluid-background`
+
+**Goal:** a dim fluid drifts behind the page and follows the pointer, without slowing or blocking the page.
+
+**Files:** `background.js`, `fluid.wasm`, `tests/background.test.mjs`. **Forbidden:** everything else.
+
+**Contract:** `export async function startFluid(canvas)`. It resolves to `undefined` without WebGL2, otherwise to `{ draw(dt) }`, and sets `canvas.dataset.ready` once running.
+
+**Steps**
+
+1. RED: write `tests/background.test.mjs` with four checks. (a) `#fluid[data-ready]` appears within 10 s and `problems` is empty. (b) Two canvas screenshots 500 ms apart differ. (c) With `reducedMotion: 'reduce'` they are identical. (d) With `getContext` replaced by a function returning `null` through `page.addInitScript`, the page still shows its `h1` and `problems` is empty. Run it: it fails because `background.js` does not exist.
+2. GREEN: `cp plans/fluid-prototype/background.js plans/fluid-prototype/fluid.wasm .` That code already ran on 2026-12-26 with no page errors.
+
+Behaviour to preserve: 1,536 particles on desktop and 768 under 700px; about 30 frames a second; no work in a hidden tab; one still frame under reduced motion; pointer listening on `window`, because the canvas ignores the pointer. On a phone the pool drifts by itself, and a finger drag stirs it until the browser takes the touch for scrolling.
+
+Measured on the development PC in headless Chrome, 60 frames each: desktop 1440x900 median 2.5 ms and 95th percentile 3.1 ms; a 412x915 window at double density median 1.3 ms and 95th percentile 1.5 ms. This times the script's own work, not GPU completion. A real phone has not been measured.
+
+**Done-check:** `node --test tests/background.test.mjs` prints `# fail 0`. **Commit:** `feat: add the Blood fluid background`
+
 ## Card `visual-review`
 
 **Goal:** a person would accept the page on a phone and a desktop.
 
-1. Merge both branches and run `node --test tests/*.test.mjs`; expect `# fail 0`.
+1. Merge the three branches and run `node --test tests/*.test.mjs`; expect `# fail 0`.
 2. Capture full-page screenshots at 412x915 and 1440x900 to a temporary folder, together in one script. Compare them with https://blood-lang.org/.
-3. Check by eye: stamp text is readable, the vein meets every branch, screenshots are legible, no section looks empty. `style.css` must also handle `[data-off] .link` (dashed, `--rule`) and `[data-from]` (red border on the edited side); add them here if missing.
+3. Check by eye: stamp text is readable, the fluid never competes with text, scrolling stays smooth on the Pixel 9, screenshots are legible, no section looks empty. `style.css` must also handle `[data-off] .link` (dashed, `--rule`) and `[data-from]` (red border on the edited side); add them here if missing.
 4. Serve on the tailnet with `python3 ~/linux-config/dot_agents/skills/tailscale-preview/scripts/preview.py` and confirm its phone URL returns 200. Kevin approves the look before `publish`.
 
 **Commit:** `fix: polish the page after visual review` (only if something changed)
@@ -310,6 +336,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 
 - `node --test tests/*.test.mjs` reports zero failures.
 - With JavaScript off, all eight projects, their numbers and limits are readable.
+- The background drifts, follows the mouse, and stands still under reduced motion.
 - On a phone, tabs, tiles, reconnect and sync respond to touch, and nothing scrolls sideways.
 - Every number on the page appears in that project's README or docs with the same condition stated.
 
@@ -321,6 +348,8 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 
 ## Decision Log
 
+- Decision: reuse Blood's compiled fluid as the page background and drop the planned scroll-filled vein. Rationale: Kevin asked for the fluid, and two moving red elements would compete. Date: 2026-12-26.
+- Decision: ship the checked-in `airlock.wasm` as `fluid.wasm`. Rationale: rebuilding needs a matching old compiler (0.0.16); only the fluid functions are called. Date: 2026-12-26.
 - Decision: a separate static repo. Rationale: the portfolio's build regenerates and validates resume PDFs, which should not gate this page. Date: 2026-12-26.
 - Decision: Vercel hosting. Rationale: it needs one DNS record and leaves the server behind kevin-mok.com alone. Date: 2026-12-26.
 - Decision: BLOODWORK with a visible "not the official Blood site" line. Rationale: the look is deliberately close to blood-lang.org. Date: 2026-12-26.
