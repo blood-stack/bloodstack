@@ -56,7 +56,7 @@ Open http://localhost:8000.
 ## How it works
 
 - `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm` and four webfonts. `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs.
-- The demos are drawn in HTML and SVG with small state machines in `app.js`.
+- The demos are drawn in HTML and SVG with small state machines in `app.js`. The banger file previews use a small dependency-free highlighter for Python, JSON and Markdown, tested with `node --test plans/prototype-checks/highlight.test.mjs`.
 - The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page.
 - Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
 

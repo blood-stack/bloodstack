@@ -73,6 +73,12 @@ em { font-style: normal; color: var(--red-text); text-align: right }
 .list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; text-align: left; background: none; border: 0; font-size: 14px }
 .list button[aria-pressed=true] { background: var(--red); color: var(--ground); font-weight: 700 }
 .preview { padding: 16px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--ink); overflow-wrap: anywhere }
+.preview .tok-key { color: var(--red-text) }
+.preview .tok-fn, .preview .tok-head { color: var(--ink); font-weight: 700 }
+.preview .tok-str, .preview .tok-code { color: #ffa1ab }
+.preview .tok-num { color: #ffc09f }
+.preview .tok-comment { color: #77736d }
+.preview .tok-attr, .preview .tok-const { color: #ffd2d8 }
 canvas { display: block; max-width: 100% }
 .preview canvas { width: 100% }
 .reel canvas { width: 100%; background: var(--surface) }

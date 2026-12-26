@@ -2,6 +2,37 @@ const $ = (s, root = document) => root.querySelector(s)
 const $$ = (s, root = document) => [...root.querySelectorAll(s)]
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
 
+const plain = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+
+// Small, dependency-free highlighting for the sample files in banger's preview.
+const highlighters = {
+  py: {
+    re: /(?<comment>#[^\n]*)|(?<str>"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(?<key>\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b)|(?<num>\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)\b)|(?<const>\b[A-Z_][A-Z0-9_]*\b)|(?<fn>[A-Za-z_]\w*)/g,
+    fnAfter: /^(?:def|class)$/,
+  },
+  json: {
+    re: /(?<attr>"(?:\\.|[^"\\])*"(?=\s*:))|(?<str>"(?:\\.|[^"\\])*")|(?<key>\b(?:true|false|null)\b)|(?<num>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+  },
+  md: {
+    re: /(?<head>^#{1,6} [^\n]*)|(?<code>`[^`\n]+`)|(?<key>\*\*[^*\n]+\*\*)/gm,
+  },
+}
+
+export function highlight(code, lang) {
+  const spec = highlighters[lang]
+  if (!spec) return plain(code)
+  let html = '', last = 0, fnNext = false
+  for (const match of code.matchAll(spec.re)) {
+    html += plain(code.slice(last, match.index))
+    const groups = match.groups, text = match[0]
+    const cls = groups.comment ? 'comment' : groups.str ? 'str' : groups.attr ? 'attr' : groups.key ? 'key' : groups.num ? 'num' : groups.const ? 'const' : groups.head ? 'head' : groups.code ? 'code' : groups.fn ? (fnNext ? 'fn' : '') : ''
+    html += cls ? `<span class="tok-${cls}">${plain(text)}</span>` : plain(text)
+    fnNext = Boolean(groups.key && spec.fnAfter && spec.fnAfter.test(text))
+    last = match.index + text.length
+  }
+  return html + plain(code.slice(last))
+}
+
 // The golden-ratio split from bitty's app/layout.blood, without its stacking rule.
 export function tiles(width, height, count) {
   const out = []
@@ -79,7 +110,7 @@ const demos = {
       'mission.json': () => '{\n  "crew": 2,\n  "target": "Moon"\n}',
       'README.md': () => '# moon-lander\n\nLand softly.\nDo not run out\nof fuel.',
     }
-    const pick = b => { $$('button', list).forEach(o => o.setAttribute('aria-pressed', o === b)); view.replaceChildren(files[b.textContent]()) }
+    const pick = b => { $$('button', list).forEach(o => o.setAttribute('aria-pressed', o === b)); const content = files[b.textContent](); if (typeof content === 'string') view.innerHTML = highlight(content, b.textContent.split('.').pop()); else view.replaceChildren(content) }
     for (const name in files) list.append(el('button', { textContent: name, onclick: e => pick(e.currentTarget) }))
     pick(list.firstChild)
   },
