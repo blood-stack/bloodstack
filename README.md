@@ -12,11 +12,11 @@ Bloodwork is Kevin Mok's home page for eight native tools built in [Blood](https
 
 | Project | What it is | Demo, and what is not built yet |
 |---|---|---|
+| [bvid](https://github.com/Kevin-Mok/bvid) | A Linux video player that keeps 4K60 on the graphics card, with controls in your terminal. | Watch the same motion at 19 and 155 frames a second. The wallpaper and screensaver modes are not built yet. |
 | [bond](https://github.com/Kevin-Mok/bond) | A photo viewer built so zooming never waits, with pictures stored in a format the GPU reads directly. | Drag the zoom slider across a wall of sample pictures. There is no viewer window yet; the timings are test results. |
 | [banger](https://github.com/Kevin-Mok/banger) | A ranger rewrite that reads your own `rc.conf`, in the terminal or in a window. | Pick files in a sample folder to preview them. A 100,000-file folder takes 415 ms to open; the target is 300 ms. |
 | [bring](https://github.com/Kevin-Mok/bring) | Runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging. | Approve sample tasks and read the shared log. The desktop window is not written yet. |
 | [bssh](https://github.com/Kevin-Mok/bssh) | A Pixel 9 terminal for a Linux PC; the shell keeps running when the phone loses its connection. | Drop the connection and watch both ends stay in one session. Keyboard checks on the real phone are still pending. |
-| [bvid](https://github.com/Kevin-Mok/bvid) | A Linux video player that keeps 4K60 on the graphics card, with controls in your terminal. | Watch the same motion at 19 and 155 frames a second. The wallpaper and screensaver modes are not built yet. |
 | [bitty](https://github.com/Kevin-Mok/bitty) | A see-through X11 terminal that tiles its shells in golden-ratio splits. | Open and close shells to see the split rule, beside its 67 ms startup and 14.8 MB memory results against Kitty. There is no everyday launch mode yet, only a timed session. |
 | [brash](https://github.com/Kevin-Mok/brash) | A fish-compatible shell that repairs commands copied out of AI terminals. | Switch between a real broken paste and its repaired form. The paste rules run as a prototype; the interactive shell is not built. |
 | [bmoi](https://github.com/Kevin-Mok/bmoi) | Keeps a folder of dotfiles and your live files in step, without asking questions. | Change either copy of a sample file and watch the other follow. It never syncs deletions. |
@@ -70,7 +70,7 @@ The script needs Google Chrome and a checkout whose `package.json` can resolve `
 
 ## Projects
 
-[bond](https://github.com/Kevin-Mok/bond), [banger](https://github.com/Kevin-Mok/banger), [bring](https://github.com/Kevin-Mok/bring), [bssh](https://github.com/Kevin-Mok/bssh), [bvid](https://github.com/Kevin-Mok/bvid), [bitty](https://github.com/Kevin-Mok/bitty), [brash](https://github.com/Kevin-Mok/brash), [bmoi](https://github.com/Kevin-Mok/bmoi)
+[bvid](https://github.com/Kevin-Mok/bvid), [bond](https://github.com/Kevin-Mok/bond), [banger](https://github.com/Kevin-Mok/banger), [bring](https://github.com/Kevin-Mok/bring), [bssh](https://github.com/Kevin-Mok/bssh), [bitty](https://github.com/Kevin-Mok/bitty), [brash](https://github.com/Kevin-Mok/brash), [bmoi](https://github.com/Kevin-Mok/bmoi)
 
 ## Credits and licence
 

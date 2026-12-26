@@ -18,10 +18,20 @@
 <main>
 <header id="top">
   <h1 aria-label="Bloodwork"><svg viewBox="354 297.48 316 450.54" aria-hidden="true"><path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"/></svg><span aria-hidden="true">BLOODWORK</span></h1>
-  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bond">photo viewer</a>, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#bvid">video player</a>, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
+  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
   <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
+
+<section class="project" id="bvid">
+  <div class="rail"><h2>bvid</h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
+  <div class="body" data-demo="video">
+    <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
+    <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
+    <div class="reel"><canvas data-fps="60" width="700" height="150" role="img" aria-label="A drop moving smoothly"></canvas><p><span>graphics card</span><em>155, shown at 60</em></p></div>
+    <p class="caption">decoding speeds for one 4K60 clip, measured with mpv.</p>
+  </div>
+</section>
 
 <section class="project" id="bond">
   <div class="rail"><h2>bond</h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
@@ -64,16 +74,6 @@
       <text class="name" x="52" y="220" text-anchor="middle">phone</text><text class="name" x="293" y="220" text-anchor="middle">PC</text>
     </svg>
     <div class="controls"><button data-act="drop">drop the connection</button></div><p role="status" class="result">phone attached. both ends show the same shell.</p>
-  </div>
-</section>
-
-<section class="project" id="bvid">
-  <div class="rail"><h2>bvid</h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
-  <div class="body" data-demo="video">
-    <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
-    <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
-    <div class="reel"><canvas data-fps="60" width="700" height="150" role="img" aria-label="A drop moving smoothly"></canvas><p><span>graphics card</span><em>155, shown at 60</em></p></div>
-    <p class="caption">decoding speeds for one 4K60 clip, measured with mpv.</p>
   </div>
 </section>
 
