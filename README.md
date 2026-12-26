@@ -2,7 +2,9 @@
 
 A home page for Kevin Mok's eight native tools written in [Blood](https://github.com/anomalyco/blood). Every project gets a small demo to play with, and Blood's own fluid simulation runs behind the page: tap to splash, drag to stir, hold to pull.
 
-This is a working prototype. The site is planned for blood.kevin-mok.com and is not live yet. It is not the official Blood site, which is [blood-lang.org](https://blood-lang.org/).
+**Live: https://blood-home.vercel.app**
+
+This is a working prototype; blood.kevin-mok.com does not point to it yet. It is not the official Blood site, which is [blood-lang.org](https://blood-lang.org/).
 
 ![The Bloodwork home page on a desktop, with dark red liquid behind the title](screenshots/desktop-home.png)
 

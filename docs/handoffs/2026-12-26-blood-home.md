@@ -16,7 +16,7 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 
 ## Constraints
 - Kevin asked for a plan and a prototype. He has not approved building the final site.
-- Ask before each remaining publish step: Vercel project, domain, DNS.
+- Ask before the remaining publish steps: domain and DNS.
 - Do not change the DNS records for `@`, `www` or `chess`.
 - Leave uncommitted work in `/home/kevin/coding/portfolio-site` alone.
 - Liquid must be dim and "not gross" (Kevin's words).
@@ -27,10 +27,10 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 - Name BLOODWORK plus a "not the official Blood site" line; Kevin has not commented on the name.
 - blooddisk is excluded as a fork of TibixDev/blooddisk; bls has no GitHub repo.
 - Drawn demos replace screenshots, which would be unreadable on a phone.
-- Vercel is proposed for hosting; Kevin has not confirmed it.
+- Vercel hosts it; Kevin approved the deploy on 2026-12-26.
 
 ## Current State
-- `/home/kevin/coding/blood-home`, branch `main`, public at https://github.com/Kevin-Mok/blood-home. Kevin approved that repo on 2026-12-26.
+- `/home/kevin/coding/blood-home`, branch `main`, public at https://github.com/Kevin-Mok/blood-home. Vercel project `blood-home` serves `plans/prototype/` at https://blood-home.vercel.app and deploys on push to `main`.
 - The preview at `http://<tailnet-ip>:4391` returned 200 at 15:19 on 2026-12-26. It stops about two hours after its 14:38 start.
 - The Claude project named portfolio-site has only the portfolio-site repo attached, not `blood-home`.
 
@@ -55,4 +55,4 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 1. Owner: agent — Action: `cd /home/kevin/coding/blood-home/plans/prototype && python3 ~/linux-config/dot_agents/skills/tailscale-preview/scripts/preview.py --mode static --port 4391` — Expected: a phone URL that returns 200 — Stop if: port 4391 is already serving the page.
 2. Owner: Kevin — Action: open `http://<tailnet-ip>:4391` on the Pixel 9 and judge the name, brightness, demos and smoothness — Expected: approval or changes — Stop if: changes are requested; edit `plans/prototype/` and repeat.
 3. Owner: agent — Action: `opencode run -m 'opendesign/deepseek-v4.1-flash-eco' "Read plans/blood-home.md. Do card promote-prototype only. Report status, files, commands with exit codes, risks."` from `/home/kevin/coding/blood-home` — Expected: `node --test tests/*.test.mjs` prints `# fail 0` — Stop if: Kevin has not approved. This launch command is untested.
-4. Owner: agent — Action: follow cards `visual-review`, then `publish`, in `plans/blood-home.md` — Expected: `curl -sI https://blood.kevin-mok.com` starts with `HTTP/2 200` — Stop if: any publish step lacks Kevin's approval.
+4. Owner: agent — Action: follow cards `visual-review`, then `publish`, in `plans/blood-home.md` — Skip the steps already done. Expected: `curl -sI https://blood.kevin-mok.com` starts with `HTTP/2 200` — Stop if: any publish step lacks Kevin's approval.

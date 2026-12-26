@@ -109,7 +109,7 @@ Measured in headless Chrome on the development PC in a 412x780 window at double 
 Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com` has no record today. Vercel CLI 59.1.3 is signed in as `kevin-mok`.
 
 1. Done 2026-12-26 with Kevin's approval: public repo `Kevin-Mok/blood-home`, `main` pushed.
-2. Ask user: create a Vercel project `blood-home` with no framework and no build command, connect the GitHub repo, and deploy.
+2. Done 2026-12-26 with Kevin's approval (it serves `plans/prototype/` until promotion; then remove `outputDirectory` from `vercel.json`): create a Vercel project `blood-home` with no framework and no build command, connect the GitHub repo, and deploy.
 3. Ask user: `vercel domains add blood.kevin-mok.com blood-home`. Vercel prints the DNS record it wants.
 4. User action: add that record for `blood` in DigitalOcean. `doctl` is not installed here. Do not change the existing `@`, `www` or `chess` records.
 5. Check: `curl -sI https://blood.kevin-mok.com` starts with `HTTP/2 200`, and `curl -sI https://kevin-mok.com` still does too.
