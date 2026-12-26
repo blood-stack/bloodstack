@@ -16,7 +16,7 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 
 ## Constraints
 - Kevin asked for a plan and a prototype. He has not approved building the final site.
-- Ask before the remaining publish steps: domain and DNS.
+- Kevin adds the DNS record; ask before any other publish step.
 - Do not change the DNS records for `@`, `www` or `chess`.
 - Leave uncommitted work in `/home/kevin/coding/portfolio-site` alone.
 - Liquid must be dim and "not gross" (Kevin's words).
@@ -30,7 +30,7 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 - Vercel hosts it; Kevin approved the deploy on 2026-12-26.
 
 ## Current State
-- `/home/kevin/coding/blood-home`, branch `main`, public at https://github.com/Kevin-Mok/blood-home. Vercel project `blood-home` serves `plans/prototype/` at https://blood-home.vercel.app and deploys on push to `main`.
+- `/home/kevin/coding/blood-home`, branch `main`, public at https://github.com/Kevin-Mok/blood-home. Vercel project `blood-home` serves `plans/prototype/` at https://blood-home.vercel.app and deploys on push to `main`. `blood.kevin-mok.com` was added to that project on 2026-12-26; DNS still needs `A blood 76.76.21.21` at DigitalOcean.
 - The preview at `http://<tailnet-ip>:4391` returned 200 at 15:19 on 2026-12-26. It stops about two hours after its 14:38 start.
 - The Claude project named portfolio-site has only the portfolio-site repo attached, not `blood-home`.
 
@@ -39,7 +39,7 @@ Goal: a red-on-black home page for Kevin's eight public Blood projects at blood.
 - DC2 — met — `touch.mjs` in emulated Chrome → page scrolls by touch; tap, drag and hold effects were judged from screenshots, not asserted. Pixel 9 untested — [script](../../plans/prototype-checks/touch.mjs)
 - DC3 — unknown — no reply since the second preview — ask Kevin.
 - DC4 — open — not started — card `promote-prototype` in the plan.
-- DC5 — open — the name had no DNS record when checked on 2026-12-26 — card `publish` in the plan.
+- DC5 — open — domain added in Vercel on 2026-12-26; no DNS record yet — card `publish` in the plan.
 - Failure: first phone preview rejected — Attempts: 1 — Last evidence: Kevin's 14:34 screenshot — Changed since: pool turned sideways, wet lighting, touch controls, full page content — Retry when: Kevin reviews the current preview.
 
 ## Artifacts
