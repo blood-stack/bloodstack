@@ -29,4 +29,4 @@ async function wide() {
   await page.screenshot({ path: `${out}desktop-bitty.png` })
   console.log('desktop', problems); await close()
 }
-await Promise.all([hero(), wide(), sections(['brash', 'bitty', 'banger', 'bvid']), sections(['bssh', 'bring', 'bmoi', 'bond'])])
+await Promise.all([hero(), wide(), sections(['bond', 'banger', 'bring', 'bssh']), sections(['bvid', 'bitty', 'brash', 'bmoi'])])

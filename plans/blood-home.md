@@ -10,6 +10,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 
 - [x] (2026-12-26) Research, live-site capture, font and test-harness checks.
 - [x] (2026-12-26) Full tappable prototype in `plans/prototype/`, captured at 320, 360, 412 and 1440px.
+- [x] (2026-12-26) Reorder sections to bond, banger, bring, bssh, bvid, bitty, brash, bmoi by impact.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
 - [ ] `visual-review`
@@ -17,7 +18,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 
 ## Scope
 
-Eight projects, in page order: brash, bitty, banger, bvid, bssh, bring, bmoi, bond. The order puts the strongest interactive demos first and the unfinished viewer last.
+Eight projects, in page order: bond, banger, bring, bssh, bvid, bitty, brash, bmoi. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
 
 | Left out | Why |
 |---|---|

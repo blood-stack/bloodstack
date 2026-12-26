@@ -18,35 +18,18 @@
 <main>
 <header id="top">
   <h1 aria-label="Bloodwork"><svg viewBox="354 297.48 316 450.54" aria-hidden="true"><path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"/></svg><span aria-hidden="true">BLOODWORK</span></h1>
-  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#brash">shell</a> that repairs pasted commands, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, a <a class="stamp" href="#bvid">video player</a>, a <a class="stamp" href="#bssh">phone terminal</a>, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bmoi">dotfile sync</a> and a <a class="stamp" href="#bond">photo viewer</a>.</p>
+  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bond">photo viewer</a>, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#bvid">video player</a>, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
   <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
 
-<section class="project" id="brash">
-  <div class="rail"><h2>brash</h2><p>a fish-compatible shell that repairs commands copied out of AI terminals.</p><p class="limit">the paste rules run as a prototype. the interactive shell is not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/brash">brash on GitHub</a></div>
-  <div class="body" data-tabs>
-    <div role="tablist" aria-label="Paste before and after repair"><button role="tab" id="t-pasted" aria-controls="p-pasted">pasted</button><button role="tab" id="t-repaired" aria-controls="p-repaired">repaired</button></div>
-    <div role="tabpanel" id="p-pasted" aria-labelledby="t-pasted"><p class="try">a real copy from an 80-column agent session.</p>
-<pre class="paste"><b>```bash</b>
-scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter 'attach<b class="cut"></b>
-<b class="cut"></b> from 0 receives output' --fail-fast --verbose --report json --out /tmp/opencode<b class="cut"></b>
-<b class="cut"></b>/session-report.json
-<b>```</b></pre><p class="result">the quoted text and the file path are both cut in half.</p></div>
-    <div role="tabpanel" id="p-repaired" aria-labelledby="t-repaired"><p class="try">the same paste after brash's repair rules.</p>
-<pre class="paste">scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter <mark>'attach from 0 receives output'</mark> --fail-fast --verbose --report json --out <mark>/tmp/opencode/session-report.json</mark></pre><p class="result">one command. the quoted text and the file path are whole again.</p></div>
-  </div>
-</section>
-
-<section class="project" id="bitty">
-  <div class="rail"><h2>bitty</h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
-  <div class="body" data-demo="tiles">
-    <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
-    <div class="tiles" role="img" aria-label="3 tiled shells"></div>
-    <div class="controls"><button data-act="open">open a shell</button><button data-act="close">close a shell</button><p role="status">3 shells</p></div>
-    <div class="race"><p><span>first usable prompt</span><em>67 ms</em></p><div class="bar" style="--part:12%"><i></i></div><p class="versus">Kitty: 565 ms</p>
-    <p><span>memory, three shells</span><em>14.8 MB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190.9 MB</p></div>
-    <p class="caption">measured on a virtual display, where Kitty draws in software. not yet repeated on a real desktop.</p>
+<section class="project" id="bond">
+  <div class="rail"><h2>bond</h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
+  <div class="body" data-demo="zoom">
+    <p class="try">sample pictures. <span>drag to zoom.</span></p>
+    <input type="range" min="54" max="260" value="96" aria-label="Picture size">
+    <div class="wall"></div>
+    <p class="result">600 test tiles, resized continuously: 99 of 100 frames took under 11 ms. a 60 Hz screen allows 16.7.</p>
   </div>
 </section>
 
@@ -59,13 +42,13 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
   </div>
 </section>
 
-<section class="project" id="bvid">
-  <div class="rail"><h2>bvid</h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
-  <div class="body" data-demo="video">
-    <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
-    <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
-    <div class="reel"><canvas data-fps="60" width="700" height="150" role="img" aria-label="A drop moving smoothly"></canvas><p><span>graphics card</span><em>155, shown at 60</em></p></div>
-    <p class="caption">decoding speeds for one 4K60 clip, measured with mpv.</p>
+<section class="project" id="bring">
+  <div class="rail"><h2>bring</h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
+  <div class="body" data-demo="approve">
+    <p class="try">three sample tasks. <span>approve the ones that are ready.</span></p>
+    <ul class="tasks"></ul>
+    <p class="caption">the log</p><ol class="log" aria-live="polite"></ol>
+    <p class="result">every action is one line in one file. the terminal and the phone page both read it, so they agree.</p>
   </div>
 </section>
 
@@ -84,13 +67,40 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
   </div>
 </section>
 
-<section class="project" id="bring">
-  <div class="rail"><h2>bring</h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
-  <div class="body" data-demo="approve">
-    <p class="try">three sample tasks. <span>approve the ones that are ready.</span></p>
-    <ul class="tasks"></ul>
-    <p class="caption">the log</p><ol class="log" aria-live="polite"></ol>
-    <p class="result">every action is one line in one file. the terminal and the phone page both read it, so they agree.</p>
+<section class="project" id="bvid">
+  <div class="rail"><h2>bvid</h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
+  <div class="body" data-demo="video">
+    <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
+    <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
+    <div class="reel"><canvas data-fps="60" width="700" height="150" role="img" aria-label="A drop moving smoothly"></canvas><p><span>graphics card</span><em>155, shown at 60</em></p></div>
+    <p class="caption">decoding speeds for one 4K60 clip, measured with mpv.</p>
+  </div>
+</section>
+
+<section class="project" id="bitty">
+  <div class="rail"><h2>bitty</h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
+  <div class="body" data-demo="tiles">
+    <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
+    <div class="tiles" role="img" aria-label="3 tiled shells"></div>
+    <div class="controls"><button data-act="open">open a shell</button><button data-act="close">close a shell</button><p role="status">3 shells</p></div>
+    <div class="race"><p><span>first usable prompt</span><em>67 ms</em></p><div class="bar" style="--part:12%"><i></i></div><p class="versus">Kitty: 565 ms</p>
+    <p><span>memory, three shells</span><em>14.8 MB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190.9 MB</p></div>
+    <p class="caption">measured on a virtual display, where Kitty draws in software. not yet repeated on a real desktop.</p>
+  </div>
+</section>
+
+<section class="project" id="brash">
+  <div class="rail"><h2>brash</h2><p>a fish-compatible shell that repairs commands copied out of AI terminals.</p><p class="limit">the paste rules run as a prototype. the interactive shell is not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/brash">brash on GitHub</a></div>
+  <div class="body" data-tabs>
+    <div role="tablist" aria-label="Paste before and after repair"><button role="tab" id="t-pasted" aria-controls="p-pasted">pasted</button><button role="tab" id="t-repaired" aria-controls="p-repaired">repaired</button></div>
+    <div role="tabpanel" id="p-pasted" aria-labelledby="t-pasted"><p class="try">a real copy from an 80-column agent session.</p>
+<pre class="paste"><b>```bash</b>
+scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter 'attach<b class="cut"></b>
+<b class="cut"></b> from 0 receives output' --fail-fast --verbose --report json --out /tmp/opencode<b class="cut"></b>
+<b class="cut"></b>/session-report.json
+<b>```</b></pre><p class="result">the quoted text and the file path are both cut in half.</p></div>
+    <div role="tabpanel" id="p-repaired" aria-labelledby="t-repaired"><p class="try">the same paste after brash's repair rules.</p>
+<pre class="paste">scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter <mark>'attach from 0 receives output'</mark> --fail-fast --verbose --report json --out <mark>/tmp/opencode/session-report.json</mark></pre><p class="result">one command. the quoted text and the file path are whole again.</p></div>
   </div>
 </section>
 
@@ -100,16 +110,6 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
     <p class="try">two copies of one file. <span>change either side.</span></p>
     <div class="sides"><button data-side="repo"><span>~/linux-config/dot_bashrc</span><code>EDITOR=vim</code></button><button data-side="live"><span>~/.bashrc</span><code>EDITOR=vim</code></button></div>
     <p role="status" class="result">both files match.</p>
-  </div>
-</section>
-
-<section class="project" id="bond">
-  <div class="rail"><h2>bond</h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
-  <div class="body" data-demo="zoom">
-    <p class="try">sample pictures. <span>drag to zoom.</span></p>
-    <input type="range" min="54" max="260" value="96" aria-label="Picture size">
-    <div class="wall"></div>
-    <p class="result">600 test tiles, resized continuously: 99 of 100 frames took under 11 ms. a 60 Hz screen allows 16.7.</p>
   </div>
 </section>
 </main>
