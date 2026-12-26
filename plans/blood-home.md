@@ -62,7 +62,7 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 ## Context and Orientation
 
-The repo is `/home/kevin/coding/blood-home`, new and local, with no remote. The site is plain HTML, CSS and one JavaScript file: no framework, package.json or build step. Final tree:
+The repo is `/home/kevin/coding/blood-home`, published at https://github.com/Kevin-Mok/blood-home. The site is plain HTML, CSS and one JavaScript file: no framework, package.json or build step. Final tree:
 
     index.html  style.css  app.js  background.js  fluid.wasm  README.md  THIRD-PARTY.md
     fonts/      four woff2 files and their two OFL licence texts
@@ -108,7 +108,7 @@ Measured in headless Chrome on the development PC in a 412x780 window at double 
 
 Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com` has no record today. Vercel CLI 59.1.3 is signed in as `kevin-mok`.
 
-1. Ask user: create the public repo `Kevin-Mok/blood-home`, then push `main`.
+1. Done 2026-12-26 with Kevin's approval: public repo `Kevin-Mok/blood-home`, `main` pushed.
 2. Ask user: create a Vercel project `blood-home` with no framework and no build command, connect the GitHub repo, and deploy.
 3. Ask user: `vercel domains add blood.kevin-mok.com blood-home`. Vercel prints the DNS record it wants.
 4. User action: add that record for `blood` in DigitalOcean. `doctl` is not installed here. Do not change the existing `@`, `www` or `chess` records.

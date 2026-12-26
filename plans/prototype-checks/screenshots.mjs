@@ -1,0 +1,32 @@
+// Save display screenshots to ../../screenshots. Run: node plans/prototype-checks/screenshots.mjs
+import { fileURLToPath } from 'node:url'
+import { open } from './proto-browser.mjs'
+const out = fileURLToPath(new URL('../../screenshots/', import.meta.url))
+const phone = { viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
+const desk = { viewport: { width: 1440, height: 900 } }
+const ready = async page => { await page.waitForSelector('#fluid[data-ready]', { state: 'attached' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1500) }
+const act = { brash: '#t-repaired', bitty: '[data-act=open]', bssh: '[data-act=drop]', bring: '.tasks button', bmoi: '[data-side=live]' }
+async function sections(ids) {
+  const { page, problems, close } = await open(phone); await ready(page)
+  for (const id of ids) {
+    if (act[id]) await page.click(act[id])
+    // Start at the demo when a section is taller than the window.
+    await page.evaluate(id => { const s = document.getElementById(id); scrollTo({ top: s.offsetTop + Math.max(0, Math.min(s.offsetHeight - innerHeight, 40)), behavior: 'instant' }) }, id)
+    await page.waitForTimeout(900); await page.screenshot({ path: `${out}phone-${id}.png` })
+  }
+  console.log(ids.join(' '), problems); await close()
+}
+async function hero() {
+  const { page, problems, close } = await open(phone); await ready(page)
+  await page.screenshot({ path: `${out}phone-home.png` })
+  await page.touchscreen.tap(190, 545); await page.waitForTimeout(350); await page.screenshot({ path: `${out}phone-splash.png` })
+  console.log('phone home', problems); await close()
+}
+async function wide() {
+  const { page, problems, close } = await open(desk); await ready(page)
+  await page.screenshot({ path: `${out}desktop-home.png` })
+  await page.evaluate(() => { document.querySelector('#bitty').scrollIntoView({ behavior: 'instant' }) }); await page.waitForTimeout(500)
+  await page.screenshot({ path: `${out}desktop-bitty.png` })
+  console.log('desktop', problems); await close()
+}
+await Promise.all([hero(), wide(), sections(['brash', 'bitty', 'banger', 'bvid']), sections(['bssh', 'bring', 'bmoi', 'bond'])])
