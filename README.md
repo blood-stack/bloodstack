@@ -1,12 +1,27 @@
 # Bloodwork
 
-A home page for Kevin Mok's eight native tools written in [Blood](https://github.com/anomalyco/blood). Every project gets a small demo to play with, and Blood's own fluid simulation runs behind the page: tap to splash, drag to stir, hold to pull.
+**Eight native tools written in Blood, with a demo you can play for each.**
 
-**Live: https://blood-home.vercel.app**
+**[Live: blood.kevin-mok.com](https://blood.kevin-mok.com)** · [Mirror on Vercel](https://blood-home.vercel.app)
 
-This is a working prototype; blood.kevin-mok.com does not point to it yet. It is not the official Blood site, which is [blood-lang.org](https://blood-lang.org/).
+![Bloodwork's home page: a red BLOODWORK wordmark above stamped links to eight projects, over dark red fluid](screenshots/desktop-home.png)
 
-![The Bloodwork home page on a desktop, with dark red liquid behind the title](screenshots/desktop-home.png)
+Bloodwork is Kevin Mok's home page for eight native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: repair a broken paste, tile terminal shells, drop a phone connection, approve an agent task, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
+
+## What you can try
+
+| Project | What it is | Demo, and what is not built yet |
+|---|---|---|
+| [brash](https://github.com/Kevin-Mok/brash) | A fish-compatible shell that repairs commands copied out of AI terminals. | Switch between a real broken paste and its repaired form. The paste rules run as a prototype; the interactive shell is not built. |
+| [bitty](https://github.com/Kevin-Mok/bitty) | A see-through X11 terminal that tiles its shells in golden-ratio splits. | Open and close shells to see the split rule, beside its 67 ms startup and 14.8 MB memory results against Kitty. There is no everyday launch mode yet, only a timed session. |
+| [banger](https://github.com/Kevin-Mok/banger) | A ranger rewrite that reads your own `rc.conf`, in the terminal or in a window. | Pick files in a sample folder to preview them. A 100,000-file folder takes 415 ms to open; the target is 300 ms. |
+| [bvid](https://github.com/Kevin-Mok/bvid) | A Linux video player that keeps 4K60 on the graphics card, with controls in your terminal. | Watch the same motion at 19 and 155 frames a second. The wallpaper and screensaver modes are not built yet. |
+| [bssh](https://github.com/Kevin-Mok/bssh) | A Pixel 9 terminal for a Linux PC; the shell keeps running when the phone loses its connection. | Drop the connection and watch both ends stay in one session. Keyboard checks on the real phone are still pending. |
+| [bring](https://github.com/Kevin-Mok/bring) | Runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging. | Approve sample tasks and read the shared log. The desktop window is not written yet. |
+| [bmoi](https://github.com/Kevin-Mok/bmoi) | Keeps a folder of dotfiles and your live files in step, without asking questions. | Change either copy of a sample file and watch the other follow. It never syncs deletions. |
+| [bond](https://github.com/Kevin-Mok/bond) | A photo viewer built so zooming never waits, with pictures stored in a format the GPU reads directly. | Drag the zoom slider across a wall of sample pictures. There is no viewer window yet; the timings are test results. |
+
+The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
 
 ## On a phone
 
@@ -22,15 +37,13 @@ This is a working prototype; blood.kevin-mok.com does not point to it yet. It is
 |---|---|---|
 | ![Tasks to approve and their log](screenshots/phone-bring.png) | ![Two matching copies of one file](screenshots/phone-bmoi.png) | ![A wall of sample pictures with a zoom slider](screenshots/phone-bond.png) |
 
-The files, tasks and pictures in the demos are samples. The measurements come from each project's own repository.
-
 ## Run it
 
 ```sh
 pnpm start
 ```
 
-`pnpm start` runs `scripts/serve.mjs` (installed by `serve-web --init`). It picks a free port starting at 3000, binds `0.0.0.0`, and prints both the local URL and a tailnet URL for testing on a phone.
+`pnpm start` runs `scripts/serve.mjs` (installed by `serve-web --init`). It picks a free port starting at 3000, binds `0.0.0.0`, and prints the local URL plus a tailnet URL when Tailscale is connected. Node 22 and pnpm were used; there are no project dependencies to install and no build step.
 
 Plain static fallback:
 
@@ -38,16 +51,31 @@ Plain static fallback:
 python3 -m http.server 8000 --directory plans/prototype
 ```
 
-Open http://localhost:8000. There is no build step and nothing to install.
+Open http://localhost:8000.
 
-To retake the screenshots, run `node plans/prototype-checks/screenshots.mjs`. It needs Google Chrome and a checkout with `@playwright/test`; set `PLAYWRIGHT_FROM` to that checkout's `package.json`.
+## How it works
+
+- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm` and four webfonts. `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs.
+- The demos are drawn in HTML and SVG with small state machines in `app.js`.
+- The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page.
+- Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
+
+## Retake the screenshots
+
+```sh
+node plans/prototype-checks/screenshots.mjs
+```
+
+The script needs Google Chrome and a checkout whose `package.json` can resolve `@playwright/test`; set `PLAYWRIGHT_FROM=/path/to/checkout/package.json` to point at it. It writes the PNGs in `screenshots/`.
 
 ## Projects
 
 [brash](https://github.com/Kevin-Mok/brash), [bitty](https://github.com/Kevin-Mok/bitty), [banger](https://github.com/Kevin-Mok/banger), [bvid](https://github.com/Kevin-Mok/bvid), [bssh](https://github.com/Kevin-Mok/bssh), [bring](https://github.com/Kevin-Mok/bring), [bmoi](https://github.com/Kevin-Mok/bmoi), [bond](https://github.com/Kevin-Mok/bond)
 
-## Credits
+## Credits and licence
 
 The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come from or are adapted from Blood's site, [MIT, Copyright (c) 2026 Anomaly](plans/prototype/LICENSE-blood). Fonts: [OpenMono](plans/prototype/fonts/OpenMono-OFL.txt) and [Anton](plans/prototype/fonts/anton-OFL.txt), both under the SIL Open Font License.
+
+No licence file covers this page's own code; the third-party assets keep the licences above.
 
 The design and remaining work are in [the plan](plans/blood-home.md).
