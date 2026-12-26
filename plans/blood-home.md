@@ -11,6 +11,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-26) Research, live-site capture, font and test-harness checks.
 - [x] (2026-12-26) Full tappable prototype in `plans/prototype/`, captured at 320, 360, 412 and 1440px.
 - [x] (2026-12-26) Reorder sections to bvid, bond, banger, bring, bssh, bitty, brash, bmoi by impact.
+- [x] (2026-12-26) Move bitty's section directly below bond: bvid, bond, bitty, banger, bring, bssh, brash, bmoi.
 - [x] (2026-12-26) Add syntax highlighting to banger's Python, JSON and Markdown file previews.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
@@ -19,7 +20,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 
 ## Scope
 
-Eight projects, in page order: bvid, bond, banger, bring, bssh, bitty, brash, bmoi. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
+Eight projects, in page order: bvid, bond, bitty, banger, bring, bssh, brash, bmoi. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
 
 | Left out | Why |
 |---|---|

@@ -18,7 +18,7 @@
 <main>
 <header id="top">
   <h1 aria-label="Bloodwork"><svg viewBox="354 297.48 316 450.54" aria-hidden="true"><path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"/></svg><span aria-hidden="true">BLOODWORK</span></h1>
-  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
+  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
   <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
@@ -40,6 +40,18 @@
     <input type="range" min="54" max="260" value="96" aria-label="Picture size">
     <div class="wall"></div>
     <p class="result">600 test tiles, resized continuously: 99 of 100 frames took under 11 ms. a 60 Hz screen allows 16.7.</p>
+  </div>
+</section>
+
+<section class="project" id="bitty">
+  <div class="rail"><h2>bitty</h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
+  <div class="body" data-demo="tiles">
+    <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
+    <div class="tiles" role="img" aria-label="3 tiled shells"></div>
+    <div class="controls"><button data-act="open">open a shell</button><button data-act="close">close a shell</button><p role="status">3 shells</p></div>
+    <div class="race"><p><span>first usable prompt</span><em>67 ms</em></p><div class="bar" style="--part:12%"><i></i></div><p class="versus">Kitty: 565 ms</p>
+    <p><span>memory, three shells</span><em>14.8 MB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190.9 MB</p></div>
+    <p class="caption">measured on a virtual display, where Kitty draws in software. not yet repeated on a real desktop.</p>
   </div>
 </section>
 
@@ -74,18 +86,6 @@
       <text class="name" x="52" y="220" text-anchor="middle">phone</text><text class="name" x="293" y="220" text-anchor="middle">PC</text>
     </svg>
     <div class="controls"><button data-act="drop">drop the connection</button></div><p role="status" class="result">phone attached. both ends show the same shell.</p>
-  </div>
-</section>
-
-<section class="project" id="bitty">
-  <div class="rail"><h2>bitty</h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
-  <div class="body" data-demo="tiles">
-    <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
-    <div class="tiles" role="img" aria-label="3 tiled shells"></div>
-    <div class="controls"><button data-act="open">open a shell</button><button data-act="close">close a shell</button><p role="status">3 shells</p></div>
-    <div class="race"><p><span>first usable prompt</span><em>67 ms</em></p><div class="bar" style="--part:12%"><i></i></div><p class="versus">Kitty: 565 ms</p>
-    <p><span>memory, three shells</span><em>14.8 MB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190.9 MB</p></div>
-    <p class="caption">measured on a virtual display, where Kitty draws in software. not yet repeated on a real desktop.</p>
   </div>
 </section>
 
