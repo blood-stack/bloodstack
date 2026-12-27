@@ -11,7 +11,7 @@ for (const width of [320, 1920]) {
     await page.evaluate(() => document.fonts.ready)
     assert.deepEqual(await page.locator('#toc ol a').evaluateAll(as => as.map(a => a.hash.slice(1))), projects)
     assert.deepEqual(await page.locator('section.project').evaluateAll(es => es.map(e => e.id)), projects)
-    for (const target of ['.toc-label', '.toc-count']) assert.match(await page.textContent(target), /\b20\b/)
+    for (const target of ['.toc-label', '.toc-count']) assert.equal(await page.textContent(target), projects.length + ' projects')
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
     const use = async (id, name, result) => {
       const demo = page.locator('#' + id)
@@ -53,10 +53,6 @@ for (const width of [320, 1920]) {
     assert.equal(await focusedKey(), 'Backspace')
     await use('board', /backspace/i, /^Paint it blue$/)
     await use('board', /reset/i, /^Paint it $/)
-    await use('blooddisk', /videos/i, /movie\.mp4/)
-    await use('blooddisk', /back/i, /20 GB/)
-    await use('blood', /inspect/i, /airlock_splash/)
-    await use('blood', /hide/i, /fluid.wasm/)
     await page.locator('#bloodstack input').fill('20')
     const opacity = () => page.locator('#fluid').evaluate(e => getComputedStyle(e).opacity)
     assert.equal(await opacity(), '0.2')
@@ -90,10 +86,8 @@ for (const width of [320, 1920]) {
     await page.locator('#bloodstack input').fill('30')
     assert.match(await page.textContent('#bloodstack output'), /30%.*sample only/)
     assert.equal(await page.locator('.specimen').evaluate(e => getComputedStyle(e).getPropertyValue('--opacity')), '0.3')
-    await page.locator('#blood button').click()
-    await page.locator('#blood output').filter({ hasText: 'airlock_splash' }).waitFor()
     assert.deepEqual(problems, [])
-    console.log('✓ WebGL fallback and module inspection')
+    console.log('✓ WebGL fallback')
   } finally {
     await close()
   }

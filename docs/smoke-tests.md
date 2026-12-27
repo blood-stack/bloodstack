@@ -9,7 +9,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Bloodstack, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, Bloodstack is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, follow a project link and return to the index. At 1760 px and wider, scroll the sidebar to its end. | All 20 entries stay readable. On wide screens the sidebar stays separate from the main column and Bloodstack is reachable. |
+| At 768 and 1440 px, follow a project link and return to the index. At 1760 px and wider, scroll the sidebar to its end. | All 18 entries stay readable. On wide screens the sidebar stays separate from the main column and Bloodstack is reachable. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos
@@ -33,6 +33,4 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | blitzcord · Schedule tea and advance the clock. | The reminder fires when due. |
 | bar · Choose workspace 2, raise the volume once, return to workspace 1 and lower it. | The editor replaces the shell. All three panels show 45% until you lower the volume back to 40%. |
 | board · Replay the swipe, press Backspace, type b, pick blue and press Backspace again. Reset. | The first Backspace removes “red” and its space. The second removes just the space after “blue”. Reset restores “Paint it ”. |
-| blooddisk · Open the video directory and go back. | The listing changes and the parent returns. |
-| Blood · Inspect the module. | Export names come from the bundled WebAssembly file. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |

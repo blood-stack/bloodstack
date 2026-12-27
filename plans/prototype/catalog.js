@@ -147,44 +147,6 @@ function switches(buttons, draw) {
 }
 
 {
-  const { root, buttons: [videos], output } = lab('blooddisk')
-  const map = root.querySelector('.disk')
-  const [middle, small] = map.querySelectorAll('span')
-  videos.onclick = () => {
-    const inside = map.classList.toggle('inside')
-    videos.textContent = inside ? 'Back to /home' : 'Videos\n12 GB'
-    middle.textContent = inside ? 'movie.mp4\n9 GB' : 'Music\n5 GB'
-    small.textContent = inside ? 'clip.mp4\n3 GB' : 'Docs\n3 GB'
-    output.value = inside ? '/home/Videos · movie.mp4 uses 75%' : '/home · 20 GB'
-  }
-}
-
-{
-  const { buttons: [inspect], output } = lab('blood')
-  const initial = output.value
-  inspect.onclick = async () => {
-    if (output.value !== initial) {
-      output.value = initial
-      inspect.textContent = 'Inspect fluid.wasm'
-      return
-    }
-    try {
-      const response = await fetch(new URL('fluid.wasm', import.meta.url))
-      if (!response.ok) throw new Error('HTTP ' + response.status)
-      const module = await WebAssembly.compile(await response.arrayBuffer())
-      const names = WebAssembly.Module.exports(module)
-        .filter(e => e.kind === 'function' && e.name.startsWith('airlock_'))
-        .map(e => e.name)
-      output.value = [names.length + ' airlock functions', ...names].join('\n')
-      inspect.textContent = 'Hide exports'
-    } catch {
-      output.value = 'Could not read fluid.wasm. Check your connection and reload the page.'
-      inspect.textContent = 'Dismiss'
-    }
-  }
-}
-
-{
   const { range, buttons: [reset], output } = lab('bloodstack')
   const update = () => {
     const opacity = range.valueAsNumber / 100

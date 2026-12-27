@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **20 projects** through small, interactive demos at [blood.kevin-mok.com](https://blood.kevin-mok.com). Open [bssh](https://blood.kevin-mok.com/#bssh), drop the phone connection and reconnect to read the build output you missed.
+Explore **18 projects** through small, interactive demos at [blood.kevin-mok.com](https://blood.kevin-mok.com). Open [bssh](https://blood.kevin-mok.com/#bssh), drop the phone connection and reconnect to read the build output you missed.
 
 ![Bloodstack’s ruby logo and project index](screenshots/desktop-home.png)
 
-Kevin Mok’s independent showcase covers Blood tools, prototypes, upstream work and this site. The [official language site](https://blood-lang.org/) belongs to the Blood project. The browser examples use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. The browser examples use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 ## Projects
 
@@ -27,8 +27,6 @@ Kevin Mok’s independent showcase covers Blood tools, prototypes, upstream work
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
 | [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
-| [blooddisk](https://github.com/TibixDev/blooddisk) · [fork](https://github.com/blood-stack/blooddisk) | Explore a sample video directory and return to its parent. |
-| [Blood](https://github.com/anomalyco/blood) | Inspect the exports in the upstream language project’s actual WebAssembly module. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 
 Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects from 640 to 1759 px and stays in a scrolling sidebar from 1760 px. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
