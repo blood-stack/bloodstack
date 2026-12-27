@@ -70,7 +70,11 @@ try {
   await action('notes').press('Enter')
   assert.match(await text('#burst [role=status]'), /\d+ × \d+.*png/i)
   assert.ok(await at('.pick').isVisible())
+  const preview = at('#burst .shot-preview')
+  assert.ok(await preview.locator('.scene-main').isVisible())
+  assert.equal(await preview.locator('.scene-main').evaluate(e => e.offsetWidth), await at('.shot .scene-main').evaluate(e => e.offsetWidth))
   await at('#burst [data-mode=clip]').tap()
+  assert.ok(await preview.isHidden())
   await action('notes').tap()
   await at('#burst [role=status]').filter({ hasText: /webm/i }).waitFor()
   await at('#burst [data-mode=shot]').tap()
@@ -82,6 +86,9 @@ try {
     await client.send('Input.dispatchTouchEvent', { type, touchPoints: offset ? [{ x: x + offset, y: y + offset }] : [] })
   }
   assert.match(await text('#burst [role=status]'), /80 × 80.*png/i)
+
+  assert.deepEqual(await preview.evaluate(e => [e.clientWidth, e.clientHeight]), [80, 80])
+  assert.deepEqual(await preview.locator('.scene').evaluate(e => [e.offsetLeft, e.offsetTop]), [-47, -47])
 
   await at('#banger .list button').first().press('j')
   assert.match(await text('#banger .preview'), /GRAVITY = 1.62/)

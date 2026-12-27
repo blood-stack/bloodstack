@@ -320,11 +320,20 @@ const demos = {
   },
   shot(root) {
     const area = $('.shot', root), pick = $('.pick', root), status = $('[role=status]', root), modes = $$('[data-mode]', root)
+    const preview = $('.shot-preview', root)
+    const point = e => {
+      const box = area.getBoundingClientRect()
+      return {
+        x: Math.max(0, Math.min(area.clientWidth, e.clientX - box.left - area.clientLeft)),
+        y: Math.max(0, Math.min(area.clientHeight, e.clientY - box.top - area.clientTop))
+      }
+    }
     let mode = 'shot', start = null, rect = null, timer
     const label = () => mode === 'shot' ? 'drag or select notes for a png.' : 'choose a region for a 3 s clip.'
     const stop = () => { clearInterval(timer); timer = null; delete root.dataset.recording }
     const setMode = next => {
       stop(); mode = next; start = null; rect = null; pick.hidden = true
+      preview.hidden = true
       modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)))
       status.textContent = label()
     }
@@ -333,7 +342,19 @@ const demos = {
       if (!rect) return
       const w = Math.round(rect.w), h = Math.round(rect.h)
       if (w < 4 || h < 4) { pick.hidden = true; rect = null; status.textContent = 'that box is too small. ' + label(); return }
-      if (mode === 'shot') { status.textContent = `sample ${w} × ${h} png · clipboard unchanged.`; return }
+      if (mode === 'shot') {
+        const scene = $('.scene', area).cloneNode(true)
+        Object.assign(scene.style, {
+          width: area.clientWidth + 'px', minHeight: area.clientHeight + 'px',
+          left: -rect.x + 'px', top: -rect.y + 'px'
+        })
+        preview.style.width = w + 'px'
+        preview.style.height = h + 'px'
+        preview.replaceChildren(scene)
+        preview.hidden = false
+        status.textContent = `sample ${w} × ${h} png · clipboard unchanged.`
+        return
+      }
       let n = -1
       stop(); root.dataset.recording = ''
       const tick = () => { n += 1; status.textContent = n < 3 ? `● recording ${n}/3 s…` : `sample ${w} × ${h} clip.webm · 3 s.`; if (n >= 3) stop() }
@@ -348,15 +369,13 @@ const demos = {
     modes.forEach(b => { b.onclick = () => setMode(b.dataset.mode) })
     area.addEventListener('pointerdown', e => {
       if (e.button !== 0) return
-      const box = area.getBoundingClientRect()
-      start = { x: Math.max(0, Math.min(box.width, e.clientX - box.left)), y: Math.max(0, Math.min(box.height, e.clientY - box.top)) }
+      start = point(e)
       area.setPointerCapture(e.pointerId); e.preventDefault(); stop(); delete root.dataset.recording
       draw(start.x, start.y, 0, 0)
     })
     area.addEventListener('pointermove', e => {
       if (!start) return
-      const box = area.getBoundingClientRect()
-      const x = Math.max(0, Math.min(box.width, e.clientX - box.left)), y = Math.max(0, Math.min(box.height, e.clientY - box.top))
+      const { x, y } = point(e)
       draw(Math.min(start.x, x), Math.min(start.y, y), Math.abs(x - start.x), Math.abs(y - start.y))
     })
     area.addEventListener('pointerup', e => { if (!start) return; start = null; area.releasePointerCapture?.(e.pointerId); finish() })

@@ -19,7 +19,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
 | bitty · Open a shell, cycle focus, then close. | The focused pane disappears and the others fill its space. |
-| burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The simulated PNG has the selected dimensions. The WebM counter finishes after three seconds. |
+| burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | banger · Focus the first file, press j twice and k once. | Python, JSON and Python previews appear in order. |
 | bring · Retry the failed task, approve it and reset. | Both readers show the merge. Reset restores the blocked task. |
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
