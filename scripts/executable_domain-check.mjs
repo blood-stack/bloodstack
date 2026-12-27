@@ -178,7 +178,7 @@ export function resolveUrl(hostname, timeoutMs, secure = true) {
           }
         });
         res.on('end', () => {
-          const cert = secure ? res.socket.getPeerCertificate?.() : null;
+          const cert = secure ? res.socket?.getPeerCertificate?.() : null;
           resolve({
             ok: true,
             status: res.statusCode,
