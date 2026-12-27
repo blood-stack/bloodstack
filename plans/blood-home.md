@@ -13,7 +13,8 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-26) Reorder sections to bvid, bond, banger, bring, bssh, bitty, brash, bmoi by impact.
 - [x] (2026-12-26) Move bitty's section directly below bond: bvid, bond, bitty, banger, bring, bssh, brash, bmoi.
 - [x] (2026-12-26) Add syntax highlighting to banger's Python, JSON and Markdown file previews.
-- [x] (2026-12-26) Add ninth project burst: a draggable sample-window screenshot/clip demo, README row, and `phone-burst` screenshot.
+- [x] (2026-12-26) Add ninth project burst below bitty: a draggable sample-window screenshot/clip demo, a real burst capture preview (`burst-preview.png`), README row, and `phone-burst` screenshot.
+- [x] (2026-12-26) Add a top table of contents with short descriptors linking to `#slug` sections; each heading links to its own anchor with smooth scroll.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
 - [ ] `visual-review`
@@ -21,7 +22,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 
 ## Scope
 
-Nine projects, in page order: bvid, bond, bitty, banger, bring, bssh, brash, bmoi, burst. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
+Nine projects, in page order: bvid, bond, bitty, burst, banger, bring, bssh, brash, bmoi. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
 
 | Left out | Why |
 |---|---|
@@ -136,6 +137,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Eight projects qualify, not seven.
 - Bitty's Kitty comparison ran on a virtual display with software rendering, so its caption must say so.
 - bvid's 19 and 155 frames a second are plain mpv decoding figures, not bvid timings.
+- burst moved directly below bitty; its section shows `burst-preview.png`, a real 940x680 capture saved by burst, because the in-page demo cannot rasterize a real PNG on release.
 
 ## Decision Log
 

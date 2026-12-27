@@ -22,9 +22,24 @@
   <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
+<nav class="toc" aria-label="Projects">
+  <h2 class="toc-title">the nine, in order</h2>
+  <ol>
+    <li><a href="#bvid"><b>bvid</b><span>4K60 video, terminal controls</span></a></li>
+    <li><a href="#bond"><b>bond</b><span>photo zoom that never waits</span></a></li>
+    <li><a href="#bitty"><b>bitty</b><span>a terminal that tiles itself</span></a></li>
+    <li><a href="#burst"><b>burst</b><span>drag a box, get a bordered shot</span></a></li>
+    <li><a href="#banger"><b>banger</b><span>ranger keys, your rc.conf</span></a></li>
+    <li><a href="#bring"><b>bring</b><span>sandboxed agents, one gate</span></a></li>
+    <li><a href="#bssh"><b>bssh</b><span>phone terminal that survives drops</span></a></li>
+    <li><a href="#brash"><b>brash</b><span>a shell that heals bad pastes</span></a></li>
+    <li><a href="#bmoi"><b>bmoi</b><span>dotfile sync, no questions</span></a></li>
+  </ol>
+</nav>
+
 
 <section class="project" id="bvid">
-  <div class="rail"><h2>bvid</h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
+  <div class="rail"><h2><a href="#bvid">bvid</a></h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
   <div class="body" data-demo="video">
     <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
     <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
@@ -34,7 +49,7 @@
 </section>
 
 <section class="project" id="bond">
-  <div class="rail"><h2>bond</h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
+  <div class="rail"><h2><a href="#bond">bond</a></h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
   <div class="body" data-demo="zoom">
     <p class="try">sample pictures. <span>drag to zoom.</span></p>
     <input type="range" min="54" max="260" value="96" aria-label="Picture size">
@@ -44,7 +59,7 @@
 </section>
 
 <section class="project" id="bitty">
-  <div class="rail"><h2>bitty</h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
+  <div class="rail"><h2><a href="#bitty">bitty</a></h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
   <div class="body" data-demo="tiles">
     <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
     <div class="tiles" role="img" aria-label="3 tiled shells"></div>
@@ -55,8 +70,32 @@
   </div>
 </section>
 
+<section class="project" id="burst">
+  <div class="rail"><h2><a href="#burst">burst</a></h2><p>a Print-key screenshot tool for X11: drag a box for a bordered PNG on the clipboard, or record it as a WebM clip.</p><p class="limit">X11 only. clips stop after a fixed length; there is no stop hotkey yet.</p><a class="source" href="https://github.com/Kevin-Mok/burst">burst on GitHub</a></div>
+  <div class="body" data-demo="shot">
+    <p class="try">a sample window. <span>drag a box across it.</span></p>
+    <div class="shot" aria-label="Sample notes window; drag across it to select a region">
+      <div class="scene" aria-hidden="true">
+        <div class="scene-bar"><i></i><i></i><i></i><span>release-notes.md</span></div>
+        <div class="scene-body">
+          <div class="scene-side"><b>notes</b><span>today</span><span>ideas</span><span>bugs</span><span>done</span></div>
+          <div class="scene-main">
+            <h3>Release checklist</h3>
+            <p>Ship the small fix, then share the proof.</p>
+            <ul><li><i></i>Re-run the regression test</li><li><i></i>Attach a before and after</li><li><i></i>Copy the link to the thread</li><li><i></i>Close the issue</li></ul>
+            <div class="scene-lines"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pick" hidden></div>
+    </div>
+    <div class="controls"><button data-mode="shot" aria-pressed="true">screenshot</button><button data-mode="clip" aria-pressed="false">clip</button><p role="status" class="result">drag to select a region.</p></div>
+    <figure class="shot-preview"><img src="burst-preview.png" width="940" height="680" alt="A real burst capture: the sample notes window with a dashed white border and black edge baked into the saved PNG"><figcaption>a real capture from burst: the 940 × 680 png it saved, dashed border included.</figcaption></figure>
+  </div>
+</section>
+
 <section class="project" id="banger">
-  <div class="rail"><h2>banger</h2><p>a ranger rewrite that reads your own rc.conf, in the terminal or in a window.</p><p class="limit">a 100,000-file folder takes 415 ms to open. the target is 300 ms.</p><a class="source" href="https://github.com/Kevin-Mok/banger">banger on GitHub</a></div>
+  <div class="rail"><h2><a href="#banger">banger</a></h2><p>a ranger rewrite that reads your own rc.conf, in the terminal or in a window.</p><p class="limit">a 100,000-file folder takes 415 ms to open. the target is 300 ms.</p><a class="source" href="https://github.com/Kevin-Mok/banger">banger on GitHub</a></div>
   <div class="body" data-demo="files">
     <p class="try">a sample folder. <span>pick a file to preview it.</span></p>
     <div class="files"><div class="list" role="group" aria-label="Files in moon-lander"></div><div class="preview" aria-live="polite"></div></div>
@@ -65,7 +104,7 @@
 </section>
 
 <section class="project" id="bring">
-  <div class="rail"><h2>bring</h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
+  <div class="rail"><h2><a href="#bring">bring</a></h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
   <div class="body" data-demo="approve">
     <p class="try">three sample tasks. <span>approve the ones that are ready.</span></p>
     <div class="approve">
@@ -87,7 +126,7 @@
 </section>
 
 <section class="project" id="bssh">
-  <div class="rail"><h2>bssh</h2><p>a Pixel 9 terminal for a Linux PC. the shell keeps running when the phone loses its connection.</p><p class="limit">keyboard checks on the real phone are still pending.</p><a class="source" href="https://github.com/Kevin-Mok/bssh">bssh on GitHub</a></div>
+  <div class="rail"><h2><a href="#bssh">bssh</a></h2><p>a Pixel 9 terminal for a Linux PC. the shell keeps running when the phone loses its connection.</p><p class="limit">keyboard checks on the real phone are still pending.</p><a class="source" href="https://github.com/Kevin-Mok/bssh">bssh on GitHub</a></div>
   <div class="body" data-demo="session">
     <p class="try">one shell, seen from both ends. <span>drop the connection.</span></p>
     <svg class="wire" viewBox="0 0 380 230" role="img" aria-label="A phone wired to a PC, both showing the same running shell">
@@ -102,7 +141,7 @@
 </section>
 
 <section class="project" id="brash">
-  <div class="rail"><h2>brash</h2><p>a fish-compatible shell that repairs commands copied out of AI terminals.</p><p class="limit">the paste rules run as a prototype. the interactive shell is not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/brash">brash on GitHub</a></div>
+  <div class="rail"><h2><a href="#brash">brash</a></h2><p>a fish-compatible shell that repairs commands copied out of AI terminals.</p><p class="limit">the paste rules run as a prototype. the interactive shell is not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/brash">brash on GitHub</a></div>
   <div class="body" data-tabs>
     <div role="tablist" aria-label="Paste before and after repair"><button role="tab" id="t-pasted" aria-controls="p-pasted">pasted</button><button role="tab" id="t-repaired" aria-controls="p-repaired">repaired</button></div>
     <div role="tabpanel" id="p-pasted" aria-labelledby="t-pasted"><p class="try">a real copy from an 80-column agent session.</p>
@@ -117,7 +156,7 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
 </section>
 
 <section class="project" id="bmoi">
-  <div class="rail"><h2>bmoi</h2><p>keeps a folder of dotfiles and your live files in step, without asking questions.</p><p class="limit">it never syncs deletions.</p><a class="source" href="https://github.com/Kevin-Mok/bmoi">bmoi on GitHub</a></div>
+  <div class="rail"><h2><a href="#bmoi">bmoi</a></h2><p>keeps a folder of dotfiles and your live files in step, without asking questions.</p><p class="limit">it never syncs deletions.</p><a class="source" href="https://github.com/Kevin-Mok/bmoi">bmoi on GitHub</a></div>
   <div class="body" data-demo="sync">
     <p class="try">two copies of one file. <span>change either side.</span></p>
     <div class="sides"><button data-side="repo"><span>~/linux-config/dot_bashrc</span><code>EDITOR=vim</code></button><button data-side="live"><span>~/.bashrc</span><code>EDITOR=vim</code></button></div>
@@ -125,28 +164,6 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
   </div>
 </section>
 
-<section class="project" id="burst">
-  <div class="rail"><h2>burst</h2><p>a Print-key screenshot tool for X11: drag a box for a bordered PNG on the clipboard, or record it as a WebM clip.</p><p class="limit">X11 only. clips stop after a fixed length; there is no stop hotkey yet.</p><a class="source" href="https://github.com/Kevin-Mok/burst">burst on GitHub</a></div>
-  <div class="body" data-demo="shot">
-    <p class="try">a sample window. <span>drag a box across it.</span></p>
-    <div class="shot" aria-label="Sample notes window; drag across it to select a region">
-      <div class="scene" aria-hidden="true">
-        <div class="scene-bar"><i></i><i></i><i></i><span>release-notes.md</span></div>
-        <div class="scene-body">
-          <div class="scene-side"><b>notes</b><span>today</span><span>ideas</span><span>bugs</span><span>done</span></div>
-          <div class="scene-main">
-            <h3>Release checklist</h3>
-            <p>Ship the small fix, then share the proof.</p>
-            <ul><li><i></i>Re-run the regression test</li><li><i></i>Attach a before and after</li><li><i></i>Copy the link to the thread</li><li><i></i>Close the issue</li></ul>
-            <div class="scene-lines"><span></span><span></span><span></span></div>
-          </div>
-        </div>
-      </div>
-      <div class="pick" hidden></div>
-    </div>
-    <div class="controls"><button data-mode="shot" aria-pressed="true">screenshot</button><button data-mode="clip" aria-pressed="false">clip</button><p role="status" class="result">drag to select a region.</p></div>
-  </div>
-</section>
 </main>
 <footer><p>made by Kevin Mok. this is not the official Blood site; the look is borrowed from it with thanks.</p><nav aria-label="Footer"><a href="https://blood-lang.org/">official Blood site</a><a href="#top">back to top</a></nav></footer>
 <script type="module">
