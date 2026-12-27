@@ -9,7 +9,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Bloodstack, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, Bloodstack is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, follow a project link and return to the index. At 1760 px and wider, scroll the sidebar to its end. | All 18 entries stay readable. On wide screens the sidebar stays separate from the main column and Bloodstack is reachable. |
+| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 18 entries stay readable. At 1440 and 1913 px, the columns run 01–06, 07–12 and 13–18 from top to bottom. The sidebar stays separate from the main column and Bloodstack is reachable. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos

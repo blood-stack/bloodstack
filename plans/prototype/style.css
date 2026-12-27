@@ -76,11 +76,17 @@ body[data-toc-open] { overflow: hidden }
   .toc a span { margin-top: 3px; font-size: .86em }
   .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
-@media (min-width: 900px) { .toc ol { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (900px <= width <= 1920px) {
+  .toc ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    grid-auto-flow: column;
+  }
+}
 /* Widescreen: the index leaves the page flow and becomes a sidebar in the
    empty margin left of the 1120px column, so the projects sit on their own
    column and the list stays in view while scrolling. */
-@media (min-width: 1760px) {
+@media (width > 1920px) {
   .toc { --sidebar: clamp(264px, calc((100vw - 1120px) / 2 - 56px), 384px);
     position: fixed; z-index: 10; inset: 0 auto 0 auto; left: calc((100vw - 1120px) / 2 - var(--sidebar) - 28px); width: var(--sidebar); display: block; margin-top: 0;
     padding-block: 28px calc(28px + env(safe-area-inset-bottom)); background: none; border: 0;

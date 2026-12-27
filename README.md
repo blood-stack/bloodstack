@@ -29,7 +29,7 @@ Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok.
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 
-Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects from 640 to 1759 px and stays in a scrolling sidebar from 1760 px. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
+Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
 
 ![Phone disconnected while the PC runs a build](screenshots/phone-bssh.png)
 

@@ -58,8 +58,14 @@ for (const width of [320, 1920]) {
     assert.equal(await opacity(), '0.2')
     await use('bloodstack', /reset/i, /55%/)
     assert.equal(await opacity(), '0.55')
-    for (const size of phone ? [320, 390, 639] : [640, 768, 1280, 1440, 1760, 1920]) {
+    for (const size of phone ? [320, 390, 639] : [640, 768, 900, 1280, 1440, 1760, 1913, 1920, 1921]) {
       await page.setViewportSize({ width: size, height: 640 })
+      if (size >= 900 && size <= 1920) {
+        const columns = await page.locator('#toc li').evaluateAll(items =>
+          items.map(item => item.getBoundingClientRect().left))
+        assert.equal(new Set(columns).size, 3, 'column count at ' + size)
+        assert.deepEqual(columns, [0, 6, 12].flatMap(i => Array(6).fill(columns[i])))
+      }
       const clipped = await page.evaluate(() => [...document.querySelectorAll(
         'html, .lead, .project, .rail, .body, .toc, .toc ol, .toc li, .lab button, .lab output, .lab pre'
       )].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.className || e.nodeName))
