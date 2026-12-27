@@ -3,3 +3,7 @@
 The [showcase brief](../prompts/bloodstack-showcase.md) covers the full project inventory, improvements to all nine existing demos and checks for the expanded navigation. The saved text matched the brief and opened in Neovim. The new task launched in a verified Kitty tab and paused during discovery for a recap.
 
 The site is unchanged. The next step is to reconcile the projects against the live index before writing tests. The Vercel project serves the previous site revision and has no Git connection.
+
+## Project ranking handoff
+
+Updated the [ranking prompt](blood-project-ranking-webai-diagnostic.md) for the 18 projects at dd46a66. The public page matched the checked HTML, and Chrome confirmed the section order. The local upload folder contains the prompt, one source summary and seven site captures. Recreate the attachments for a new snapshot. No site order changed.
