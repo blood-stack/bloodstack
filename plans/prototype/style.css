@@ -39,10 +39,9 @@ nav { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 24px }
 nav a, .source { display: inline-flex; align-items: center; min-height: 44px }
 /* Phone: the index is an off-canvas drawer, so the page opens on bvid. */
 .toc-scrim { position: fixed; z-index: 25; inset: 0; background: #0a0a0adb; opacity: 0; visibility: hidden; transition: opacity .28s, visibility .28s }
-.toc-open { position: fixed; z-index: 26; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 1ch; min-height: 48px; padding: 0 16px 0 14px; border: 1px solid #4a4744; border-radius: 2px; background: #171514f5; color: var(--ink); font: 500 15px/1 Cond, Kinky, monospace; text-transform: uppercase; letter-spacing: .06em; box-shadow: 0 8px 28px #000a; opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity .2s, translate .2s, visibility .2s }
-.toc-open[data-visible] { opacity: 1; visibility: visible; translate: none }
-.toc-open .toc-bars { display: grid; gap: 4px }
-.toc-bars i { display: block; width: 16px; height: 1px; background: var(--red) }
+.toc-open { position: fixed; z-index: 26; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #4a4744; border-radius: 2px; background: #171514f5; color: var(--ink); box-shadow: 0 8px 28px #000a }
+.toc-open .toc-bars { display: grid; gap: 5px }
+.toc-bars i { display: block; width: 20px; height: 2px; background: var(--red) }
 .toc { position: fixed; z-index: 30; inset: 0 0 0 auto; width: min(340px, 88vw); padding: calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); background: #100f0e; border-left: 1px solid var(--red); overflow-y: auto; overscroll-behavior: contain; transform: translateX(101%); visibility: hidden; transition: transform .28s ease, visibility .28s }
 body[data-toc-open] .toc { transform: none; visibility: visible }
 body[data-toc-open] .toc-scrim { opacity: 1; visibility: visible }
@@ -213,5 +212,4 @@ footer { padding-block: 56px 40px; font-size: .9em }
   .tiles { aspect-ratio: 16 / 9 }
 }
 @media (hover: hover) { .stamp:hover::before { background: #ff5268 } .controls button:hover:enabled, .tasks button:hover, .sides button:hover { border-color: var(--ink) } [role=tab]:hover { color: var(--ink) } }
-@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } .tiles span { transition: none } .toc, .toc-scrim, .toc-open { transition: none } }
-@media (max-width: 639px) { footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)) } }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } .tiles span { transition: none } .toc, .toc-scrim { transition: none } }

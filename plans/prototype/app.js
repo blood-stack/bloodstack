@@ -242,9 +242,6 @@ export function tocDrawer() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) set(false, true) })
   wide.addEventListener('change', () => set(false))
   set(false)
-  // The hero already links every project, so the button waits until it is gone.
-  const header = $('header')
-  if (header) new IntersectionObserver(([entry]) => open.toggleAttribute('data-visible', !entry.isIntersecting)).observe(header)
 }
 
 if (typeof document !== 'undefined') {
