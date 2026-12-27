@@ -21,6 +21,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-27) Stretch the phone drawer's cards to equal heights and even gaps, filling the drawer height instead of stacking at the top.
 - [x] (2026-12-27) Move the index into a fixed sidebar in the empty left margin from 1760px up, leaving the inline card grid at mid-size desktops and the hamburger drawer on phones.
 - [x] (2026-12-27) Widen the sidebar to 264–340px as the margin grows, give its cards roomier padding, and make them see-through so the fluid shows behind the index.
+- [x] (2026-12-27) Double the sidebar card padding and gaps, raise its top width to 384px, and drop the card surface to 50% opacity so more of the fluid shows.
 - [x] (2026-12-27) Rebrand the page from BLOODWORK to bloodstack with Kevin's new logo, favicon, touch icon and social card, and regenerate the screenshots.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
@@ -51,7 +52,7 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 **Demos, not screenshots.** Shrunken desktop screenshots were unreadable on a phone. Each project instead has a small working illustration in the page's own red and halftone style, labelled as a sample wherever its data is made up.
 
-**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. From 1760px up the index is fixed in the empty margin left of the 1120px column, one card per row, sized 264–340px so its sentences stay on one or two lines and its cards see-through so the fluid stays visible behind; it stays in view while the projects scroll and the content keeps its width. Between 640px and 1759px it stays an inline three-column grid above the first project. Both labels take their number from the card list, so adding a project renames them.
+**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. From 1760px up the index is fixed in the empty margin left of the 1120px column, one card per row, sized 264–384px with doubled card space, and its cards 50% opaque so the fluid stays visible behind; it stays in view while the projects scroll and the content keeps its width. Between 640px and 1759px it stays an inline three-column grid above the first project. Both labels take their number from the card list, so adding a project renames them.
 
     desktop                                   phone
     (drop) bloodstack                          (drop) bloodstack
@@ -162,6 +163,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Decision: the phone drawer list fills the leftover height with `minmax(56px, 1fr)` rows and a small gap. Rationale: top-stacked cards left a blank half of the drawer on a tall phone; equal rows spread the nine links evenly and still scroll on a short one. Date: 2026-12-27.
 - Decision: from 1760px up, move the index out of the page flow into a fixed, single-column sidebar in the empty margin left of the content, 28px clear of it. Rationale: on a widescreen the inline card grid wasted the whole width to repeat nine short cards, while the projects sat in a narrow centre column with hundreds of empty pixels on each side; a persistent sidebar uses that margin and keeps the list reachable. Below 1760px the margin is too narrow, so the inline grid and the phone drawer stay. Date: 2026-12-27.
 - Decision: the sidebar grows from 264px to 340px with the margin (`clamp`), keeps 12px/16px card padding, and its cards use a 72%-opaque surface. Rationale: Kevin asked for more room for the card text and see-through cards so the fluid shows behind them; the clamp keeps the 28px gap and left margin intact at every width while the wider cards stop two-line wraps. Date: 2026-12-27.
+- Decision: double the sidebar card space (24px/32px padding, 16px gaps, 24px under the title) and take the cards to 50% opacity, raising the top width to 384px. Rationale: Kevin asked for 2x space and 50% transparency; the extra width keeps one-line sentences on a 2000px screen while the doubled padding gives the text room, and half opacity lets the fluid read through without losing contrast. Date: 2026-12-27.
 
 ## Outcomes & Retrospective
 
