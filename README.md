@@ -4,7 +4,7 @@
 
 **[Live: blood.kevin-mok.com](https://blood.kevin-mok.com)** · [Mirror on Vercel](https://blood-home.vercel.app)
 
-![Bloodwork's home page: a red BLOODWORK wordmark above stamped links to eight projects, over dark red fluid](screenshots/desktop-home.png)
+![Bloodwork's home page: a red BLOODWORK wordmark above stamped links to nine projects, over dark red fluid](screenshots/desktop-home.png)
 
 Bloodwork is Kevin Mok's home page for nine native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
 
@@ -42,6 +42,24 @@ A numbered table of contents at the top jumps to each section by `#slug`; every 
 |---|---|---|
 | ![Two matching copies of one file](screenshots/phone-bmoi.png) | | |
 
+## How it works
+
+- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm` and four webfonts. `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs.
+- The demos are drawn in HTML and SVG with small state machines in `app.js`. The banger file previews use a small dependency-free highlighter for Python, JSON and Markdown, tested with `node --test plans/prototype-checks/highlight.test.mjs`.
+- The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page.
+- Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
+
+## Tech stack and why
+
+| Layer | Choice | Why |
+|---|---|---|
+| Page | Plain HTML, CSS and ES modules | The same tracked files open from disk and deploy to Vercel, so there is nothing to build or version separately. |
+| Fluid background | Blood's `fluid.wasm`, drawn in WebGL2 | The page shows the language's own compiled output instead of a mock. |
+| Demos | HTML, SVG and small JS state machines | `app.js` carries every demo in about 16 KB, so no framework or dependency is needed. |
+| Local server | `scripts/serve.mjs`, zero dependencies | One `pnpm start` works on any Node 22 machine, picks a free port and binds `0.0.0.0` so a phone can reach it. |
+| Deploy | `vercel.json` with a static output directory | A push to `main` redeploys both live URLs with no build step. |
+| Checks | `node --test`, plus Playwright borrowed from a sibling checkout | Real browser tests and screenshots stay reproducible without adding a dependency here. |
+
 ## Run it
 
 ```sh
@@ -58,13 +76,6 @@ python3 -m http.server 8000 --directory plans/prototype
 
 Open http://localhost:8000.
 
-## How it works
-
-- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm` and four webfonts. `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs.
-- The demos are drawn in HTML and SVG with small state machines in `app.js`. The banger file previews use a small dependency-free highlighter for Python, JSON and Markdown, tested with `node --test plans/prototype-checks/highlight.test.mjs`.
-- The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page.
-- Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
-
 ## Retake the screenshots
 
 ```sh
@@ -72,6 +83,12 @@ node plans/prototype-checks/screenshots.mjs
 ```
 
 The script needs Google Chrome and a checkout whose `package.json` can resolve `@playwright/test`; set `PLAYWRIGHT_FROM=/path/to/checkout/package.json` to point at it. It writes the PNGs in `screenshots/`.
+
+The social preview uses the same setup and writes `assets/social-preview.png` (1280 × 640):
+
+```sh
+node scripts/social-preview.mjs
+```
 
 ## Projects
 

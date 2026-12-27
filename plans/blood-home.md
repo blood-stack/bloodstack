@@ -4,7 +4,7 @@ This is a living document. Keep `Progress`, `Surprises & Discoveries`, `Decision
 
 ## Purpose / Big Picture
 
-Blood is a pre-alpha compiled language (https://blood-lang.org, source https://github.com/anomalyco/blood). Kevin has nine public projects written in it and no page that shows them together. After this work, https://blood.kevin-mok.com shows all eight in the red-on-black printed look of blood-lang.org. Like that site, it demonstrates each thing instead of describing it: a visitor adds terminal tiles, repairs a broken paste, or drops a phone connection.
+Blood is a pre-alpha compiled language (https://blood-lang.org, source https://github.com/anomalyco/blood). Kevin has nine public projects written in it and no page that shows them together. After this work, https://blood.kevin-mok.com shows all nine in the red-on-black printed look of blood-lang.org. Like that site, it demonstrates each thing instead of describing it: a visitor adds terminal tiles, repairs a broken paste, or drops a phone connection.
 
 ## Progress
 
