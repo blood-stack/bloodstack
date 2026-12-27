@@ -68,8 +68,20 @@
   <div class="rail"><h2>bring</h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
   <div class="body" data-demo="approve">
     <p class="try">three sample tasks. <span>approve the ones that are ready.</span></p>
-    <ul class="tasks"></ul>
-    <p class="caption">the log</p><ol class="log" aria-live="polite"></ol>
+    <div class="approve">
+      <div class="gate">
+        <p class="caption">the gate</p>
+        <ul class="tasks"></ul>
+      </div>
+      <div class="ring">
+        <div class="ring-head"><span class="ring-name">events.jsonl</span><span class="ring-count" role="status">3 events</span></div>
+        <ol class="log" aria-live="polite"></ol>
+        <div class="readers">
+          <p><span>terminal</span><em class="tail">fix-login ready</em></p>
+          <p><span>phone</span><em class="tail">fix-login ready</em></p>
+        </div>
+      </div>
+    </div>
     <p class="result">every action is one line in one file. the terminal and the phone page both read it, so they agree.</p>
   </div>
 </section>

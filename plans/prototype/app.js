@@ -139,14 +139,26 @@ const demos = {
     tick(); setInterval(tick, 1000)
   },
   approve(root) {
-    const list = $('.tasks', root), log = $('.log', root)
-    const say = text => { log.append(el('li', { textContent: text })); while (log.children.length > 5) log.firstChild.remove() }
+    const list = $('.tasks', root), log = $('.log', root), count = $('.ring-count', root), tails = $$('.tail', root)
+    let events = 0
+    const say = text => {
+      const line = el('li', { textContent: text })
+      events += 1
+      line.dataset.n = String(events).padStart(2, '0')
+      log.append(line)
+      while (log.children.length > 6) log.firstChild.remove()
+      log.lastChild.dataset.fresh = ''
+      setTimeout(() => line.removeAttribute('data-fresh'), 400)
+      tails.forEach(t => { t.textContent = text })
+      count.textContent = `${events} events`
+    }
     for (const [task, agent] of [['fix-login', 'claude'], ['dark-mode', 'codex'], ['faster-search', 'opencode']]) {
       const state = el('small', { textContent: `${agent}, checks passed` })
       const button = el('button', { textContent: 'approve' })
+      const row = el('li', {}, el('span', { className: 'agent', textContent: agent }), el('span', { className: 'lane' }, el('strong', { textContent: task }), state), button)
       button.setAttribute('aria-label', `approve ${task}`)
-      button.onclick = () => { say(`${task} approved by you`); say(`${task} merged`); state.textContent = `${agent}, merged`; button.disabled = true; button.textContent = 'merged' }
-      list.append(el('li', {}, el('div', {}, task, state), button)); say(`${task} ready`)
+      button.onclick = () => { say(`${task} approved by you`); say(`${task} merged`); state.textContent = `${agent}, merged`; row.dataset.merged = ''; button.disabled = true; button.textContent = 'merged' }
+      list.append(row); say(`${task} ready`)
     }
   },
   sync(root) {
