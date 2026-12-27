@@ -22,7 +22,7 @@ Bloodwork is Kevin Mok's home page for nine native tools built in [Blood](https:
 | [brash](https://github.com/Kevin-Mok/brash) | A fish-compatible shell that repairs commands copied out of AI terminals. | Switch between a real broken paste and its repaired form. The paste rules run as a prototype; the interactive shell is not built. |
 | [bmoi](https://github.com/Kevin-Mok/bmoi) | Keeps a folder of dotfiles and your live files in step, without asking questions. | Change either copy of a sample file and watch the other follow. It never syncs deletions. |
 
-A numbered table of contents at the top jumps to each section by `#slug`; every section heading links back to itself, and burst shows a real capture from the tool as a preview. The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
+A numbered project index jumps to each section by `#slug`; every section heading links back to itself, and burst shows a real capture from the tool as a preview. On a phone the index lives in a right-side "the nine" drawer, so the page opens on the first project instead of a screen of cards. The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
 
 ## On a phone
 

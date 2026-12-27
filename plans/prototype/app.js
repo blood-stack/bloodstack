@@ -220,7 +220,35 @@ const demos = {
   },
 }
 
+// On a phone the project index is a side drawer, so the page opens on the
+// first project instead of a screen-high wall of nine cards.
+export function tocDrawer() {
+  const nav = $('#toc'), open = $('.toc-open'), close = $('.toc-close'), scrim = $('.toc-scrim')
+  if (!nav || !open || !close || !scrim) return
+  const wide = matchMedia('(min-width: 640px)')
+  const isOpen = () => document.body.hasAttribute('data-toc-open')
+  const set = (state, restoreFocus = false) => {
+    document.body.toggleAttribute('data-toc-open', state)
+    open.setAttribute('aria-expanded', String(state))
+    document.documentElement.style.overflow = state ? 'hidden' : ''
+    nav.inert = !wide.matches && !state
+    if (state) setTimeout(() => { if (isOpen()) close.focus() }, 40)
+    else if (restoreFocus) open.focus()
+  }
+  open.onclick = () => { if (!wide.matches) set(true) }
+  close.onclick = () => set(false, true)
+  scrim.onclick = () => set(false, true)
+  $$('a', nav).forEach(a => a.addEventListener('click', () => { if (!wide.matches) set(false) }))
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) set(false, true) })
+  wide.addEventListener('change', () => set(false))
+  set(false)
+  // The hero already links every project, so the button waits until it is gone.
+  const header = $('header')
+  if (header) new IntersectionObserver(([entry]) => open.toggleAttribute('data-visible', !entry.isIntersecting)).observe(header)
+}
+
 if (typeof document !== 'undefined') {
+  tocDrawer()
   $$('[data-tabs]').forEach(tabs)
   $$('[data-demo]').forEach(root => demos[root.dataset.demo](root))
 }
