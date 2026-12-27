@@ -27,9 +27,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
 
 header { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 48px }
-h1 { display: flex; align-items: flex-end; gap: .13em; color: var(--red); font: 400 clamp(40px, (100vw - 40px) / 5.3, 205px)/1 Anton, Impact, sans-serif; filter: url(#ink); margin-bottom: 40px }
-h1 svg { height: .86em; fill: currentColor; flex: none }
-h1 span { line-height: .86; height: .86em; display: block; margin-top: 0 }
+h1 { margin-bottom: 40px; filter: url(#ink) }
+h1 img { display: block; width: clamp(280px, 66vw, 880px); height: auto }
 .lead { color: var(--ink); font-size: 1.12em; line-height: 1.85; max-width: 62ch }
 .stamp { position: relative; z-index: 0; color: var(--ground); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding-inline: .45ch; white-space: nowrap; text-decoration: none }
 .stamp::before { content: ""; position: absolute; z-index: -1; inset: -1px 0; border-radius: 2px; background: var(--red); filter: url(#stamp-ink) }

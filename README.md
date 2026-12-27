@@ -1,12 +1,12 @@
-# Bloodwork
+# bloodstack
 
 **Nine native tools written in Blood, with a demo you can play for each.**
 
 **[Live: blood.kevin-mok.com](https://blood.kevin-mok.com)** · [Mirror on Vercel](https://blood-home.vercel.app)
 
-![Bloodwork's home page: a red BLOODWORK wordmark above stamped links to nine projects, over dark red fluid](screenshots/desktop-home.png)
+![bloodstack's home page: the bloodstack logo, a red blood drop over three stacked chevrons with the bloodstack wordmark, above stamped links to nine projects, over dark red fluid](screenshots/desktop-home.png)
 
-Bloodwork is Kevin Mok's home page for nine native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
+bloodstack is Kevin Mok's home page for nine native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
 
 ## What you can try
 
@@ -44,7 +44,7 @@ A numbered project index jumps to each section by `#slug`; every section heading
 
 ## How it works
 
-- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm` and four webfonts. `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs.
+- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm`, four webfonts and the brand files (`bloodstack-logo.svg`, `bloodstack-favicon.svg`, `bloodstack-icon.png`, `social-preview.png`). `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs. The brand source assets live in `assets/` and are copied into the site directory.
 - The demos are drawn in HTML and SVG with small state machines in `app.js`. The banger file previews use a small dependency-free highlighter for Python, JSON and Markdown, tested with `node --test plans/prototype-checks/highlight.test.mjs`.
 - The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page. On desktop, mouse drags over the page feed the fluid instead of selecting text or dragging links; links, buttons, sliders and the demos keep their clicks, and wheel scrolling is unchanged. Phones keep normal text selection.
 - Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
@@ -90,7 +90,7 @@ Check that a desktop drag selects nothing, a phone still selects text, and links
 node plans/prototype-checks/selection.mjs
 ```
 
-The social preview uses the same setup and writes `assets/social-preview.png` (1280 × 640):
+The social preview uses the same setup and writes `assets/social-preview.png` (1280 × 640) plus the copy the site serves for its `og:image` tag:
 
 ```sh
 node scripts/social-preview.mjs

@@ -18,6 +18,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-27) Move the project index into a right-side drawer behind a "the nine" button below 640px, so a phone opens on bvid instead of a screen-high card wall.
 - [x] (2026-12-27) Replace the bottom "the nine" button with an always-visible top-right hamburger that opens the same drawer.
 - [x] (2026-12-27) Keep the "the nine" label on the hamburger; button and drawer title count the project cards on the page, so new projects update the number.
+- [x] (2026-12-27) Rebrand the page from BLOODWORK to bloodstack with Kevin's new logo, favicon, touch icon and social card, and regenerate the screenshots.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
 - [ ] `visual-review`
@@ -37,11 +38,11 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 ## Design
 
-**Name.** The wordmark reads BLOODWORK: work done in Blood. It is not BLOOD alone, so the page cannot pass for the official site. The footer says so in words.
+**Name.** The logo reads bloodstack, from `assets/bloodstack-logo-site.svg`: a red blood drop and three stacked chevrons, then the wordmark. It is not BLOOD alone, so the page cannot pass for the official site. The footer says so in words. The favicon and touch icon come from the same asset set.
 
-**Colour.** Ground `#0a0a0a`, surface `#131211`, rule `#343230`, red `#ea2a43` (stamps, bars), bright red `#ff4258` (links and small red text), ink `#f4f2ee`, body grey `#a8a5a0`. Blood's own `#dc1f3a` gives about 4.05:1 with the ground, under the 4.5:1 minimum for small text, so the red here is slightly lighter.
+**Colour.** Ground `#0a0a0a`, surface `#131211`, rule `#343230`, red `#ea2a43` (stamps, bars), bright red `#ff4258` (links and small red text), ink `#f4f2ee`, body grey `#a8a5a0`. Blood's own `#dc1f3a` gives about 4.05:1 with the ground, under the 4.5:1 minimum for small text, so the red here is slightly lighter. The logo keeps its own asset colours (`#f51f40` symbol, `#f8f2e9` wordmark).
 
-**Type.** Anton for the wordmark only. OpenMono Kinky 400 for text, OpenMono Brand 700 for stamps, OpenMono Cond 500 for section headings. All are SIL OFL fonts, copied with their licence files. Text is `clamp(15px, 14px + 0.25vw, 17px)`, line height 1.65.
+**Type.** OpenMono Kinky 400 for text, OpenMono Brand 700 for stamps, OpenMono Cond 500 for section headings. The wordmark is artwork, not type. All are SIL OFL fonts, copied with their licence files. Text is `clamp(15px, 14px + 0.25vw, 17px)`, line height 1.65.
 
 **The one bold element: the fluid.** Behind the whole page a pool of liquid drifts and answers the visitor: move or drag to stir, tap or click to splash, hold to pull it together. It is blood-lang.org's own simulation, a Blood program compiled to WebAssembly. It is drawn at 55% opacity with their wet lighting, but highlights are tinted red instead of white. In a tall window the pool turns a quarter turn, so it stays dense on a phone. Everything else stays quiet: no entrance animations, cards or shadows.
 
@@ -50,7 +51,7 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 **Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. Both labels take their number from the card list, so adding a project renames them.
 
     desktop                                   phone
-    (drop) BLOODWORK                          (drop) BLOODWORK
+    (drop) bloodstack                          (drop) bloodstack
     lead with stamped links                   lead
 
     BRASH       [PASTED] [REPAIRED]           BRASH
@@ -150,6 +151,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Decision: a separate static repo. Rationale: the portfolio's build regenerates and validates resume PDFs, which should not gate this page. Date: 2026-12-26.
 - Decision: Vercel hosting. Rationale: it needs one DNS record and leaves the server behind kevin-mok.com alone. Date: 2026-12-26.
 - Decision: BLOODWORK with a visible "not the official Blood site" line. Rationale: the look is deliberately close to blood-lang.org. Date: 2026-12-26.
+- Decision: rebrand BLOODWORK to bloodstack with Kevin's new logo, favicon and GitHub icon assets, which also feed the social card's `og:image`. Rationale: Kevin supplied the new identity and asked for the page to follow it. Date: 2026-12-27.
 - Decision: exclude blooddisk. Rationale: it is a fork of someone else's project. Date: 2026-12-26.
 - Decision: below 640px the nine-card index becomes a right-side drawer behind a floating "the nine" button that only appears after the hero scrolls away. Rationale: the card wall filled a phone screen before any project, while the hero already links all nine. Date: 2026-12-27.
 - Decision: replace that floating "the nine" label with an always-visible top-right hamburger button. Rationale: a menu belongs where people look for one, and hiding it until the hero scrolls away made the drawer hard to find. Date: 2026-12-27.

@@ -10,9 +10,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../plans/prototype/', import.meta.url))
 const out = fileURLToPath(new URL('../assets/social-preview.png', import.meta.url))
+// The site serves its own copy for the og:image tag.
+const siteOut = fileURLToPath(new URL('../plans/prototype/social-preview.png', import.meta.url))
 const from = process.env.PLAYWRIGHT_FROM ?? '/home/kevin/coding/portfolio-site/package.json'
 const { chromium } = createRequire(from)('@playwright/test')
-const types = { '.html': 'text/html', '.wasm': 'application/wasm', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2' }
+const types = { '.html': 'text/html', '.wasm': 'application/wasm', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
 
 const server = createServer(async (req, res) => {
   const path = normalize(new URL(req.url, 'http://x').pathname)
@@ -54,7 +56,7 @@ footer p { margin: 0 }
 </style></head><body>
 <header><img src="data:image/png;base64,${Buffer.from(shot).toString('base64')}" alt=""></header>
 <footer>
-  <div><p class="kicker"><b>blood-home</b> / bloodwork</p><p class="pitch">Nine native tools in Blood, with <em>demos you can play</em>.</p><p class="note">Pre-alpha. Every section lists what does not work yet.</p></div>
+  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">Nine native tools in Blood, with <em>demos you can play</em>.</p><p class="note">Pre-alpha. Every section lists what does not work yet.</p></div>
   <div class="urls"><p>github.com/Kevin-Mok/blood-home</p><p>blood.kevin-mok.com</p></div>
 </footer>
 </body></html>`)
@@ -62,6 +64,7 @@ await card.evaluate(() => document.fonts.ready)
 const png = await card.screenshot({ type: 'png' })
 
 await writeFile(out, png)
-console.log(`wrote ${out} (${png.length} bytes)`)
+await writeFile(siteOut, png)
+console.log(`wrote ${out} and ${siteOut} (${png.length} bytes)`)
 await browser.close()
 server.close()
