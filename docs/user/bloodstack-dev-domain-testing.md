@@ -25,6 +25,8 @@ vercel domains verify www.bloodstack.dev
 ./scripts/executable_domain-check.mjs --expect-body bloodstack
 ```
 Use `--plain`, `--json`, or `--dry-run` for other output or a no-network plan.
+Add `--watch` to retry every `--every` seconds (default 5) until checks pass or
+`--max` minutes run out (default 120), like `scripts/wait-for-domain.sh`.
 The script checks apex `A`, `www` `CNAME`, HTTP, HTTPS, TLS expiry, and body.
 
 ## Expected Output

@@ -6,14 +6,16 @@
  *   scripts/executable_domain-check.mjs [DOMAIN] [options]
  *   scripts/executable_domain-check.mjs bloodstack.dev --expect-body bloodstack
  *   scripts/executable_domain-check.mjs --json --plain bloodstack.dev
+ *   scripts/executable_domain-check.mjs --watch --every 5 --max 120
  *
  * Checks: apex A records, www CNAME, HTTP->HTTPS, HTTPS status and TLS cert.
+ * --watch repeats the checks until they pass or --max minutes run out.
  * Defaults to bloodstack.dev with Vercel's A and CNAME targets.
  * Env overrides: DOMAIN_CHECK_DOMAIN, DOMAIN_CHECK_TIMEOUT (seconds).
  *
  * Impact: read-only; performs DNS lookups and HTTPS requests only.
  *
- * Exit: 0 valid, 2 usage or invalid input, 3 check failed or runtime error.
+ * Exit: 0 valid, 2 usage or invalid input, 3 check failed or timeout, 130 Ctrl-C.
  */
 
 import dns from 'node:dns/promises';
@@ -35,13 +37,16 @@ Options:
   --expect-cname HOST    Allowed www CNAME target (repeatable; default Vercel)
   --expect-body TEXT     Require TEXT in the HTTPS apex response body
   --timeout SECONDS      Per-request timeout (default: 15, or DOMAIN_CHECK_TIMEOUT)
+  --watch                Repeat until every check passes or --max minutes run out
+  --every SECONDS        Seconds between --watch attempts (default: 5)
+  --max MINUTES          Minutes to keep watching before failing (default: 120)
   --dry-run              Print the checks without network access
   --plain                Plain output without emoji
   --quiet                Only print failures and the final status
   --json                 Print one JSON result object
   -h, --help             Show this help
 
-Exit: 0 valid, 2 bad usage, 3 check failed or runtime error.
+Exit: 0 valid, 2 bad usage, 3 check failed or watch timeout, 130 Ctrl-C.
 `;
 
 export const DEFAULT_A = ['216.198.79.1', '64.29.17.1', '76.76.21.21'];
@@ -63,6 +68,9 @@ export function parseArgs(argv, env = process.env) {
     allowedCname: [],
     expectBody: null,
     timeoutMs: Number(env.DOMAIN_CHECK_TIMEOUT ?? 15) * 1000,
+    watch: false,
+    everyMs: 5000,
+    maxMs: 120 * 60 * 1000,
     dryRun: false,
     plain: false,
     quiet: false,
@@ -109,6 +117,25 @@ export function parseArgs(argv, env = process.env) {
           throw new UsageError(`--timeout needs a positive number of seconds, got '${raw}'`);
         }
         opts.timeoutMs = sec * 1000;
+        break;
+      }
+      case '--watch': opts.watch = true; break;
+      case '--every': {
+        const raw = value(flag, next());
+        const sec = Number(raw);
+        if (!Number.isFinite(sec) || sec <= 0) {
+          throw new UsageError(`--every needs a positive number of seconds, got '${raw}'`);
+        }
+        opts.everyMs = sec * 1000;
+        break;
+      }
+      case '--max': {
+        const raw = value(flag, next());
+        const min = Number(raw);
+        if (!Number.isFinite(min) || min <= 0) {
+          throw new UsageError(`--max needs a positive number of minutes, got '${raw}'`);
+        }
+        opts.maxMs = min * 60 * 1000;
         break;
       }
       case '--dry-run': opts.dryRun = true; break;
@@ -274,6 +301,65 @@ export function render(results, opts) {
   return `${lines.join('\n')}\n`;
 }
 
+function elapsedLabel(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s >= 3600) return `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
+  if (s >= 60) return `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`;
+  return `${s}s`;
+}
+
+function attemptSummary(results, opts) {
+  const checks = results.flatMap((result) => result.checks);
+  const failed = checks.filter((check) => !check.ok);
+  if (!failed.length) return opts.plain ? 'OK' : '✅ OK';
+  const names = [...new Set(failed.map((check) => check.name))];
+  const label = opts.plain ? 'WAIT' : '⏳ WAIT';
+  return `${label} ${names.join(', ')}`;
+}
+
+export async function runWatch(opts, io, deps = {}) {
+  const sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const now = deps.now ?? (() => Date.now());
+  const start = now();
+  let attempt = 0;
+  let lastResults = [];
+  const progress = opts.json ? io.error : io.log;
+
+  while (true) {
+    attempt++;
+    const results = [];
+    for (const domain of opts.domains) {
+      results.push(await checkDomain(opts, domain, deps));
+    }
+    lastResults = results;
+    const elapsed = elapsedLabel(now() - start);
+    const stamp = new Date().toTimeString().slice(0, 8);
+    if (!opts.quiet) {
+      progress(`${stamp}  #${String(attempt).padEnd(4)} ${attemptSummary(results, opts)}  +${elapsed}`);
+    }
+    const passed = results.every((result) => result.ok);
+    const timedOut = now() - start >= opts.maxMs;
+    if (passed || timedOut) {
+      if (opts.json) {
+        io.log(JSON.stringify({
+          ok: passed,
+          timedOut: !passed && timedOut,
+          attempts: attempt,
+          elapsedMs: now() - start,
+          results,
+        }, null, 2));
+      } else if (!opts.quiet || !passed) {
+        io.log(render(results, opts).trimEnd());
+      }
+      if (timedOut && !passed && !opts.quiet) {
+        io.log(opts.plain ? 'watch timed out' : '💤 watch timed out');
+      }
+      return passed ? 0 : 3;
+    }
+    await sleep(opts.everyMs);
+  }
+}
+
 export async function main(argv = process.argv.slice(2), env = process.env, io = console, deps = {}) {
   let opts;
   try {
@@ -290,6 +376,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, io =
     io.log(HELP.trimEnd());
     return 0;
   }
+  if (opts.watch && !opts.dryRun) {
+    return runWatch(opts, io, deps);
+  }
   const results = [];
   for (const domain of opts.domains) {
     results.push(await checkDomain(opts, domain, deps));
@@ -299,6 +388,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, io =
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.once('SIGINT', () => { process.exit(130); });
   main().then((code) => { process.exitCode = code; }).catch((error) => {
     console.error(`error: ${error.message}`);
     process.exitCode = 3;

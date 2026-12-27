@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, render, checkDomain, DEFAULT_A } from '../../scripts/executable_domain-check.mjs';
+import { parseArgs, render, checkDomain, main, DEFAULT_A } from '../../scripts/executable_domain-check.mjs';
 
 const script = fileURLToPath(new URL('../../scripts/executable_domain-check.mjs', import.meta.url));
 
@@ -51,6 +51,48 @@ test('render plain has no emoji; json parses', async () => {
   const json = JSON.parse(render([result], { ...opts, json: true, plain: true }));
   assert.equal(json.ok, true);
   assert.equal(json.results[0].checks.length, 6);
+});
+
+test('--watch retries until checks pass', async () => {
+  const opts = parseArgs(['bloodstack.dev', '--watch', '--every', '2', '--max', '10', '--plain']);
+  let calls = 0;
+  let nowMs = 0;
+  const deps = {
+    resolve4: async () => ['216.198.79.1'],
+    resolveCname: async () => ['d2c09113b069e3fe.vercel-dns-017.com'],
+    request: async () => {
+      calls++;
+      if (calls <= 3) return { ok: false, error: 'ECONNRESET' };
+      return { ok: true, status: 200, headers: {}, body: 'bloodstack',
+        cert: { validTo: 'Dec 27 2027 00:00:00 GMT', issuer: 'Test' } };
+    },
+    now: () => nowMs,
+    sleep: async (ms) => { nowMs += ms; },
+  };
+  const lines = [];
+  const io = { log: (line) => lines.push(line), error: (line) => lines.push(line) };
+  const code = await main(['bloodstack.dev', '--watch', '--every', '2', '--max', '10', '--plain'], {}, io, deps);
+  assert.equal(code, 0);
+  assert.match(lines.join('\n'), /#1\s+WAIT/);
+  assert.match(lines.join('\n'), /all checks passed/);
+  assert.doesNotMatch(lines.join('\n'), /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+  assert.equal(opts.everyMs, 2000);
+});
+
+test('--watch exits 3 after --max expires', async () => {
+  let nowMs = 0;
+  const deps = {
+    resolve4: async () => ['216.198.79.1'],
+    resolveCname: async () => ['d2c09113b069e3fe.vercel-dns-017.com'],
+    request: async () => ({ ok: false, error: 'ECONNRESET' }),
+    now: () => nowMs,
+    sleep: async (ms) => { nowMs += ms; },
+  };
+  const out = [];
+  const io = { log: (line) => out.push(line), error: (line) => out.push(line) };
+  const code = await main(['bloodstack.dev', '--watch', '--every', '0.5', '--max', '0.02', '--plain'], {}, io, deps);
+  assert.equal(code, 3);
+  assert.match(out.join('\n'), /watch timed out/);
 });
 
 test('failed DNS or TLS marks result not ok', async () => {
