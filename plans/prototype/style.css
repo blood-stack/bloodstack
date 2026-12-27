@@ -9,6 +9,11 @@
 }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--ground); color: var(--body); font: 400 clamp(15px, 14px + .25vw, 17px)/1.7 Kinky, ui-monospace, monospace }
+/* On desktop a mouse drag belongs to the fluid behind the page, not to text selection. */
+@media (hover: hover) and (pointer: fine) {
+  body { -webkit-user-select: none; user-select: none }
+  a, img { -webkit-user-drag: none }
+}
 .defs { position: absolute }
 #fluid { position: fixed; max-width: none; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; opacity: .55; pointer-events: none;
   width: max(100vw, 100vh * 896 / 416); height: max(100vh, 100vw * 416 / 896) }

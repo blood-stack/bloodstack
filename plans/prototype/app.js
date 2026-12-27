@@ -248,6 +248,9 @@ export function tocDrawer() {
 }
 
 if (typeof document !== 'undefined') {
+  // Desktop drags belong to the fluid, so no native link or text drag may start.
+  const fine = matchMedia('(hover: hover) and (pointer: fine)')
+  document.addEventListener('dragstart', e => { if (fine.matches) e.preventDefault() })
   tocDrawer()
   $$('[data-tabs]').forEach(tabs)
   $$('[data-demo]').forEach(root => demos[root.dataset.demo](root))
