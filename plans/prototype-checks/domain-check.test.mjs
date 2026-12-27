@@ -33,6 +33,16 @@ test('parseArgs defaults and dry-run options', () => {
   assert.equal(opts.dryRun, true);
 });
 
+test('Vercel DNS can serve flattened A records for both hosts', async () => {
+  const result = await checkDomain(parseArgs([]), 'bloodstack.dev', {
+    resolve4: async () => ['216.198.79.65', '64.29.17.65'],
+    resolveCname: async () => { throw Object.assign(new Error(), { code: 'ENODATA' }); },
+    request: async () => ({ ok: true, status: 200, headers: {} }),
+  });
+  assert.equal(result.ok, true);
+});
+
+
 test('render plain has no emoji; json parses', async () => {
   const opts = parseArgs(['bloodstack.dev']);
   const fake = {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * domain-check - verify a deployed domain's DNS, www CNAME, and HTTPS site.
+ * domain-check - verify a deployed domain's DNS, www CNAME or A, and HTTPS site.
  *
  * Usage:
  *   scripts/executable_domain-check.mjs [DOMAIN] [options]
@@ -8,7 +8,7 @@
  *   scripts/executable_domain-check.mjs --json --plain bloodstack.dev
  *   scripts/executable_domain-check.mjs --watch --every 5 --max 120
  *
- * Checks: apex A records, www CNAME, HTTP->HTTPS, HTTPS status and TLS cert.
+ * Checks: apex A records, www CNAME or A, HTTP->HTTPS, HTTPS status and TLS cert.
  * --watch repeats the checks until they pass or --max minutes run out.
  * Defaults to bloodstack.dev with Vercel's A and CNAME targets.
  * Env overrides: DOMAIN_CHECK_DOMAIN, DOMAIN_CHECK_TIMEOUT (seconds).
@@ -25,7 +25,7 @@ import { pathToFileURL } from 'node:url';
 
 export const HELP = `Usage: executable_domain-check.mjs [DOMAIN] [options]
 
-Verify DNS (apex A), www CNAME, HTTP->HTTPS redirect and HTTPS site status.
+Verify DNS (apex A), www CNAME or A, HTTP->HTTPS redirect and HTTPS site status.
 
 Arguments:
   DOMAIN                 Domain to check (default: bloodstack.dev,
@@ -49,7 +49,7 @@ Options:
 Exit: 0 valid, 2 bad usage, 3 check failed or watch timeout, 130 Ctrl-C.
 `;
 
-export const DEFAULT_A = ['216.198.79.1', '64.29.17.1', '76.76.21.21'];
+export const DEFAULT_A = ['216.198.79.1', '64.29.17.1', '76.76.21.21', '216.198.79.65', '64.29.17.65'];
 export const DEFAULT_CNAME = [
   'd2c09113b069e3fe.vercel-dns-017.com',
   'cname.vercel-dns.com',
@@ -156,6 +156,7 @@ export function parseArgs(argv, env = process.env) {
     }
   }
   if (!opts.allowedA.length) opts.allowedA = [...DEFAULT_A];
+  opts.allowFlattenedWww = !opts.allowedCname.length;
   if (!opts.allowedCname.length) opts.allowedCname = [...DEFAULT_CNAME];
   if (!Number.isFinite(opts.timeoutMs) || opts.timeoutMs <= 0) {
     throw new UsageError(`DOMAIN_CHECK_TIMEOUT must be a positive number, got '${env.DOMAIN_CHECK_TIMEOUT}'`);
@@ -222,7 +223,17 @@ export async function checkDomain(opts, domain, deps = {}) {
     add('dns-www-cname', cnames.length > 0 && bad.length === 0,
       cnames.length ? `CNAME www -> ${cnames.join(', ')}` : 'no www CNAME');
   } catch (error) {
-    add('dns-www-cname', false, `www CNAME lookup failed: ${error.code ?? error.message}`);
+    if (error.code !== 'ENODATA' || !opts.allowFlattenedWww) {
+      add('dns-www-cname', false, `www CNAME lookup failed: ${error.code ?? error.message}`);
+    } else {
+      try {
+        const addresses = await resolve4(`www.${domain}`);
+        add('dns-www-a', addresses.length > 0 && addresses.every(ip => opts.allowedA.includes(ip)),
+          `A www -> ${addresses.join(', ')}`);
+      } catch (failure) {
+        add('dns-www-a', false, `www A lookup failed: ${failure.code ?? failure.message}`);
+      }
+    }
   }
 
   if (opts.dryRun) return { domain, ok: true, dryRun: true, checks };

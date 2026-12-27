@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **18 projects** through small, interactive demos at [blood.kevin-mok.com](https://blood.kevin-mok.com). Open [bssh](https://blood.kevin-mok.com/#bssh), drop the phone connection and reconnect to read the build output you missed.
+Explore **18 projects** through small, interactive demos at [bloodstack.dev](https://bloodstack.dev). Open [bssh](https://bloodstack.dev/#bssh), drop the phone connection and reconnect to read the build output you missed.
 
 ![Bloodstack’s ruby logo and project index](screenshots/desktop-home.png)
 

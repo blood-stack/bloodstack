@@ -7,7 +7,7 @@
 # Exit: 0 working, 1 gave up after --max minutes, 2 bad arguments.
 set -euo pipefail
 
-url="https://blood.kevin-mok.com"
+url="https://bloodstack.dev"
 every=5
 max_minutes=120
 dry_run=0
