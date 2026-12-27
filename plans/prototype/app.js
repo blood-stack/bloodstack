@@ -4,6 +4,11 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 
 const plain = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 
+// The project count is read from the page, so the "the nine" label follows
+// projects added or removed later instead of going stale.
+const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+export const countWord = n => numberWords[n] ?? String(n)
+
 // Small, dependency-free highlighting for the sample files in banger's preview.
 const highlighters = {
   py: {
@@ -225,6 +230,9 @@ const demos = {
 export function tocDrawer() {
   const nav = $('#toc'), open = $('.toc-open'), close = $('.toc-close'), scrim = $('.toc-scrim')
   if (!nav || !open || !close || !scrim) return
+  const count = $$('li', nav).length, word = countWord(count)
+  $('.toc-label', open).textContent = `the ${word}`
+  $('.toc-count', nav).textContent = `the ${word}, in order`
   const wide = matchMedia('(min-width: 640px)')
   const isOpen = () => document.body.hasAttribute('data-toc-open')
   const set = (state, restoreFocus = false) => {

@@ -17,6 +17,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-26) Add a top table of contents with short descriptors linking to `#slug` sections; each heading links to its own anchor with smooth scroll.
 - [x] (2026-12-27) Move the project index into a right-side drawer behind a "the nine" button below 640px, so a phone opens on bvid instead of a screen-high card wall.
 - [x] (2026-12-27) Replace the bottom "the nine" button with an always-visible top-right hamburger that opens the same drawer.
+- [x] (2026-12-27) Keep the "the nine" label on the hamburger; button and drawer title count the project cards on the page, so new projects update the number.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
 - [ ] `visual-review`
@@ -46,7 +47,7 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 **Demos, not screenshots.** Shrunken desktop screenshots were unreadable on a phone. Each project instead has a small working illustration in the page's own red and halftone style, labelled as a sample wherever its data is made up.
 
-**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero.
+**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. Both labels take their number from the card list, so adding a project renames them.
 
     desktop                                   phone
     (drop) BLOODWORK                          (drop) BLOODWORK
@@ -152,6 +153,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Decision: exclude blooddisk. Rationale: it is a fork of someone else's project. Date: 2026-12-26.
 - Decision: below 640px the nine-card index becomes a right-side drawer behind a floating "the nine" button that only appears after the hero scrolls away. Rationale: the card wall filled a phone screen before any project, while the hero already links all nine. Date: 2026-12-27.
 - Decision: replace that floating "the nine" label with an always-visible top-right hamburger button. Rationale: a menu belongs where people look for one, and hiding it until the hero scrolls away made the drawer hard to find. Date: 2026-12-27.
+- Decision: keep the "the nine" label beside the hamburger and derive the number from the project cards. Rationale: the index will gain projects, and a hardcoded word would go stale. Date: 2026-12-27.
 
 ## Outcomes & Retrospective
 
