@@ -18,6 +18,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-27) Move the project index into a right-side drawer behind a "the nine" button below 640px, so a phone opens on bvid instead of a screen-high card wall.
 - [x] (2026-12-27) Replace the bottom "the nine" button with an always-visible top-right hamburger that opens the same drawer.
 - [x] (2026-12-27) Keep the "the nine" label on the hamburger; button and drawer title count the project cards on the page, so new projects update the number.
+- [x] (2026-12-27) Stretch the phone drawer's cards to equal heights and even gaps, filling the drawer height instead of stacking at the top.
 - [x] (2026-12-27) Rebrand the page from BLOODWORK to bloodstack with Kevin's new logo, favicon, touch icon and social card, and regenerate the screenshots.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
@@ -156,6 +157,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Decision: below 640px the nine-card index becomes a right-side drawer behind a floating "the nine" button that only appears after the hero scrolls away. Rationale: the card wall filled a phone screen before any project, while the hero already links all nine. Date: 2026-12-27.
 - Decision: replace that floating "the nine" label with an always-visible top-right hamburger button. Rationale: a menu belongs where people look for one, and hiding it until the hero scrolls away made the drawer hard to find. Date: 2026-12-27.
 - Decision: keep the "the nine" label beside the hamburger and derive the number from the project cards. Rationale: the index will gain projects, and a hardcoded word would go stale. Date: 2026-12-27.
+- Decision: the phone drawer list fills the leftover height with `minmax(56px, 1fr)` rows and a small gap. Rationale: top-stacked cards left a blank half of the drawer on a tall phone; equal rows spread the nine links evenly and still scroll on a short one. Date: 2026-12-27.
 
 ## Outcomes & Retrospective
 
