@@ -71,6 +71,19 @@ body[data-toc-open] { overflow: hidden }
   .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (min-width: 900px) { .toc ol { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+/* Widescreen: the index leaves the page flow and becomes a sidebar in the
+   empty margin left of the 1120px column, so the projects sit on their own
+   column and the list stays in view while scrolling. */
+@media (min-width: 1760px) {
+  .toc { position: fixed; z-index: 10; inset: 0 auto 0 auto; left: calc((100vw - 1120px) / 2 - 296px); width: 264px; display: block; margin-top: 0;
+    padding-block: 28px calc(28px + env(safe-area-inset-bottom)); background: none; border: 0;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent }
+  .toc-title { font-size: 15px; margin-bottom: 12px }
+  .toc ol { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .toc a { min-height: 0; padding: 10px 12px }
+  .toc b { font-size: 17px }
+  .toc a span { margin-top: 3px; font-size: .84em }
+}
 
 .project { padding-block: 56px; scroll-margin-top: 0 }
 h2 { font: 500 34px/1.1 Cond, Kinky, monospace; text-transform: uppercase; letter-spacing: .03em; color: var(--ink); margin-bottom: 12px }

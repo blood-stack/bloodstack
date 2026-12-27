@@ -19,6 +19,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-27) Replace the bottom "the nine" button with an always-visible top-right hamburger that opens the same drawer.
 - [x] (2026-12-27) Keep the "the nine" label on the hamburger; button and drawer title count the project cards on the page, so new projects update the number.
 - [x] (2026-12-27) Stretch the phone drawer's cards to equal heights and even gaps, filling the drawer height instead of stacking at the top.
+- [x] (2026-12-27) Move the index into a fixed sidebar in the empty left margin from 1760px up, leaving the inline card grid at mid-size desktops and the hamburger drawer on phones.
 - [x] (2026-12-27) Rebrand the page from BLOODWORK to bloodstack with Kevin's new logo, favicon, touch icon and social card, and regenerate the screenshots.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
@@ -49,7 +50,7 @@ Also not built: a CMS, live GitHub API calls, analytics, a contact form, sound, 
 
 **Demos, not screenshots.** Shrunken desktop screenshots were unreadable on a phone. Each project instead has a small working illustration in the page's own red and halftone style, labelled as a sample wherever its data is made up.
 
-**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. Both labels take their number from the card list, so adding a project renames them.
+**Layout.** Left aligned. Desktop is a 260px rail (name, one sentence, link) beside the demo. Phone is one column. On a phone the project index is not in the flow: a fixed top-right "the nine" hamburger opens a right-side drawer of the same nine cards, leaving bvid as the first thing under the hero. From 1760px up the index is fixed in the empty margin left of the 1120px column, one card per row, so it stays in view while the projects scroll and the content keeps its width; between 640px and 1759px it stays an inline three-column grid above the first project. Both labels take their number from the card list, so adding a project renames them.
 
     desktop                                   phone
     (drop) bloodstack                          (drop) bloodstack
@@ -158,6 +159,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 - Decision: replace that floating "the nine" label with an always-visible top-right hamburger button. Rationale: a menu belongs where people look for one, and hiding it until the hero scrolls away made the drawer hard to find. Date: 2026-12-27.
 - Decision: keep the "the nine" label beside the hamburger and derive the number from the project cards. Rationale: the index will gain projects, and a hardcoded word would go stale. Date: 2026-12-27.
 - Decision: the phone drawer list fills the leftover height with `minmax(56px, 1fr)` rows and a small gap. Rationale: top-stacked cards left a blank half of the drawer on a tall phone; equal rows spread the nine links evenly and still scroll on a short one. Date: 2026-12-27.
+- Decision: from 1760px up, move the index out of the page flow into a fixed, single-column sidebar in the empty margin left of the content, 32px clear of it. Rationale: on a widescreen the inline card grid wasted the whole width to repeat nine short cards, while the projects sat in a narrow centre column with hundreds of empty pixels on each side; a persistent sidebar uses that margin and keeps the list reachable. Below 1760px the margin is too narrow, so the inline grid and the phone drawer stay. Date: 2026-12-27.
 
 ## Outcomes & Retrospective
 

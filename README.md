@@ -22,7 +22,7 @@ bloodstack is Kevin Mok's home page for nine native tools built in [Blood](https
 | [brash](https://github.com/Kevin-Mok/brash) | A fish-compatible shell that repairs commands copied out of AI terminals. | Switch between a real broken paste and its repaired form. The paste rules run as a prototype; the interactive shell is not built. |
 | [bmoi](https://github.com/Kevin-Mok/bmoi) | Keeps a folder of dotfiles and your live files in step, without asking questions. | Change either copy of a sample file and watch the other follow. It never syncs deletions. |
 
-A numbered project index jumps to each section by `#slug`; every section heading links back to itself, and burst shows a real capture from the tool as a preview. On a phone the index lives behind a fixed top-right "the nine" hamburger that opens a right-side drawer, so the page opens on the first project instead of a screen of cards. The label and drawer title read the project count from the page, so they follow new projects. The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
+A numbered project index jumps to each section by `#slug`; every section heading links back to itself, and burst shows a real capture from the tool as a preview. On a widescreen desktop (1760px and up) the index is a fixed sidebar in the empty margin left of the content column, so the projects keep the full width and the list stays in view while scrolling. Between 640px and 1759px it sits above the first project as an inline card grid. On a phone the index lives behind a fixed top-right "the nine" hamburger that opens a right-side drawer, so the page opens on the first project instead of a screen of cards. The label and drawer title read the project count from the page, so they follow new projects. The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
 
 ## On a phone
 
@@ -88,6 +88,12 @@ Check that a desktop drag selects nothing, a phone still selects text, and links
 
 ```sh
 node plans/prototype-checks/selection.mjs
+```
+
+Check where the index lives at each width (widescreen sidebar, mid-size inline grid, phone drawer):
+
+```sh
+node plans/prototype-checks/sidebar.mjs
 ```
 
 The social preview uses the same setup and writes `assets/social-preview.png` (1280 × 640) plus the copy the site serves for its `og:image` tag:
