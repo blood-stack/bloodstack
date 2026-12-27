@@ -89,6 +89,88 @@ export function swipeVelocity(previous, distance, ms) {
   return Math.abs(speed) < .05 ? 0 : Math.max(-64, Math.min(64, speed))
 }
 
+// One light sample and a transform from the existing fluid frame.
+// The SVG alone is the full static logo. No independent animation loop.
+function makeReflection(canvas, image, node) {
+  if (!node || document.documentElement.hasAttribute('data-still-logo')) return
+  const art = node.ownerSVGElement
+  const limit = n => Math.max(-1, Math.min(1, n))
+  const tau = Math.PI * 2
+  let dirty = true, onScreen = false, tall = false, offset = 0
+  let cx, cy, sx, sy, reach, phase = 0, pushX = 0, pushY = 0, kick = 0
+  let prev = 0, painted = 0, slow = 0, disabled = false
+  let lastKick = -Infinity
+  let px = 0, py = 0, oldX = 0, oldY = 0
+  function markDirty() { dirty = true }
+  addEventListener('scroll', markDirty, {passive:true})
+  function measure() {
+    dirty = false
+    const b = art.getBoundingClientRect()
+    onScreen = b.width > 0 && b.bottom > 0 && b.top < innerHeight
+    if (!onScreen) return
+    const r = canvas.getBoundingClientRect()
+    const unit = b.width / 740
+    // Upright drop centre in the Hack master, including its two SVG transforms.
+    const u = (b.left + unit * 79.109 - r.left) / r.width
+    const v = (b.top + unit * 81.90 - r.top) / r.height
+    tall = r.height > r.width
+    cx = W * (tall ? v : u)
+    cy = H * (tall ? 1 - u : v)
+    sx = (tall ? r.height : r.width) / W
+    sy = (tall ? r.width : r.height) / H
+    reach = 250 * unit
+    offset = 4 * (Math.min(rows - 1, Math.max(0, Math.floor(cy / 4))) * cols
+      + Math.min(cols - 1, Math.max(0, Math.floor(cx / 4))))
+  }
+  function reset() {
+    prev = painted = slow = phase = pushX = pushY = kick = 0
+    px = py = oldX = oldY = 0
+    dirty = true
+    node.removeAttribute('transform')
+  }
+  function frame(x, y, dx, dy, pull) {
+    if (disabled) return
+    if (dirty) measure()
+    if (!onScreen) { prev = kick = 0; return }
+    const now = performance.now()
+    const elapsed = prev ? now - prev : 1000/60
+    prev = now
+    // Overload backstop for the current page load, not a GPU timer.
+    slow = elapsed > 25 ? slow + 1 : 0
+    if (slow >= 30) { disabled = true; reset(); return }
+    const dt = Math.max(.1, Math.min(50, elapsed)) / 1000
+    phase += dt * tau * .12
+    const range = 1 / (1 + (((x-cx)*sx)**2 + ((y-cy)*sy)**2) / (reach*reach))
+    const gain = .10 + .90 * range
+    const vx = (tall ? -dy : dx) / 40
+    const vy = (tall ? dx : dy) / 40
+    pushX = limit(pushX * Math.exp(-dt*6) + vx * gain)
+    pushY = limit(pushY * Math.exp(-dt*6) + vy * gain)
+    const a = image[offset+3] / 255
+    const nx = (image[offset]-128) / 128
+    const ny = (image[offset+1]-128) / 128
+    const tx = .9*Math.sin(phase) + 4*pushX + 2*a*(tall ? -ny : nx)
+      + gain * (pull ? 4.8 : -4.8*kick)
+    const ty = .65*Math.sin(phase*2) + 3*pushY + 2*a*(tall ? nx : ny)
+      + gain * (pull ? 3.8 : 3.5*kick)
+    kick *= Math.exp(-dt/.23)
+    const amount = 1 - Math.exp(-dt/.14)
+    const step = 18 * dt
+    px += step * limit((5*limit(tx/5) - px)*amount/step)
+    py += step * limit((4*limit(ty/4) - py)*amount/step)
+    if (now-painted < 1000/30 || Math.max(Math.abs(px-oldX),Math.abs(py-oldY)) < .04) return
+    painted = now
+    oldX = px
+    oldY = py
+    node.setAttribute('transform', 'translate(' + px.toFixed(2) + ' ' + py.toFixed(2) + ')')
+  }
+  function impulse() {
+    const now = performance.now()
+    if (now - lastKick >= 400) { kick = 1; lastKick = now }
+  }
+  return {frame, reset, impulse}
+}
+
 export async function startFluid(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false })
   if (!gl) return
@@ -121,16 +203,20 @@ export async function startFluid(canvas) {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let x = W / 2, y = H / 2, dx = 0, dy = 0, pressed = 0, time = 0, last = 0, frame = 0
 
+  const shine = makeReflection(canvas, image, document.getElementById('bs-glint'))
+  let lost = false
   let vx = 0, vy = 0
   function resetSwipe() {
     dx = dy = vx = vy = 0
   }
 
   function draw(dt, ms = dt / .033) {
+    if (lost || document.hidden) return
+    const pull = pressed && performance.now() - pressed > HOLD
     if (dt) {
       vx = swipeVelocity(vx, dx, ms)
       vy = swipeVelocity(vy, dy, ms)
-      sim.airlock_flow(drops, count, x, y, vx, vy, pressed && performance.now() - pressed > HOLD ? 1 : 0, time, dt)
+      sim.airlock_flow(drops, count, x, y, vx, vy, pull ? 1 : 0, time, dt)
       sim.airlock_grains(drops, count, grains, total, field, cells * 3, dt)
       time += dt / 60
       dx = dy = 0
@@ -143,14 +229,19 @@ export async function startFluid(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     gl.uniform1i(film, 0)
     gl.drawArrays(gl.POINTS, 0, total)
+    if (dt && !still.matches) shine?.frame(x, y, vx, vy, pull)
   }
   function animate(now) {
+    if (still.matches) return sync()
     frame = requestAnimationFrame(animate)
     const ms = last ? now - last : 1000 / 60
     last = now
     draw(Math.min(.7, ms * .033), ms)
   }
   function sync() {
+    if (lost) return
+    shine?.reset()
+    if (document.hidden || still.matches) cancel()
     cancelAnimationFrame(frame)
     resetSwipe()
     last = 0
@@ -178,7 +269,11 @@ export async function startFluid(canvas) {
     x = u
     y = v
   }
-  const splash = () => { if (!still.matches) sim.airlock_splash(drops, count, x, y, 18) }
+  const splash = () => {
+    if (lost || still.matches || document.hidden) return
+    sim.airlock_splash(drops, count, x, y, 18)
+    shine?.impulse()
+  }
   const release = () => { pressed = 0 }
   const quiet = { passive: true }
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.clientX, e.clientY, true) }, quiet)
@@ -205,15 +300,16 @@ export async function startFluid(canvas) {
   addEventListener('touchend', () => {
     // A finger may be starting a scroll, so a tap counts only when it lifts.
     if (from && performance.now() - pressed < HOLD) splash()
+    from = null
     release()
   }, quiet)
-  const cancel = () => { release(); resetSwipe() }
+  const cancel = () => { release(); from = null; resetSwipe() }
   addEventListener('touchcancel', cancel, quiet)
   addEventListener('blur', cancel)
   addEventListener('resize', sync)
   document.addEventListener('visibilitychange', sync)
   still.addEventListener('change', sync)
-  canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); canvas.remove() })
+  canvas.addEventListener('webglcontextlost', () => { lost = true; cancelAnimationFrame(frame); shine?.reset(); canvas.remove() })
   sync()
   canvas.dataset.ready = ''
   return { draw }

@@ -4,7 +4,7 @@
 
 **[Live: blood.kevin-mok.com](https://blood.kevin-mok.com)** · [Mirror on Vercel](https://blood-home.vercel.app)
 
-![bloodstack's home page: the bloodstack logo, a red blood drop over three stacked chevrons with the bloodstack wordmark, above stamped links to nine projects, over dark red fluid](screenshots/desktop-home.png)
+![bloodstack's home page: the bloodstack logo, a red blood drop over two stacked chevrons with the bloodstack wordmark, above stamped links to nine projects, over dark red fluid](screenshots/desktop-home.png)
 
 bloodstack is Kevin Mok's home page for nine native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
 
@@ -44,7 +44,7 @@ A numbered project index jumps to each section by `#slug`; every section heading
 
 ## How it works
 
-- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm`, four webfonts and the brand files (`bloodstack-logo.svg`, `bloodstack-favicon.svg`, `bloodstack-icon.png`, `social-preview.png`). `vercel.json` publishes that directory as a static site, so a push to `main` deploys both live URLs. The brand source assets live in `assets/` and are copied into the site directory.
+- `plans/prototype/` is the site: `index.html`, `style.css`, `app.js`, `background.js`, `fluid.wasm`, two Hack webfonts and the brand files (`bloodstack-logo.svg`, `bloodstack-favicon.svg`, `bloodstack-icon.png`, `social-preview.png`). `vercel.json` publishes that directory as a static site. The brand source assets live in `assets/` and are copied into the site directory.
 - The demos are drawn in HTML and SVG with small state machines in `app.js`. The banger file previews use a small dependency-free highlighter for Python, JSON and Markdown, tested with `node --test plans/prototype-checks/highlight.test.mjs`.
 - The background is Blood's own fluid, compiled to WebAssembly and drawn in WebGL2 at 55% opacity. It listens to pointer and passive touch events, so a vertical drag still scrolls the page. On desktop, mouse drags over the page feed the fluid instead of selecting text or dragging links; links, buttons, sliders and the demos keep their clicks, and wheel scrolling is unchanged. Phones keep normal text selection.
 - Plain HTML, CSS and ES modules: no framework, no dependencies, no build step.
@@ -57,7 +57,7 @@ A numbered project index jumps to each section by `#slug`; every section heading
 | Fluid background | Blood's `fluid.wasm`, drawn in WebGL2 | The page shows the language's own compiled output instead of a mock. |
 | Demos | HTML, SVG and small JS state machines | `app.js` carries every demo in about 16 KB, so no framework or dependency is needed. |
 | Local server | `scripts/serve.mjs`, zero dependencies | One `pnpm start` works on any Node 22 machine, picks a free port and binds `0.0.0.0` so a phone can reach it. |
-| Deploy | `vercel.json` with a static output directory | A push to `main` redeploys both live URLs with no build step. |
+| Deploy | `vercel.json` with a static output directory | Publish the pushed revision separately with `vercel deploy --prod` from a clean, linked checkout. No build step is needed. |
 | Checks | `node --test`, plus Playwright borrowed from a sibling checkout | Real browser tests and screenshots stay reproducible without adding a dependency here. |
 
 ## Run it
@@ -90,10 +90,11 @@ Check that a desktop drag selects nothing, a phone still selects text, and links
 node plans/prototype-checks/selection.mjs
 ```
 
-Check where the index lives at each width (widescreen sidebar, mid-size inline grid, phone drawer):
+Check the sidebar, inline index and drawer. The Hack check also verifies Chrome’s rendered fonts, reduced motion and narrow layouts.
 
 ```sh
 node plans/prototype-checks/sidebar.mjs
+node plans/prototype-checks/hack.mjs
 ```
 
 The social preview uses the same setup and writes `assets/social-preview.png` (1280 × 640) plus the copy the site serves for its `og:image` tag:
@@ -108,7 +109,7 @@ node scripts/social-preview.mjs
 
 ## Credits and licence
 
-The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come from or are adapted from Blood's site, [MIT, Copyright (c) 2026 Anomaly](plans/prototype/LICENSE-blood). Fonts: [OpenMono](plans/prototype/fonts/OpenMono-OFL.txt) and [Anton](plans/prototype/fonts/anton-OFL.txt), both under the SIL Open Font License.
+The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come from or are adapted from Blood's site, [MIT, Copyright (c) 2026 Anomaly](plans/prototype/LICENSE-blood). [Hack Regular and Bold](https://github.com/source-foundry/Hack/tree/a737c121cabb337fdfe655d8c7304729f351e30f/build/web/fonts) are self-hosted with the [upstream notices](plans/prototype/fonts/LICENSE-Hack.md). The inline logo uses Hack Bold outlines with −0.035em tracking. Its reflection follows the fluid and stays still with reduced motion.
 
 No licence file covers this page's own code; the third-party assets keep the licences above.
 

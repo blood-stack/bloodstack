@@ -3,7 +3,7 @@ const names = []
 const phone = async w => {
   const { page, problems, close } = await open({ viewport: { width: w, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })
   await page.waitForSelector('#fluid[data-ready]', { state: 'attached' }); await page.waitForTimeout(1500)
-  const fits = await page.evaluate(async () => { await document.fonts.ready; const b = document.querySelector('h1 img').getBoundingClientRect(); return [Math.round(b.right), innerWidth] })
+  const fits = await page.evaluate(async () => { await document.fonts.ready; const b = document.querySelector('h1 svg').getBoundingClientRect(); return [Math.round(b.right), innerWidth] })
   if (w !== 412) { console.log(w, 'wordmark right edge', fits, problems); return close() }
   await page.screenshot({ path: 't-0.png' })
   await page.evaluate(() => { const p = WebAssembly; window.scrolled = 0; addEventListener('scroll', () => window.scrolled++) })

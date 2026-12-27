@@ -27,31 +27,39 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const browser = await chromium.launch({ channel: 'chrome' })
 
 // The card is 1280x640: the site header on top, a caption band under it.
-const hero = await browser.newPage({ viewport: { width: 1280, height: 556 } })
+const hero = await browser.newPage({ viewport: { width: 1280, height: 546 } })
 await hero.goto(`http://127.0.0.1:${server.address().port}/`)
 await hero.waitForSelector('#fluid[data-ready]', { state: 'attached' })
-await hero.evaluate(() => document.fonts.ready)
+await hero.addStyleTag({ content: `
+  header { padding-block: 12px }
+  .bloodstack { width: 560px; margin-bottom: 16px }
+  header .note, header nav { margin-top: 12px }
+` })
+await hero.evaluate(async () => {
+  await document.fonts.ready
+  if (document.querySelector('header').offsetHeight > innerHeight) throw new Error('Header exceeds card')
+})
 await hero.waitForTimeout(1500)
 const shot = await hero.screenshot({ type: 'png' })
 
-const card = await browser.newPage({ viewport: { width: 1280, height: 640 } })
+const card = hero
+await card.setViewportSize({ width: 1280, height: 640 })
 await card.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: Cond; src: url(file://${root}fonts/openmono-cond-500.woff2) format("woff2") }
-@font-face { font-family: Kinky; src: url(file://${root}fonts/openmono-kinky-400.woff2) format("woff2") }
-@font-face { font-family: Brand; src: url(file://${root}fonts/openmono-brand-700.woff2) format("woff2") }
+@font-face { font-family: Hack; src: url(fonts/hack-regular.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Hack; src: url(fonts/hack-bold.woff2) format("woff2"); font-weight: 700; font-display: swap }
 :root { --ground: #0a0a0a; --surface: #131211; --rule: #343230; --red: #ea2a43; --red-text: #ff4258; --ink: #f4f2ee; --body: #a8a5a0 }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--ground); color: var(--body); font: 400 17px/1.7 Kinky, ui-monospace, monospace }
+body { margin: 0; background: var(--ground); color: var(--body); font: 400 17px/1.7 Hack, monospace }
 header { height: 546px; overflow: hidden; background: #0a0a0a }
-header img { display: block; width: 1280px; height: 640px }
+header img { display: block; width: 1280px; height: auto }
 footer { height: 94px; border-top: 1px solid var(--rule); padding: 9px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 32px }
 footer p { margin: 0 }
-.kicker { font: 500 14px/1.15 Cond, Kinky, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink) }
-.kicker b { color: var(--red-text); font-weight: 400 }
+.kicker { font: 700 14px/1.15 Hack, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink) }
+.kicker b { color: var(--red-text); font-weight: 700 }
 .pitch { font-size: 18px; line-height: 1.3; color: var(--ink); margin-top: 5px !important; white-space: nowrap }
 .pitch em { font-style: normal; color: var(--red-text) }
 .note { margin-top: 3px !important; font-size: 12.5px; line-height: 1.25; color: var(--body) }
-.urls { text-align: right; font: 500 14px/1.6 Brand, Kinky, monospace; color: var(--ink); letter-spacing: .01em; white-space: nowrap }
+.urls { text-align: right; font: 700 14px/1.6 Hack, monospace; color: var(--ink); letter-spacing: .01em; white-space: nowrap }
 .urls p + p { color: var(--red-text) }
 </style></head><body>
 <header><img src="data:image/png;base64,${Buffer.from(shot).toString('base64')}" alt=""></header>
@@ -60,7 +68,10 @@ footer p { margin: 0 }
   <div class="urls"><p>github.com/Kevin-Mok/blood-home</p><p>blood.kevin-mok.com</p></div>
 </footer>
 </body></html>`)
-await card.evaluate(() => document.fonts.ready)
+await card.evaluate(async () => {
+  await document.fonts.ready
+  if ([...document.fonts].some(face => face.status !== 'loaded')) throw new Error('Missing Hack font')
+})
 const png = await card.screenshot({ type: 'png' })
 
 await writeFile(out, png)
