@@ -123,8 +123,8 @@ mark { background: none; color: var(--red-text) }
 button:disabled { opacity: .4; cursor: default }
 .tiles { position: relative; aspect-ratio: 16 / 11; background: var(--surface); overflow: hidden }
 .tiles span { position: absolute; padding: 8px 10px; border: 1px solid var(--rule); background: #0d0c0c; font-size: 13px; line-height: 1.4; color: var(--body); overflow: hidden; transition: left .28s, top .28s, width .28s, height .28s }
-.tiles span:last-child { border-color: var(--red); color: var(--ink) }
-.tiles span:last-child::after { content: ""; display: inline-block; width: 1ch; height: 1.1em; margin-left: 1ch; vertical-align: -.2em; background: var(--red) }
+.tiles span[data-active] { border-color: var(--red); color: var(--ink) }
+.tiles span[data-active]::after { content: ""; display: inline-block; width: 1ch; height: 1.1em; margin-left: 1ch; vertical-align: -.2em; background: var(--red) }
 .race { margin-top: 30px }
 .race > p:not(.versus), .reel p { display: flex; justify-content: space-between; gap: 2ch; color: var(--ink) }
 em { font-weight: 700; font-style: normal; color: var(--red-text); text-align: right }
@@ -223,8 +223,8 @@ input[type=range] { margin-inline: 0; width: 100%; height: 44px; accent-color: v
 footer { padding-block: 56px 40px; font-size: .9em }
 
 @media (max-width: 600px) {
-  .tiles span:nth-child(n+5) { padding: 1px; font-size: 12px }
-  .tiles span:nth-child(n+5):last-child::after { position: absolute; inset: auto 1px 0; width: auto; height: 2px; margin: 0 }
+  .tiles span:nth-child(n+5) { padding: 1px; font-size: 10px; line-height: 1.1 }
+  .tiles span:nth-child(n+5)[data-active]::after { position: absolute; inset: auto 1px 0; width: auto; height: 2px; margin: 0 }
   .shot { aspect-ratio: auto }
   .scene-main, .scene-side { padding: 10px }
 }
@@ -242,3 +242,20 @@ footer { padding-block: 56px 40px; font-size: .9em }
 }
 @media (hover: hover) { .stamp:hover::before { background: #ff5268 } .controls button:hover:enabled, .tasks button:hover, .sides button:hover { border-color: var(--ink) } [role=tab]:hover { color: var(--ink) } }
 @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } .tiles span { transition: none } .toc, .toc-scrim { transition: none } }
+
+[data-demo=video] .controls, [data-demo=zoom] .controls { margin: 0 0 14px }
+[data-demo] [role=status] { overflow-wrap: anywhere }
+[data-demo=video] [role=status], [data-demo=zoom] [role=status] { color: var(--ink); font-size: .86em }
+.transcript { margin-top: 12px; border-left: 2px solid var(--red) }
+[data-off] .transcript { border-color: var(--body) }
+[data-tabs] .controls { margin: 0 0 8px }
+.shot { min-height: min-content }
+@media (max-width: 420px) {
+  .files { grid-template-columns: minmax(0, 1fr) }
+  .list { display: grid; grid-template-columns: 1fr 1fr; border: 0; padding: 0 }
+  .preview canvas { width: 180px; margin: auto }
+  .tasks button { margin-top: 4px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .log li[data-fresh], .log li:last-child::after { animation: none }
+}

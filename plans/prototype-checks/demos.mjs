@@ -1,0 +1,141 @@
+// Exercise real controls and their visible effects, including a narrow touch screen.
+import assert from 'node:assert/strict'
+import { open } from './proto-browser.mjs'
+
+const { page, problems, close } = await open({
+  viewport: { width: 320, height: 650 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+})
+const at = selector => page.locator(selector)
+const text = selector => at(selector).innerText()
+const action = name => at(`[data-act="${name}"]`)
+page.setDefaultTimeout(4000)
+try {
+  const focused = selector => page.waitForFunction(s => document.activeElement.matches(s), selector)
+  const opener = at('.toc-open')
+  const lastLink = '#toc ol li:last-child a'
+  const destination = await at(lastLink).getAttribute('href')
+  await opener.tap()
+  await focused('.toc-close')
+  assert.ok(await at('#bvid').evaluate(e => e.inert))
+  await page.keyboard.press('Shift+Tab')
+  await focused(lastLink)
+  await page.keyboard.press('Tab')
+  await focused('.toc-close')
+  await page.keyboard.press('Escape')
+  await focused('.toc-open')
+  await opener.press('Enter')
+  await focused('.toc-close')
+  await page.setViewportSize({ width: 640, height: 650 })
+  await focused('#toc ol li:first-child a')
+  assert.equal(await opener.getAttribute('aria-expanded'), 'false')
+  assert.equal(await at('html').evaluate(e => e.style.overflow), '')
+  await page.setViewportSize({ width: 320, height: 650 })
+  await focused('.toc-open')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await opener.press('Enter')
+  await focused('.toc-close')
+  await page.keyboard.press('Shift+Tab')
+  await focused(lastLink)
+  await page.keyboard.press('Enter')
+  await focused(destination)
+  await page.waitForFunction(hash => location.hash === hash && document.querySelector(hash).getBoundingClientRect().top < innerHeight, destination)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  const before = await at('#bvid canvas').evaluateAll(cs => cs.map(c => c.toDataURL()))
+  await action('step').tap()
+  assert.match(await text('#bvid [role=status]'), /100 ms.*1 .*6 /)
+  const after = await at('#bvid canvas').evaluateAll(cs => cs.map(c => c.toDataURL()))
+  after.forEach((data, i) => assert.notEqual(data, before[i]))
+  assert.notEqual(after[0], after[1])
+  await action('step').tap()
+  assert.match(await text('#bvid [role=status]'), /200 ms.*3 .*12 /)
+
+  await at('#bond input').fill('220')
+  assert.equal(await at('.wall canvas').first().evaluate(c => c.clientWidth), 220)
+  await action('fit').tap()
+  assert.ok(await at('.wall').evaluate(w => {
+    const box = w.getBoundingClientRect()
+    return w.children.length === 24 && [...w.children].every(c => {
+      const r = c.getBoundingClientRect()
+      return r.width > 0 && r.left >= box.left && r.top >= box.top && r.right <= box.right && r.bottom <= box.bottom
+    })
+  }))
+
+  await action('open').tap()
+  await action('focus').tap()
+  assert.equal(await text('.tiles [data-active]'), 'fish')
+  await action('close').tap()
+  assert.deepEqual(await at('.tiles span').allTextContents(), ['nvim', 'git log', 'htop'])
+
+  await action('notes').press('Enter')
+  assert.match(await text('#burst [role=status]'), /\d+ × \d+.*png/i)
+  assert.ok(await at('.pick').isVisible())
+  await at('#burst [data-mode=clip]').tap()
+  await action('notes').tap()
+  await at('#burst [role=status]').filter({ hasText: /webm/i }).waitFor()
+  await at('#burst [data-mode=shot]').tap()
+  const area = at('#burst .shot')
+  await area.scrollIntoViewIfNeeded()
+  const { x, y } = await area.boundingBox()
+  const client = await page.context().newCDPSession(page)
+  for (const [type, offset] of [['touchStart', 48], ['touchMove', 128], ['touchEnd', 0]]) {
+    await client.send('Input.dispatchTouchEvent', { type, touchPoints: offset ? [{ x: x + offset, y: y + offset }] : [] })
+  }
+  assert.match(await text('#burst [role=status]'), /80 × 80.*png/i)
+
+  await at('#banger .list button').first().press('j')
+  assert.match(await text('#banger .preview'), /GRAVITY = 1.62/)
+  await page.keyboard.press('ArrowDown')
+  assert.match(await text('#banger .preview'), /"target": "Moon"/)
+  await page.keyboard.press('k')
+  assert.equal(await text('#banger .list [aria-pressed=true]'), 'flight.py')
+
+  const blocked = at('#bring .tasks li').last()
+  await blocked.locator('button').tap()
+  assert.match(await blocked.innerText(), /checks passed/)
+  assert.ok(!await blocked.evaluate(row => row.hasAttribute('data-merged')))
+  await blocked.locator('button').tap()
+  assert.deepEqual(await at('#bring .tail').allTextContents(), Array(2).fill('faster-search merged'))
+  await action('reset-tasks').tap()
+  assert.match(await blocked.innerText(), /checks failed/)
+  assert.equal(await at('#bring .log li').count(), 3)
+
+  for (let round = 0; round < 2; round++) {
+    const previous = await at('#bssh [data-count=phone]').textContent()
+    await action('drop').tap()
+    const produced = await at('#bssh [data-count=pc]').textContent()
+    assert.notEqual(produced, previous)
+    assert.equal(await at('#bssh [data-count=phone]').textContent(), previous)
+    const output = await text('#bssh .transcript')
+    assert.match(output, /compiled.*\n.*passed/)
+    await action('drop').tap()
+    assert.equal(await at('#bssh [data-count=phone]').textContent(), produced)
+    assert.equal(await text('#bssh .transcript'), output)
+    const replay = await text('#bssh .transcript + p')
+    for (const line of output.split('\n')) assert.ok(replay.includes(line))
+    assert.match(await text('#bssh [role=status]'), /replayed 2/)
+  }
+
+  const original = await at('#p-repaired pre').textContent()
+  await action('wrap').tap()
+  assert.ok((await text('#p-pasted pre')).split('\n').length > 5)
+  await at('#t-pasted').press('ArrowRight')
+  assert.equal(await text('#p-repaired pre'), original)
+  assert.ok(await at('#p-pasted').isHidden())
+
+  await action('conflict').tap()
+  const [repo, live] = await at('#bmoi code').allTextContents()
+  assert.notEqual(repo, live)
+  await action('conflict').tap()
+  assert.deepEqual(await at('#bmoi code').allTextContents(), [live, live])
+  assert.ok((await text('#bmoi [role=status]')).includes(repo))
+  for (const side of ['repo', 'live']) {
+    await at(`#bmoi [data-side=${side}]`).tap()
+    await page.waitForFunction(() => new Set([...document.querySelectorAll('#bmoi code')].map(e => e.textContent)).size === 1)
+  }
+  assert.deepEqual(problems, [])
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  console.log('Nine demo interactions passed in Chrome')
+} finally {
+  await close()
+}

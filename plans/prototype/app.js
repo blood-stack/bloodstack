@@ -4,8 +4,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 
 const plain = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 
-// The project count is read from the page, so the "the nine" label follows
-// projects added or removed later instead of going stale.
+// Use numerals for larger collections.
 const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 export const countWord = n => numberWords[n] ?? String(n)
 
@@ -40,7 +39,7 @@ export function highlight(code, lang) {
 
 // The split from bitty's app/layout.blood, without its stacking rule. Each
 // step keeps the same clockwise spiral, but halves the remaining space instead
-// of taking the golden share.
+// of reserving a minimum terminal size.
 export function tiles(width, height, count) {
   const out = []
   let x = 0, y = 0, w = width, h = height
@@ -73,6 +72,12 @@ function halftone(canvas, shape, { cx = .5, cy = .5, r = .36, step = 4, red = tr
   }
 }
 
+function action(name, textContent, onclick) {
+  const button = el('button', { type: 'button', textContent, onclick })
+  button.dataset.act = name
+  return button
+}
+
 function tabs(root) {
   const all = $$('[role=tab]', root)
   const pick = (i, focus) => all.forEach((tab, k) => {
@@ -89,24 +94,60 @@ function tabs(root) {
     }
   })
   pick(0)
+  const paste = $('#p-pasted pre', root), original = paste.innerHTML
+  const command = $('#p-repaired pre', root).textContent
+  let narrow = false
+  const caption = $('#p-pasted .try', root), source = caption.textContent
+  const wrap = action('wrap', 'wrap at 40 columns', () => {
+    narrow = !narrow
+    pick(0)
+    caption.textContent = narrow ? 'same command wrapped at 40 columns' : source
+    wrap.textContent = narrow ? 'restore 80 columns' : 'wrap at 40 columns'
+    if (!narrow) { paste.innerHTML = original; return }
+    const lines = command.match(/.{1,40}/g)
+    paste.replaceChildren(el('b', { textContent: '```bash' }), '\n')
+    lines.forEach((line, index) => {
+      if (index) paste.append(el('b', { className: 'cut' }), '\n', el('b', { className: 'cut' }))
+      paste.append(line)
+    })
+    paste.append('\n', el('b', { textContent: '```' }))
+  })
+  root.prepend(el('div', { className: 'controls' }, wrap))
 }
 
 const demos = {
   tiles(root) {
     const box = $('.tiles', root), names = ['fish', 'nvim', 'git log', 'htop', 'ssh', 'tail', 'make', 'top']
-    let n = 3
-    const draw = () => {
-      while (box.children.length < n) box.append(el('span', { textContent: names[box.children.length] }))
+    const shells = names.slice(0, 3)
+    let active = 2
+    const focus = action('focus', 'next shell', () => { active = (active + 1) % shells.length; draw() })
+    $('[role=status]', root).before(focus)
+    function draw() {
+      const n = shells.length
+      while (box.children.length < n) box.append(el('span'))
       while (box.children.length > n) box.lastChild.remove()
-      tiles(1000, 625, n).forEach((r, i) => Object.assign(box.children[i].style, { left: r.x / 10 + '%', top: r.y / 6.25 + '%', width: r.w / 10 + '%', height: r.h / 6.25 + '%' }))
-      const text = n === 1 ? '1 shell' : `${n} shells`
+      tiles(1000, 625, n).forEach((r, i) => {
+        const pane = box.children[i]
+        pane.textContent = shells[i]
+        pane.toggleAttribute('data-active', i === active)
+        Object.assign(pane.style, { left: r.x / 10 + '%', top: r.y / 6.25 + '%', width: r.w / 10 + '%', height: r.h / 6.25 + '%' })
+      })
+      const text = (n === 1 ? '1 shell' : n + ' shells') + ' · active ' + shells[active]
       $('[role=status]', root).textContent = text
-      box.setAttribute('aria-label', text.replace(' ', ' tiled '))
+      box.setAttribute('aria-label', text)
       $('[data-act=open]', root).disabled = n === 7
-      $('[data-act=close]', root).disabled = n === 1
+      focus.disabled = $('[data-act=close]', root).disabled = n === 1
     }
-    $('[data-act=open]', root).onclick = () => { n++; draw() }
-    $('[data-act=close]', root).onclick = () => { n--; draw() }
+    $('[data-act=open]', root).onclick = () => {
+      shells.push(names.find(name => !shells.includes(name)))
+      active = shells.length - 1
+      draw()
+    }
+    $('[data-act=close]', root).onclick = () => {
+      shells.splice(active, 1)
+      active = Math.min(active, shells.length - 1)
+      draw()
+    }
     draw()
   },
   files(root) {
@@ -119,29 +160,79 @@ const demos = {
     }
     const pick = b => { $$('button', list).forEach(o => o.setAttribute('aria-pressed', o === b)); const content = files[b.textContent](); if (typeof content === 'string') view.innerHTML = highlight(content, b.textContent.split('.').pop()); else view.replaceChildren(content) }
     for (const name in files) list.append(el('button', { textContent: name, onclick: e => pick(e.currentTarget) }))
+    list.onkeydown = event => {
+      const delta = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[event.key]
+      if (!delta || event.altKey || event.ctrlKey || event.metaKey) return
+      event.preventDefault()
+      const next = delta > 0 ? event.target.nextElementSibling : event.target.previousElementSibling
+      if (next) { next.focus(); pick(next) }
+    }
     pick(list.firstChild)
   },
   video(root) {
-    const reels = $$('canvas', root).map(canvas => ({ canvas, gap: 1000 / canvas.dataset.fps, last: 0 }))
+    const reels = $$('canvas', root).map(canvas => ({ canvas, fps: Number(canvas.dataset.fps) }))
     const sprite = el('canvas', { width: 130, height: 150 })
     halftone(sprite, 'drop', { cy: .62, r: .3, step: 5 })
     const paint = (canvas, t) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, 700, 150); c.drawImage(sprite, 285 + 285 * Math.sin(t / 700), 0) }
-    reels.forEach(r => paint(r.canvas, 0))
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let frame = 0
-    const run = now => { frame = requestAnimationFrame(run); for (const r of reels) if (now - r.last >= r.gap - 4) { r.last = now; paint(r.canvas, now) } }
-    new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) frame = requestAnimationFrame(run) }).observe(root)
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let playing = !motion.matches, visible = false, frame, time = 0, last
+    const status = el('p', { role: 'status' })
+    function draw() {
+      const samples = reels.map(({ canvas, fps }) => {
+        const sample = Math.floor(time * fps / 1000)
+        paint(canvas, sample * 1000 / fps)
+        return sample
+      })
+      if (!playing) status.textContent = Math.floor(time) + ' ms · ' + samples.join(' vs ') + ' frames'
+    }
+    function run(now) {
+      time += now - (last ?? now)
+      last = now
+      draw()
+      frame = requestAnimationFrame(run)
+    }
+    function update() {
+      cancelAnimationFrame(frame)
+      last = undefined
+      toggle.textContent = playing ? 'pause' : 'play'
+      status.textContent = playing ? 'playing' : ''
+      draw()
+      if (visible && playing) frame = requestAnimationFrame(run)
+    }
+    const toggle = action('play', '', () => { playing = !playing; update() })
+    const step = action('step', '+100 ms', () => {
+      playing = false
+      time = Math.floor(time / 100) * 100 + 100
+      update()
+    })
+    $('.reel', root).before(el('div', { className: 'controls' }, toggle, step, status))
+    motion.onchange = () => { if (motion.matches) { playing = false; update() } }
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update() }).observe(root)
+    update()
   },
   session(root) {
-    const start = Date.now(), button = $('[data-act=drop]', root), status = $('[role=status]', root)
-    const tick = () => { const s = `up ${Math.floor((Date.now() - start) / 1000)} s`; $('[data-count=pc]', root).textContent = s; if (!('off' in root.dataset)) $('[data-count=phone]', root).textContent = s }
+    const button = $('[data-act=drop]', root), status = $('[role=status]', root)
+    const phone = $('[data-count=phone]', root), pc = $('[data-count=pc]', root)
+    const log = el('pre', { className: 'transcript', textContent: 'PC · waiting for a build' })
+    const replay = el('p', { className: 'caption', textContent: 'phone · connected' })
+    $('.wire', root).after(log, replay)
+    let build = 0
+    phone.textContent = pc.textContent = 'line 0'
     button.onclick = () => {
       const off = root.toggleAttribute('data-off')
       button.textContent = off ? 'reconnect' : 'drop the connection'
-      status.textContent = off ? 'phone gone. the shell on the PC keeps counting.' : 'phone attached again, to the same running shell.'
-      tick()
+      if (off) {
+        build++
+        pc.textContent = 'line ' + build * 2
+        log.textContent = '#' + (build * 2 - 1) + ' build ' + build + ' compiled\n#' + build * 2 + ' tests passed'
+        replay.textContent = 'phone · waiting at ' + phone.textContent
+        status.textContent = 'phone offline · 2 new lines on the PC'
+      } else {
+        phone.textContent = pc.textContent
+        replay.textContent = 'phone · ' + log.textContent.replace('\n', ' · ')
+        status.textContent = 'same shell · replayed 2 missed lines on the phone'
+      }
     }
-    tick(); setInterval(tick, 1000)
   },
   approve(root) {
     const list = $('.tasks', root), log = $('.log', root), count = $('.ring-count', root), tails = $$('.tail', root)
@@ -157,31 +248,80 @@ const demos = {
       tails.forEach(t => { t.textContent = text })
       count.textContent = `${events} events`
     }
-    for (const [task, agent] of [['fix-login', 'claude'], ['dark-mode', 'codex'], ['faster-search', 'opencode']]) {
-      const state = el('small', { textContent: `${agent}, checks passed` })
-      const button = el('button', { textContent: 'approve' })
-      const row = el('li', {}, el('span', { className: 'agent', textContent: agent }), el('span', { className: 'lane' }, el('strong', { textContent: task }), state), button)
-      button.setAttribute('aria-label', `approve ${task}`)
-      button.onclick = () => { say(`${task} approved by you`); say(`${task} merged`); state.textContent = `${agent}, merged`; row.dataset.merged = ''; button.disabled = true; button.textContent = 'merged' }
-      list.append(row); say(`${task} ready`)
+    const reset = action('reset-tasks', 'reset tasks', () => {
+      events = 0
+      list.replaceChildren()
+      log.replaceChildren()
+      populate()
+    })
+    $('.gate', root).append(el('div', { className: 'controls' }, reset))
+    function populate() {
+      for (const [task, agent] of [['fix-login', 'claude'], ['dark-mode', 'codex'], ['faster-search', 'opencode']]) {
+        const state = el('small')
+        const button = el('button')
+        const row = el('li', {}, el('span', { className: 'agent', textContent: agent }), el('span', { className: 'lane' }, el('strong', { textContent: task }), state), button)
+        const ready = () => {
+          state.textContent = 'checks passed'
+          button.textContent = 'approve'
+          button.setAttribute('aria-label', 'approve ' + task)
+          button.onclick = () => {
+            say(task + ' approved by you')
+            say(task + ' merged')
+            state.textContent = 'merged'
+            row.dataset.merged = ''
+            button.disabled = true
+            button.textContent = 'merged'
+            button.removeAttribute('aria-label')
+          }
+          say(task + ' ready')
+        }
+        list.append(row)
+        if (agent === 'opencode') {
+          state.textContent = 'checks failed'
+          button.textContent = 'retry'
+          button.setAttribute('aria-label', 'retry ' + task)
+          button.onclick = ready
+          say(task + ' blocked')
+        } else ready()
+      }
     }
+    populate()
   },
   sync(root) {
     const values = ['vim', 'nvim', 'helix', 'nano'], status = $('[role=status]', root), sides = $$('[data-side]', root)
-    let i = 0, timer
+    const [repo, live] = sides.map(side => $('code', side))
+    let i = 0, conflict = false
+    const next = () => 'EDITOR=' + values[++i % values.length]
+    function sync(fromLive) {
+      const backup = repo.textContent
+      if (fromLive) repo.textContent = live.textContent
+      else live.textContent = repo.textContent
+      status.textContent = fromLive ? 'live wins · repo backup ' + backup : 'repo copied to live file'
+      sides.forEach(side => { side.dataset.changed = ''; side.disabled = false })
+    }
+    const both = action('conflict', 'edit both copies', () => {
+      conflict = !conflict
+      both.textContent = conflict ? 'sync both' : 'edit both copies'
+      if (!conflict) return sync(true)
+      repo.textContent = next()
+      live.textContent = next()
+      sides.forEach(side => { side.disabled = true })
+      status.textContent = 'both changed since the last sync'
+    })
+    status.before(el('div', { className: 'controls' }, both))
     for (const side of sides) side.onclick = () => {
-      clearTimeout(timer)
-      const text = `EDITOR=${values[++i % values.length]}`, other = sides.find(s => s !== side), live = side.dataset.side === 'live'
-      sides.forEach(s => s.removeAttribute('data-changed'))
-      side.dataset.changed = ''; $('code', side).textContent = text
-      status.textContent = live ? 'you edited the live file.' : 'you edited the dotfile.'
-      timer = setTimeout(() => { $('code', other).textContent = text; other.dataset.changed = ''; status.textContent = live ? 'bmoi copied it back into the dotfiles folder.' : 'bmoi updated the live file.' }, 700)
+      both.disabled = true
+      sides.forEach(s => { s.toggleAttribute('data-changed', s === side); s.disabled = true })
+      $('code', side).textContent = next()
+      const fromLive = side.dataset.side === 'live'
+      status.textContent = fromLive ? 'live file edited' : 'repo edited'
+      setTimeout(() => { sync(fromLive); both.disabled = false }, 500)
     }
   },
   shot(root) {
     const area = $('.shot', root), pick = $('.pick', root), status = $('[role=status]', root), modes = $$('[data-mode]', root)
     let mode = 'shot', start = null, rect = null, timer
-    const label = () => mode === 'shot' ? 'drag to select a region.' : 'drag to record a clip.'
+    const label = () => mode === 'shot' ? 'drag or select notes for a png.' : 'choose a region for a 3 s clip.'
     const stop = () => { clearInterval(timer); timer = null; delete root.dataset.recording }
     const setMode = next => {
       stop(); mode = next; start = null; rect = null; pick.hidden = true
@@ -193,12 +333,18 @@ const demos = {
       if (!rect) return
       const w = Math.round(rect.w), h = Math.round(rect.h)
       if (w < 4 || h < 4) { pick.hidden = true; rect = null; status.textContent = 'that box is too small. ' + label(); return }
-      if (mode === 'shot') { status.textContent = `saved ${w} × ${h} png · copied to clipboard.`; return }
-      let n = 0
+      if (mode === 'shot') { status.textContent = `sample ${w} × ${h} png · clipboard unchanged.`; return }
+      let n = -1
       stop(); root.dataset.recording = ''
-      const tick = () => { n += 1; status.textContent = n < 3 ? `● recording ${n}/3 s…` : `saved ${w} × ${h} clip.webm · 3 s.`; if (n >= 3) stop() }
+      const tick = () => { n += 1; status.textContent = n < 3 ? `● recording ${n}/3 s…` : `sample ${w} × ${h} clip.webm · 3 s.`; if (n >= 3) stop() }
       tick(); timer = setInterval(tick, 1000)
     }
+    status.before(action('notes', 'select notes', () => {
+      stop()
+      const notes = $('.scene-main', root)
+      draw(notes.offsetLeft, notes.offsetTop, notes.offsetWidth, Math.min(notes.offsetHeight, area.clientHeight - notes.offsetTop))
+      finish()
+    }))
     modes.forEach(b => { b.onclick = () => setMode(b.dataset.mode) })
     area.addEventListener('pointerdown', e => {
       if (e.button !== 0) return
@@ -221,34 +367,83 @@ const demos = {
     const wall = $('.wall', root), looks = [['moon', false], ['drop', true], ['ring', true], ['ball', false], ['ring', false], ['ball', true]]
     for (let i = 0; i < 24; i++) { const c = el('canvas', { width: 260, height: 260 }), [shape, red] = looks[(i + Math.floor(i / 6) * 2) % 6]; halftone(c, shape, { cy: shape === 'drop' ? .62 : .5, r: shape === 'drop' ? .27 : .38, step: 6, red }); wall.append(c) }
     wall.setAttribute('aria-hidden', 'true')
-    $('input', root).oninput = e => wall.style.setProperty('--size', e.target.value + 'px')
+    const range = $('input', root), status = el('p', { role: 'status' })
+    range.min = 32
+    const gap = parseFloat(getComputedStyle(wall).gap)
+    function capacity(size) {
+      return Math.floor((wall.clientWidth + gap) / (size + gap)) * Math.floor((wall.clientHeight + gap) / (size + gap))
+    }
+    function zoom(size) {
+      range.value = size
+      wall.style.setProperty('--size', range.value + 'px')
+      status.textContent = range.value + ' px · ' + Math.min(capacity(+range.value), wall.childElementCount) + ' of 24 in full view'
+    }
+    range.oninput = () => zoom(range.value)
+    const fit = action('fit', 'fit all', () => {
+      let size = +range.max
+      while (size > +range.min && capacity(size) < wall.childElementCount) size--
+      zoom(size)
+    })
+    wall.before(el('div', { className: 'controls' }, fit, status))
+    new ResizeObserver(() => zoom(range.value)).observe(wall)
   },
 }
 
-// On a phone the project index is a side drawer, so the page opens on the
-// first project instead of a screen-high wall of nine cards.
+// Only the drawer and its dismiss target stay interactive on narrow screens.
 export function tocDrawer() {
   const nav = $('#toc'), open = $('.toc-open'), close = $('.toc-close'), scrim = $('.toc-scrim')
   if (!nav || !open || !close || !scrim) return
-  const count = $$('li', nav).length, word = countWord(count)
-  $('.toc-label', open).textContent = `the ${word}`
-  $('.toc-count', nav).textContent = `the ${word}, in order`
+  const count = $$('ol li', nav).length
+  $('.toc-label', open).textContent = $('.toc-count', nav).textContent = count + ' projects'
   const wide = matchMedia('(min-width: 640px)')
+  const links = $$('a[href^="#"]', nav)
+  const background = $$('main > *, body > footer').filter(node => node !== nav && node !== scrim)
   const isOpen = () => document.body.hasAttribute('data-toc-open')
   const set = (state, restoreFocus = false) => {
     document.body.toggleAttribute('data-toc-open', state)
     open.setAttribute('aria-expanded', String(state))
     document.documentElement.style.overflow = state ? 'hidden' : ''
     nav.inert = !wide.matches && !state
-    if (state) setTimeout(() => { if (isOpen()) close.focus() }, 40)
-    else if (restoreFocus) open.focus()
+    background.forEach(node => { node.inert = state })
+    if (state) {
+      nav.scrollTop = 0
+      // The drawer starts visibility:hidden until Chrome starts the transition.
+      const focusClose = () => {
+        if (!isOpen()) return
+        if (getComputedStyle(nav).visibility === 'hidden') requestAnimationFrame(focusClose)
+        else close.focus({ preventScroll: true })
+      }
+      focusClose()
+    } else if (restoreFocus) open.focus()
   }
   open.onclick = () => { if (!wide.matches) set(true) }
-  close.onclick = () => set(false, true)
-  scrim.onclick = () => set(false, true)
-  $$('a', nav).forEach(a => a.addEventListener('click', () => { if (!wide.matches) set(false) }))
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) set(false, true) })
-  wide.addEventListener('change', () => set(false))
+  close.onclick = scrim.onclick = () => set(false, true)
+  links.forEach(link => link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (isOpen()) set(false)
+    const target = document.getElementById(link.hash.slice(1))
+    if (target) {
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+    }
+  }))
+  document.addEventListener('keydown', e => {
+    if (!isOpen()) return
+    if (e.key === 'Escape') set(false, true)
+    if (e.key !== 'Tab') return
+    const last = links.at(-1)
+    if (e.shiftKey && document.activeElement === close) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); close.focus() }
+  })
+  // Chrome can blur a newly hidden link before dispatching the media change.
+  let focusedInNav = false
+  document.addEventListener('focusin', event => { focusedInNav = nav.contains(event.target) })
+  wide.addEventListener('change', () => {
+    const wasOpen = isOpen()
+    set(false)
+    if (wide.matches && wasOpen) links[0].focus()
+    if (!wide.matches && focusedInNav) open.focus()
+  })
   set(false)
 }
 
