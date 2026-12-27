@@ -1,4 +1,5 @@
 // Save display screenshots to ../../screenshots. Run: node plans/prototype-checks/screenshots.mjs
+import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { open } from './proto-browser.mjs'
 const out = fileURLToPath(new URL('../../screenshots/', import.meta.url))
@@ -9,9 +10,11 @@ const act = { brash: '#t-repaired', bitty: '[data-act=open]', bssh: '[data-act=d
 async function sections(ids) {
   const { page, problems, close } = await open(phone); await ready(page)
   for (const id of ids) {
+    if (id === 'bssh') await page.setViewportSize({ ...phone.viewport, height: 975 })
     if (act[id]) await page.click(act[id])
-    // Start at the demo when a section is taller than the window.
-    await page.evaluate(id => { const s = document.getElementById(id); scrollTo({ top: s.offsetTop + Math.max(0, Math.min(s.offsetHeight - innerHeight, 40)), behavior: 'instant' }) }, id)
+    // Give the connection diagram and its status a full phone frame.
+    if (id === 'bssh') await page.locator('#bssh').evaluate(s => s.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    else await page.evaluate(id => { const s = document.getElementById(id); scrollTo({ top: s.offsetTop + Math.max(0, Math.min(s.offsetHeight - innerHeight, 40)), behavior: 'instant' }) }, id)
     if (id === 'burst') {
       await page.waitForTimeout(200)
       const box = await page.locator('#burst .shot').boundingBox()
@@ -20,7 +23,16 @@ async function sections(ids) {
       await page.mouse.move(box.x + box.width * .76, box.y + box.height * .78, { steps: 6 })
       await page.mouse.up()
     }
-    await page.waitForTimeout(900); await page.screenshot({ path: `${out}phone-${id}.png` })
+    await page.waitForTimeout(900)
+    if (id === 'bssh') {
+      const title = await page.locator('#bssh h2').boundingBox()
+      const status = await page.locator('#bssh [role=status]').boundingBox()
+      const menu = await page.locator('.toc-open').boundingBox()
+      assert.ok(title.y >= menu.y + menu.height && status.y + status.height <= page.viewportSize().height,
+        'The bssh capture must show the heading and full connection status')
+    }
+    await page.screenshot({ path: `${out}phone-${id}.png` })
+    if (id === 'bssh') await page.setViewportSize(phone.viewport)
   }
   console.log(ids.join(' '), problems); await close()
 }

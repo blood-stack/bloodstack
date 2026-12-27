@@ -1,5 +1,7 @@
 # Build blood.kevin-mok.com, the home page for Kevin's Blood projects
 
+The [showcase plan](bloodstack-showcase.md) supersedes this original launch scope. The public collection now includes bls and credits BloodDisk upstream and its fork in one entry.
+
 This is a living document. Keep `Progress`, `Surprises & Discoveries`, `Decision Log` and `Outcomes & Retrospective` current. It is self-contained: a worker needs this file and the files its card names.
 
 ## Purpose / Big Picture
