@@ -81,6 +81,14 @@ function build(gl) {
   return program
 }
 
+// Express velocity in pool units per 60 Hz frame, independent of display refresh.
+export function swipeVelocity(previous, distance, ms) {
+  const target = distance * 2.5 * (1000 / 60) / ms
+  const blend = 1 - Math.exp(-ms / (distance ? 24 : 90))
+  const speed = previous + (target - previous) * blend
+  return Math.abs(speed) < .05 ? 0 : Math.max(-64, Math.min(64, speed))
+}
+
 export async function startFluid(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false })
   if (!gl) return
@@ -113,9 +121,16 @@ export async function startFluid(canvas) {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let x = W / 2, y = H / 2, dx = 0, dy = 0, pressed = 0, time = 0, last = 0, frame = 0
 
-  function draw(dt) {
+  let vx = 0, vy = 0
+  function resetSwipe() {
+    dx = dy = vx = vy = 0
+  }
+
+  function draw(dt, ms = dt / .033) {
     if (dt) {
-      sim.airlock_flow(drops, count, x, y, dx, dy, pressed && performance.now() - pressed > HOLD ? 1 : 0, time, dt)
+      vx = swipeVelocity(vx, dx, ms)
+      vy = swipeVelocity(vy, dy, ms)
+      sim.airlock_flow(drops, count, x, y, vx, vy, pressed && performance.now() - pressed > HOLD ? 1 : 0, time, dt)
       sim.airlock_grains(drops, count, grains, total, field, cells * 3, dt)
       time += dt / 60
       dx = dy = 0
@@ -131,12 +146,13 @@ export async function startFluid(canvas) {
   }
   function animate(now) {
     frame = requestAnimationFrame(animate)
-    const dt = Math.min(.7, (last ? now - last : 1000 / 60) * .033)
+    const ms = last ? now - last : 1000 / 60
     last = now
-    draw(dt)
+    draw(Math.min(.7, ms * .033), ms)
   }
   function sync() {
     cancelAnimationFrame(frame)
+    resetSwipe()
     last = 0
     const dpr = Math.min(1.5, devicePixelRatio)
     canvas.width = Math.round(canvas.clientWidth * dpr)
@@ -155,10 +171,10 @@ export async function startFluid(canvas) {
     if (box.height > box.width) [u, v] = [v, 1 - u]
     u *= W
     v *= H
-    if (moving) {
-      dx = Math.max(-40, Math.min(40, dx + u - x))
-      dy = Math.max(-40, Math.min(40, dy + v - y))
-    }
+    if (moving && !still.matches) {
+      dx += u - x
+      dy += v - y
+    } else resetSwipe()
     x = u
     y = v
   }
@@ -191,8 +207,9 @@ export async function startFluid(canvas) {
     if (from && performance.now() - pressed < HOLD) splash()
     release()
   }, quiet)
-  addEventListener('touchcancel', release, quiet)
-  addEventListener('blur', release)
+  const cancel = () => { release(); resetSwipe() }
+  addEventListener('touchcancel', cancel, quiet)
+  addEventListener('blur', cancel)
   addEventListener('resize', sync)
   document.addEventListener('visibilitychange', sync)
   still.addEventListener('change', sync)
