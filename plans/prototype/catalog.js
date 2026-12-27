@@ -103,6 +103,50 @@ function switches(buttons, draw) {
 }
 
 {
+  const { root, output, buttons: [shell, editor, down, up] } = lab('bar')
+  const meters = root.querySelectorAll('meter')
+  const active = root.querySelector('.panels span')
+  let level = 40
+  function render(workspace, delta = 0) {
+    if (workspace) {
+      shell.setAttribute('aria-pressed', workspace === shell)
+      editor.setAttribute('aria-pressed', workspace === editor)
+      active.textContent = workspace === shell ? 'shell' : 'editor'
+    }
+    level = Math.max(0, Math.min(100, level + delta))
+    for (const meter of meters) meter.value = level
+    output.value = `DP-2 · ${shell.ariaPressed === 'true' ? 1 : 2} · ${active.textContent} · volume ${level}%`
+  }
+  shell.onclick = () => render(shell)
+  editor.onclick = () => render(editor)
+  down.onclick = () => render(null, -5)
+  up.onclick = () => render(null, 5)
+}
+
+{
+  const { root, output } = lab('board')
+  const candidates = root.querySelectorAll('.suggestions button')
+  const [swipe, type, backspace, reset] = root.querySelectorAll('.keys button')
+  const initial = output.value
+  let undoSwipe = false
+  function show(text, swiped = false) {
+    output.value = text
+    undoSwipe = swiped
+    const suggest = text === initial + 'b'
+    for (const candidate of candidates) candidate.disabled = !suggest
+    type.disabled = swipe.disabled = text !== initial
+    backspace.disabled = text === initial
+    const next = suggest ? candidates[0] : text === initial ? swipe : backspace
+    next.focus({ preventScroll: true })
+  }
+  swipe.onclick = () => show(initial + 'red ', true)
+  type.onclick = () => show(initial + 'b')
+  for (const candidate of candidates) candidate.onclick = () => show(initial + candidate.textContent + ' ')
+  backspace.onclick = () => show(undoSwipe ? initial : output.value.slice(0, -1))
+  reset.onclick = () => show(initial)
+}
+
+{
   const { root, buttons: [videos], output } = lab('blooddisk')
   const map = root.querySelector('.disk')
   const [middle, small] = map.querySelectorAll('span')

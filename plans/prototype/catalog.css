@@ -85,3 +85,14 @@ header nav a { color: var(--ink) }
 #bloodstack .body { background: transparent }
 .specimen { background: rgb(198 25 58 / var(--opacity, .55)); font-size: clamp(32px, 6vw, 82px); font-weight: bold; text-align: center; color: var(--ink); margin-block: 12px }
 #bloodstack output { margin: 0 }
+
+.panels > div { display: grid; grid-template-columns: 8ch 7ch 1fr; align-items: center; gap: 1ch; padding: 12px; background: #201c1d; border-bottom: 2px solid var(--ground) }
+.panels > div:first-child { background: #421620; color: var(--ink) }
+.panels meter { width: 100%; min-width: 0; height: 24px }
+.panels meter::-webkit-meter-optimum-value { background: var(--red) }
+#bar .controls { gap: 8px }
+#bar button { min-width: 44px; padding-inline: 11px }
+#board output { font-size: 1.25em; min-height: 3.5em }
+#board output::after { content: ""; border-right: 2px solid var(--red-text) }
+#board .suggestions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px }
+#board .suggestions button { padding: 0 4px; color: var(--red-text) }

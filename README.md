@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **18 projects** through small, interactive demos at [blood.kevin-mok.com](https://blood.kevin-mok.com). Open [bssh](https://blood.kevin-mok.com/#bssh), drop the phone connection and reconnect to read the build output you missed.
+Explore **20 projects** through small, interactive demos at [blood.kevin-mok.com](https://blood.kevin-mok.com). Open [bssh](https://blood.kevin-mok.com/#bssh), drop the phone connection and reconnect to read the build output you missed.
 
 ![Bloodstack’s ruby logo and project index](screenshots/desktop-home.png)
 
@@ -25,6 +25,8 @@ Kevin Mok’s independent showcase covers Blood tools, prototypes, upstream work
 | [bouncer](https://github.com/blood-stack/bouncer) | Compare simulated i3 and Ubuntu recovery actions. |
 | [burn](https://github.com/blood-stack/burn) | Change quota consumption halfway through a usage window. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
+| [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
+| [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
 | [blooddisk](https://github.com/TibixDev/blooddisk) · [fork](https://github.com/blood-stack/blooddisk) | Explore a sample video directory and return to its parent. |
 | [Blood](https://github.com/anomalyco/blood) | Inspect the exports in the upstream language project’s actual WebAssembly module. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |

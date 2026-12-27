@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>bloodstack · 18 projects in the Blood ecosystem</title>
+<title>bloodstack · 20 projects in the Blood ecosystem</title>
 <link rel="icon" href="bloodstack-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="bloodstack-icon.png">
-<meta name="description" content="Explore 18 projects in the Blood ecosystem with Kevin Mok. Try terminal tools, desktop prototypes and the WebAssembly behind this site.">
+<meta name="description" content="Explore 20 projects in the Blood ecosystem with Kevin Mok. Try terminal tools, desktop prototypes and the WebAssembly behind this site.">
 <meta property="og:title" content="bloodstack">
-<meta property="og:description" content="18 projects, from a reconnecting phone terminal to the Blood compiler. Try each one in your browser.">
+<meta property="og:description" content="20 projects, from a reconnecting phone terminal to the Blood compiler. Try each one in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://blood.kevin-mok.com/">
 <meta property="og:image" content="https://blood.kevin-mok.com/social-preview.png">
@@ -99,13 +99,13 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 <path transform="translate(9290.560 0)" d="M709 29Q443 29 295.5 -126.0Q148 -281 148 -558Q148 -836 294.0 -992.5Q440 -1149 700 -1149Q878 -1149 1041 -1063V-795Q911 -909 748 -909Q601 -909 523.0 -818.0Q445 -727 445 -559Q445 -392 522.5 -301.5Q600 -211 744 -211Q915 -211 1041 -326V-57Q892 29 709 29Z"/>
 <path transform="translate(10451.880 0)" d="M174 -1556H467V-739L819 -1120H1174L750 -702L1198 0H874L567 -524L467 -428V0H174Z"/>
 </g></svg></h1>
-  <p class="lead">Explore 18 projects built with and around <a class="stamp" href="#blood">Blood</a>. Drop a <a class="stamp" href="#bssh">connection</a>, split a <a class="stamp" href="#bitty">terminal</a> or trace a <a class="stamp" href="#blooddisk">full disk</a>.</p>
+  <p class="lead">Explore 20 projects built with and around <a class="stamp" href="#blood">Blood</a>. Drop a <a class="stamp" href="#bssh">connection</a>, split a <a class="stamp" href="#bitty">terminal</a> or trace a <a class="stamp" href="#blooddisk">full disk</a>.</p>
   <p class="note">Kevin Mok’s collection of tools, prototypes and upstream projects. Blood is pre-alpha.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/blood-stack/bloodstack-site">Site source</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
 <div class="toc-scrim" aria-hidden="true"></div>
 <nav class="toc" id="toc" aria-label="Projects">
-  <h2 class="toc-title"><span class="toc-count">18 projects</span><button class="toc-close" type="button" aria-label="close the project list"><span aria-hidden="true"></span></button></h2>
+  <h2 class="toc-title"><span class="toc-count">20 projects</span><button class="toc-close" type="button" aria-label="close the project list"><span aria-hidden="true"></span></button></h2>
   <ol>
     <li><a href="#bvid"><b>bvid</b><span>Video playback</span></a></li>
     <li><a href="#bond"><b>bond</b><span>Photo grid</span></a></li>
@@ -122,12 +122,14 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
     <li><a href="#bouncer"><b>bouncer</b><span>Login rescue</span></a></li>
     <li><a href="#burn"><b>burn</b><span>Quota pacing</span></a></li>
     <li><a href="#blitzcord"><b>blitzcord</b><span>Discord bot</span></a></li>
+    <li><a href="#bar"><b>bar</b><span>i3 panels</span></a></li>
+    <li><a href="#board"><b>board</b><span>Android keyboard</span></a></li>
     <li><a href="#blooddisk"><b>blooddisk</b><span>Disk usage</span></a></li>
     <li><a href="#blood"><b>blood</b><span>Compiler</span></a></li>
     <li><a href="#bloodstack"><b>bloodstack</b><span>This site</span></a></li>
   </ol>
 </nav>
-<button class="toc-open" type="button" aria-expanded="false" aria-controls="toc"><span class="toc-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="toc-label">18 projects</span></button>
+<button class="toc-open" type="button" aria-expanded="false" aria-controls="toc"><span class="toc-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="toc-label">20 projects</span></button>
 
 
 <section class="project" id="bvid" tabindex="-1">
@@ -325,8 +327,39 @@ No desktop running</output>
   </div>
 </section>
 
+<section class="project" id="bar" tabindex="-1">
+  <div class="rail"><div class="edition">16 / Desktop / Simulation</div><h2><a href="#bar">bar</a></h2><p>One native process draws three X11 panels for i3. Each screen has its own workspaces and shares the same status updates.</p><p class="limit">The output map targets a specific three-monitor setup.</p><a class="source" href="https://github.com/blood-stack/bar">bar on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Three sample screens. <span>Switch to workspace 2 and raise the volume.</span></p>
+    <div class="panels">
+      <div><b>DP-2</b><span>shell</span><meter min="0" max="100" value="40" aria-label="DP-2 volume"></meter></div>
+      <div><b>DVI-D-0</b><span>mail</span><meter min="0" max="100" value="40" aria-label="DVI-D-0 volume"></meter></div>
+      <div><b>HDMI-0</b><span>game</span><meter min="0" max="100" value="40" aria-label="HDMI-0 volume"></meter></div>
+    </div>
+    <div class="controls">
+      <button aria-label="Workspace 1" aria-pressed="true">1</button><button aria-label="Workspace 2" aria-pressed="false">2</button>
+      <button aria-label="Volume down">Vol −</button><button aria-label="Volume up">Vol +</button>
+    </div>
+    <output>DP-2 · 1 · shell · volume 40%</output>
+  </div>
+</section>
+
+<section class="project" id="board" tabindex="-1">
+  <div class="rail"><div class="edition">17 / Android / Simulation</div><h2><a href="#board">board</a></h2><p>An English keyboard for Android. A single Backspace can undo a just-swiped word and its trailing space.</p><p class="limit">Development build. The sample uses fixed words and never reads your keyboard.</p><a class="source" href="https://github.com/blood-stack/board">board on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Sample keyboard. <span>Replay a swipe and press Backspace. Then type b for suggestions.</span></p>
+    <output>Paint it </output>
+    <div class="controls suggestions" role="group" aria-label="Suggestions">
+      <button disabled>blue</button><button disabled>black</button><button disabled>bronze</button>
+    </div>
+    <div class="controls keys">
+      <button>Replay swipe · r → e → d</button><button>Type b</button><button disabled>Backspace</button><button>Reset</button>
+    </div>
+  </div>
+</section>
+
 <section class="project" id="blooddisk" tabindex="-1">
-  <div class="rail"><div class="edition">16 / Upstream + fork</div><h2><a href="#blooddisk">BloodDisk</a></h2><p>TibixDev’s disk analyzer maps file size to area. Open a folder without rescanning.</p><p class="limit">The Blood Stack fork also includes a Windows preview.</p><a class="source" href="https://github.com/TibixDev/blooddisk">TibixDev upstream</a> <a class="source" href="https://github.com/blood-stack/blooddisk">Blood Stack fork</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">18 / Upstream + fork</div><h2><a href="#blooddisk">BloodDisk</a></h2><p>TibixDev’s disk analyzer maps file size to area. Open a folder without rescanning.</p><p class="limit">The Blood Stack fork also includes a Windows preview.</p><a class="source" href="https://github.com/TibixDev/blooddisk">TibixDev upstream</a> <a class="source" href="https://github.com/blood-stack/blooddisk">Blood Stack fork</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body lab">
     <p class="try">Sample treemap. <span>Open Videos to find the largest file.</span></p>
     <div class="disk">
@@ -337,7 +370,7 @@ No desktop running</output>
 </section>
 
 <section class="project" id="blood" tabindex="-1">
-  <div class="rail"><div class="edition">17 / Upstream</div><h2><a href="#blood">Blood</a></h2><p>anomalyco’s language compiles to native code and WebAssembly. The fluid on this page runs a Blood module.</p><p class="limit">The language is pre-alpha. APIs can change.</p><a class="source" href="https://github.com/anomalyco/blood">Blood upstream</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">19 / Upstream</div><h2><a href="#blood">Blood</a></h2><p>anomalyco’s language compiles to native code and WebAssembly. The fluid on this page runs a Blood module.</p><p class="limit">The language is pre-alpha. APIs can change.</p><a class="source" href="https://github.com/anomalyco/blood">Blood upstream</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body lab">
     <p class="try">Inside this page. <span>Read the simulation’s exported functions.</span></p>
     <div class="controls"><button>Inspect fluid.wasm</button></div>
@@ -346,7 +379,7 @@ No desktop running</output>
 </section>
 
 <section class="project" id="bloodstack" tabindex="-1">
-  <div class="rail"><div class="edition">18 / Web</div><h2><a href="#bloodstack">bloodstack</a></h2><p>Kevin Mok’s static showcase pairs Hack lettering with an interactive WebGL fluid layer.</p><p class="limit">With reduced motion the pool stays still. WebGL2 is required for the fluid.</p><a class="source" href="https://github.com/blood-stack/bloodstack-site">Site on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">20 / Web</div><h2><a href="#bloodstack">bloodstack</a></h2><p>Kevin Mok’s static showcase pairs Hack lettering with an interactive WebGL fluid layer.</p><p class="limit">With reduced motion the pool stays still. WebGL2 is required for the fluid.</p><a class="source" href="https://github.com/blood-stack/bloodstack-site">Site on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body lab">
     <p class="try">Live page. <span>Fade the fluid behind the type.</span></p>
     <div class="specimen" aria-hidden="true">Aa / 0123</div>
