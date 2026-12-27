@@ -12,6 +12,14 @@ async function sections(ids) {
     if (act[id]) await page.click(act[id])
     // Start at the demo when a section is taller than the window.
     await page.evaluate(id => { const s = document.getElementById(id); scrollTo({ top: s.offsetTop + Math.max(0, Math.min(s.offsetHeight - innerHeight, 40)), behavior: 'instant' }) }, id)
+    if (id === 'burst') {
+      await page.waitForTimeout(200)
+      const box = await page.locator('#burst .shot').boundingBox()
+      await page.mouse.move(box.x + box.width * .2, box.y + box.height * .22)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width * .76, box.y + box.height * .78, { steps: 6 })
+      await page.mouse.up()
+    }
     await page.waitForTimeout(900); await page.screenshot({ path: `${out}phone-${id}.png` })
   }
   console.log(ids.join(' '), problems); await close()
@@ -29,4 +37,4 @@ async function wide() {
   await page.screenshot({ path: `${out}desktop-bitty.png` })
   console.log('desktop', problems); await close()
 }
-await Promise.all([hero(), wide(), sections(['bond', 'banger', 'bring', 'bssh']), sections(['bvid', 'bitty', 'brash', 'bmoi'])])
+await Promise.all([hero(), wide(), sections(['bond', 'banger', 'bring', 'bssh']), sections(['bvid', 'bitty', 'brash', 'bmoi', 'burst'])])

@@ -1,12 +1,12 @@
 # Bloodwork
 
-**Eight native tools written in Blood, with a demo you can play for each.**
+**Nine native tools written in Blood, with a demo you can play for each.**
 
 **[Live: blood.kevin-mok.com](https://blood.kevin-mok.com)** · [Mirror on Vercel](https://blood-home.vercel.app)
 
 ![Bloodwork's home page: a red BLOODWORK wordmark above stamped links to eight projects, over dark red fluid](screenshots/desktop-home.png)
 
-Bloodwork is Kevin Mok's home page for eight native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
+Bloodwork is Kevin Mok's home page for nine native tools built in [Blood](https://github.com/anomalyco/blood), a pre-alpha compiled language. Shrunken screenshots did not stay readable on a phone screen, so every project gets a small working demo instead: drag a wall of pictures, pick a file to preview, approve an agent task, drop a phone connection, watch motion at two frame rates, tile terminal shells, repair a broken paste, sync a dotfile. Blood's own fluid simulation, compiled to WebAssembly, runs behind the page and answers taps, drags and holds. It is a working prototype, and it is not the official Blood site; that is [blood-lang.org](https://blood-lang.org/).
 
 ## What you can try
 
@@ -20,22 +20,27 @@ Bloodwork is Kevin Mok's home page for eight native tools built in [Blood](https
 | [bssh](https://github.com/Kevin-Mok/bssh) | A Pixel 9 terminal for a Linux PC; the shell keeps running when the phone loses its connection. | Drop the connection and watch both ends stay in one session. Keyboard checks on the real phone are still pending. |
 | [brash](https://github.com/Kevin-Mok/brash) | A fish-compatible shell that repairs commands copied out of AI terminals. | Switch between a real broken paste and its repaired form. The paste rules run as a prototype; the interactive shell is not built. |
 | [bmoi](https://github.com/Kevin-Mok/bmoi) | Keeps a folder of dotfiles and your live files in step, without asking questions. | Change either copy of a sample file and watch the other follow. It never syncs deletions. |
+| [burst](https://github.com/Kevin-Mok/burst) | A Print-key screenshot tool for X11: drag a box for a bordered PNG on the clipboard, or record it as a WebM clip. | Drag across a sample window to dim the outside and stamp the size, or switch to clip to watch a recording tick. X11 only; clips stop after a fixed length. |
 
 The files, tasks and pictures in the demos are samples. The measurements come from each project's own README or docs, and the page repeats each condition.
 
 ## On a phone
 
-| Home | bond | banger |
+| Home | burst | bond |
 |---|---|---|
-| ![Home page](screenshots/phone-home.png) | ![A wall of sample pictures with a zoom slider](screenshots/phone-bond.png) | ![A file list with a moon preview](screenshots/phone-banger.png) |
+| ![Home page](screenshots/phone-home.png) | ![A notes window with a dragged selection, dimmed outside and a dashed border](screenshots/phone-burst.png) | ![A wall of sample pictures with a zoom slider](screenshots/phone-bond.png) |
 
-| bring | bssh | bvid |
+| banger | bring | bssh |
 |---|---|---|
-| ![Tasks to approve and their log](screenshots/phone-bring.png) | ![The phone disconnected while the PC shell keeps running](screenshots/phone-bssh.png) | ![The same motion at two frame rates](screenshots/phone-bvid.png) |
+| ![A file list with a moon preview](screenshots/phone-banger.png) | ![Tasks to approve and their log](screenshots/phone-bring.png) | ![The phone disconnected while the PC shell keeps running](screenshots/phone-bssh.png) |
 
-| bitty | brash | bmoi |
+| bvid | bitty | brash |
 |---|---|---|
-| ![Four tiled shells and two measurements](screenshots/phone-bitty.png) | ![A broken paste after repair](screenshots/phone-brash.png) | ![Two matching copies of one file](screenshots/phone-bmoi.png) |
+| ![The same motion at two frame rates](screenshots/phone-bvid.png) | ![Four tiled shells and two measurements](screenshots/phone-bitty.png) | ![A broken paste after repair](screenshots/phone-brash.png) |
+
+| bmoi | | |
+|---|---|---|
+| ![Two matching copies of one file](screenshots/phone-bmoi.png) | | |
 
 ## Run it
 
@@ -70,7 +75,7 @@ The script needs Google Chrome and a checkout whose `package.json` can resolve `
 
 ## Projects
 
-[bvid](https://github.com/Kevin-Mok/bvid), [bond](https://github.com/Kevin-Mok/bond), [banger](https://github.com/Kevin-Mok/banger), [bring](https://github.com/Kevin-Mok/bring), [bssh](https://github.com/Kevin-Mok/bssh), [bitty](https://github.com/Kevin-Mok/bitty), [brash](https://github.com/Kevin-Mok/brash), [bmoi](https://github.com/Kevin-Mok/bmoi)
+[bvid](https://github.com/Kevin-Mok/bvid), [bond](https://github.com/Kevin-Mok/bond), [banger](https://github.com/Kevin-Mok/banger), [bring](https://github.com/Kevin-Mok/bring), [bssh](https://github.com/Kevin-Mok/bssh), [bitty](https://github.com/Kevin-Mok/bitty), [brash](https://github.com/Kevin-Mok/brash), [bmoi](https://github.com/Kevin-Mok/bmoi), [burst](https://github.com/Kevin-Mok/burst)
 
 ## Credits and licence
 

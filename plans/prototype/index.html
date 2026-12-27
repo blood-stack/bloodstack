@@ -18,7 +18,7 @@
 <main>
 <header id="top">
   <h1 aria-label="Bloodwork"><svg viewBox="354 297.48 316 450.54" aria-hidden="true"><path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"/></svg><span aria-hidden="true">BLOODWORK</span></h1>
-  <p class="lead">eight native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands and a <a class="stamp" href="#bmoi">dotfile sync</a>.</p>
+  <p class="lead">nine native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands, a <a class="stamp" href="#bmoi">dotfile sync</a> and a <a class="stamp" href="#burst">screenshot tool</a>.</p>
   <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
@@ -122,6 +122,29 @@ scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter
     <p class="try">two copies of one file. <span>change either side.</span></p>
     <div class="sides"><button data-side="repo"><span>~/linux-config/dot_bashrc</span><code>EDITOR=vim</code></button><button data-side="live"><span>~/.bashrc</span><code>EDITOR=vim</code></button></div>
     <p role="status" class="result">both files match.</p>
+  </div>
+</section>
+
+<section class="project" id="burst">
+  <div class="rail"><h2>burst</h2><p>a Print-key screenshot tool for X11: drag a box for a bordered PNG on the clipboard, or record it as a WebM clip.</p><p class="limit">X11 only. clips stop after a fixed length; there is no stop hotkey yet.</p><a class="source" href="https://github.com/Kevin-Mok/burst">burst on GitHub</a></div>
+  <div class="body" data-demo="shot">
+    <p class="try">a sample window. <span>drag a box across it.</span></p>
+    <div class="shot" aria-label="Sample notes window; drag across it to select a region">
+      <div class="scene" aria-hidden="true">
+        <div class="scene-bar"><i></i><i></i><i></i><span>release-notes.md</span></div>
+        <div class="scene-body">
+          <div class="scene-side"><b>notes</b><span>today</span><span>ideas</span><span>bugs</span><span>done</span></div>
+          <div class="scene-main">
+            <h3>Release checklist</h3>
+            <p>Ship the small fix, then share the proof.</p>
+            <ul><li><i></i>Re-run the regression test</li><li><i></i>Attach a before and after</li><li><i></i>Copy the link to the thread</li><li><i></i>Close the issue</li></ul>
+            <div class="scene-lines"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pick" hidden></div>
+    </div>
+    <div class="controls"><button data-mode="shot" aria-pressed="true">screenshot</button><button data-mode="clip" aria-pressed="false">clip</button><p role="status" class="result">drag to select a region.</p></div>
   </div>
 </section>
 </main>

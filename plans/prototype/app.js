@@ -173,6 +173,45 @@ const demos = {
       timer = setTimeout(() => { $('code', other).textContent = text; other.dataset.changed = ''; status.textContent = live ? 'bmoi copied it back into the dotfiles folder.' : 'bmoi updated the live file.' }, 700)
     }
   },
+  shot(root) {
+    const area = $('.shot', root), pick = $('.pick', root), status = $('[role=status]', root), modes = $$('[data-mode]', root)
+    let mode = 'shot', start = null, rect = null, timer
+    const label = () => mode === 'shot' ? 'drag to select a region.' : 'drag to record a clip.'
+    const stop = () => { clearInterval(timer); timer = null; delete root.dataset.recording }
+    const setMode = next => {
+      stop(); mode = next; start = null; rect = null; pick.hidden = true
+      modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)))
+      status.textContent = label()
+    }
+    const draw = (x, y, w, h) => { rect = { x, y, w, h }; Object.assign(pick.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); pick.hidden = false }
+    const finish = () => {
+      if (!rect) return
+      const w = Math.round(rect.w), h = Math.round(rect.h)
+      if (w < 4 || h < 4) { pick.hidden = true; rect = null; status.textContent = 'that box is too small. ' + label(); return }
+      if (mode === 'shot') { status.textContent = `saved ${w} × ${h} png · copied to clipboard.`; return }
+      let n = 0
+      stop(); root.dataset.recording = ''
+      const tick = () => { n += 1; status.textContent = n < 3 ? `● recording ${n}/3 s…` : `saved ${w} × ${h} clip.webm · 3 s.`; if (n >= 3) stop() }
+      tick(); timer = setInterval(tick, 1000)
+    }
+    modes.forEach(b => { b.onclick = () => setMode(b.dataset.mode) })
+    area.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return
+      const box = area.getBoundingClientRect()
+      start = { x: Math.max(0, Math.min(box.width, e.clientX - box.left)), y: Math.max(0, Math.min(box.height, e.clientY - box.top)) }
+      area.setPointerCapture(e.pointerId); e.preventDefault(); stop(); delete root.dataset.recording
+      draw(start.x, start.y, 0, 0)
+    })
+    area.addEventListener('pointermove', e => {
+      if (!start) return
+      const box = area.getBoundingClientRect()
+      const x = Math.max(0, Math.min(box.width, e.clientX - box.left)), y = Math.max(0, Math.min(box.height, e.clientY - box.top))
+      draw(Math.min(start.x, x), Math.min(start.y, y), Math.abs(x - start.x), Math.abs(y - start.y))
+    })
+    area.addEventListener('pointerup', e => { if (!start) return; start = null; area.releasePointerCapture?.(e.pointerId); finish() })
+    area.addEventListener('pointercancel', () => { start = null; pick.hidden = true; rect = null; status.textContent = label() })
+    setMode('shot')
+  },
   zoom(root) {
     const wall = $('.wall', root), looks = [['moon', false], ['drop', true], ['ring', true], ['ball', false], ['ring', false], ['ball', true]]
     for (let i = 0; i < 24; i++) { const c = el('canvas', { width: 260, height: 260 }), [shape, red] = looks[(i + Math.floor(i / 6) * 2) % 6]; halftone(c, shape, { cy: shape === 'drop' ? .62 : .5, r: shape === 'drop' ? .27 : .38, step: 6, red }); wall.append(c) }

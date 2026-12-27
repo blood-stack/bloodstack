@@ -4,7 +4,7 @@ This is a living document. Keep `Progress`, `Surprises & Discoveries`, `Decision
 
 ## Purpose / Big Picture
 
-Blood is a pre-alpha compiled language (https://blood-lang.org, source https://github.com/anomalyco/blood). Kevin has eight public projects written in it and no page that shows them together. After this work, https://blood.kevin-mok.com shows all eight in the red-on-black printed look of blood-lang.org. Like that site, it demonstrates each thing instead of describing it: a visitor adds terminal tiles, repairs a broken paste, or drops a phone connection.
+Blood is a pre-alpha compiled language (https://blood-lang.org, source https://github.com/anomalyco/blood). Kevin has nine public projects written in it and no page that shows them together. After this work, https://blood.kevin-mok.com shows all eight in the red-on-black printed look of blood-lang.org. Like that site, it demonstrates each thing instead of describing it: a visitor adds terminal tiles, repairs a broken paste, or drops a phone connection.
 
 ## Progress
 
@@ -13,6 +13,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 - [x] (2026-12-26) Reorder sections to bvid, bond, banger, bring, bssh, bitty, brash, bmoi by impact.
 - [x] (2026-12-26) Move bitty's section directly below bond: bvid, bond, bitty, banger, bring, bssh, brash, bmoi.
 - [x] (2026-12-26) Add syntax highlighting to banger's Python, JSON and Markdown file previews.
+- [x] (2026-12-26) Add ninth project burst: a draggable sample-window screenshot/clip demo, README row, and `phone-burst` screenshot.
 - [ ] Kevin approves the look on his phone
 - [ ] `promote-prototype`
 - [ ] `visual-review`
@@ -20,7 +21,7 @@ Blood is a pre-alpha compiled language (https://blood-lang.org, source https://g
 
 ## Scope
 
-Eight projects, in page order: bvid, bond, bitty, banger, bring, bssh, brash, bmoi. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
+Nine projects, in page order: bvid, bond, bitty, banger, bring, bssh, brash, bmoi, burst. The order puts the strongest visual hook first, then the strongest working software, architectural ambition, and the rest by impact.
 
 | Left out | Why |
 |---|---|
@@ -122,7 +123,7 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 ## Acceptance
 
 - `node --test tests/*.test.mjs` reports zero failures.
-- With JavaScript off, all eight projects, their numbers and limits are readable.
+- With JavaScript off, all nine projects, their numbers and limits are readable.
 - The background drifts, follows the mouse, and stands still under reduced motion.
 - On a phone, a tap splashes the fluid, a drag stirs it and a hold pulls it, while scrolling still works.
 - On a phone, tabs, tiles, reconnect and sync respond to touch, and nothing scrolls sideways.
@@ -148,4 +149,4 @@ Not run yet. DNS for kevin-mok.com is at DigitalOcean, and `blood.kevin-mok.com`
 
 ## Outcomes & Retrospective
 
-The prototype exists. The site is not launched.
+The site is launched with nine projects, including burst.
