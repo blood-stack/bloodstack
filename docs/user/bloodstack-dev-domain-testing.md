@@ -22,13 +22,16 @@ vercel domains verify www.bloodstack.dev
 
 ## Smoke Test
 ```sh
-curl -sI https://bloodstack.dev | head -n 1
+./scripts/executable_domain-check.mjs --expect-body bloodstack
 ```
+Use `--plain`, `--json`, or `--dry-run` for other output or a no-network plan.
+The script checks apex `A`, `www` `CNAME`, HTTP, HTTPS, TLS expiry, and body.
 
 ## Expected Output
-`HTTP/2 200` once the Porkbun DNS changes propagate and Vercel issues the
-certificate. Before DNS changes propagate, `vercel domains verify` reports
-`invalid_configuration` with the recommended records above.
+`all checks passed` with exit `0` once Porkbun DNS is right, Vercel issues the
+certificate, and the site returns `200` with `bloodstack` in the body. Before
+that, failed checks print `FAIL` lines (for example `HTTPS error: ECONNRESET`
+while Vercel TLS is still provisioning) and exit `3`; bad flags exit `2`.
 
 ## Open In Viewer
 In Neovim: `nvim docs/user/bloodstack-dev-domain-testing.md`, then press `<F8>`
