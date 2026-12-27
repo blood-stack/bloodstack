@@ -33,14 +33,16 @@ export function highlight(code, lang) {
   return html + plain(code.slice(last))
 }
 
-// The golden-ratio split from bitty's app/layout.blood, without its stacking rule.
+// The split from bitty's app/layout.blood, without its stacking rule. Each
+// step keeps the same clockwise spiral, but halves the remaining space instead
+// of taking the golden share.
 export function tiles(width, height, count) {
   const out = []
   let x = 0, y = 0, w = width, h = height
   for (let i = 0; i < count; i++) {
     if (i === count - 1) { out.push({ x, y, w, h }); break }
     const vertical = i % 2 === 0
-    const part = Math.round((vertical ? w : h) * 0.618)
+    const part = Math.round((vertical ? w : h) * 0.5)
     out.push(vertical ? { x, y, w: part, h } : { x, y, w, h: part })
     if (vertical) { x += part; w -= part } else { y += part; h -= part }
   }

@@ -89,7 +89,7 @@ Tests need Node 22 and Google Chrome. They borrow Playwright from the sibling ch
 4. Write the tests. They describe behaviour that already works, so prove each can fail by breaking its line once.
    - `content.test.mjs`, JavaScript off: eight section ids in page order; `.source` links equal `https://github.com/Kevin-Mok/SLUG`; every `#` link and `aria-controls` has a target; the text includes `not the official Blood site` and never `blooddisk`.
    - `style.test.mjs`: at 320, 360, 412, 768 and 1440 wide, no sideways overflow and the wordmark's right edge is inside the window; at 412 every visible button and `.source` is at least 44px tall; the untransformed `#fluid` box keeps the 896 to 416 ratio within 1% or covers the window by more.
-   - `demos.test.mjs`: `tiles(1440, 900, 3)` gives `[{x:0,y:0,w:890,h:900},{x:890,y:0,w:550,h:556},{x:890,y:556,w:550,h:344}]`, Bitty's own expected values; tabs work by click and arrow keys; each demo changes its status or content.
+   - `demos.test.mjs`: `tiles(1440, 900, 3)` gives `[{x:0,y:0,w:720,h:900},{x:720,y:0,w:720,h:450},{x:720,y:450,w:720,h:450}]`, the same inward spiral with every split halved; tabs work by click and arrow keys; each demo changes its status or content.
    - `background.test.mjs`: the canvas gets `data-ready`; it moves normally and stands still under reduced motion; without WebGL2 the page still works; a vertical touch drag still scrolls the page.
 
 **Done-check:** `node --test tests/*.test.mjs` prints `# fail 0`. **Commit:** `feat: launch the bloodwork page`
