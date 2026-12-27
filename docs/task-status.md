@@ -1,0 +1,5 @@
+# Bloodstack redesign brief
+
+The [showcase brief](../prompts/bloodstack-showcase.md) covers the full project inventory, improvements to all nine existing demos and checks for the expanded navigation. The saved text matched the brief and opened in Neovim. The new task launched in a verified Kitty tab and paused during discovery for a recap.
+
+The site is unchanged. The next step is to reconcile the projects against the live index before writing tests. The Vercel project serves the previous site revision and has no Git connection.
