@@ -31,7 +31,7 @@ const hero = await browser.newPage({ viewport: { width: 1280, height: 546 } })
 await hero.goto(`http://127.0.0.1:${server.address().port}/`)
 await hero.waitForSelector('#fluid[data-ready]', { state: 'attached' })
 await hero.addStyleTag({ content: `
-  header { padding-block: 12px }
+  header { padding-block: 12px; min-height: 100svh }
   .bloodstack { width: 560px; margin-bottom: 16px }
   header .note, header nav { margin-top: 12px }
 ` })
@@ -64,8 +64,8 @@ footer p { margin: 0 }
 </style></head><body>
 <header><img src="data:image/png;base64,${Buffer.from(shot).toString('base64')}" alt=""></header>
 <footer>
-  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">Nine native tools in Blood, with <em>demos you can play</em>.</p><p class="note">Pre-alpha. Every section lists what does not work yet.</p></div>
-  <div class="urls"><p>github.com/Kevin-Mok/blood-home</p><p>blood.kevin-mok.com</p></div>
+  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">18 projects in the Blood ecosystem. <em>Try every demo.</em></p><p class="note">Tools, prototypes and upstream projects curated by Kevin Mok.</p></div>
+  <div class="urls"><p>github.com/blood-stack/bloodstack-site</p><p>blood.kevin-mok.com</p></div>
 </footer>
 </body></html>`)
 await card.evaluate(async () => {

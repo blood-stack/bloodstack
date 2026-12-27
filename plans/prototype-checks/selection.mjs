@@ -20,7 +20,7 @@ const ui = async page => {
   const before = await shells()
   await page.locator('[data-act=open]').click()
   const after = await shells()
-  await page.locator('input[type=range]').fill('200')
+  await page.locator('#bond input[type=range]').fill('200')
   const size = await page.locator('.wall').evaluate(e => e.style.getPropertyValue('--size'))
   await page.mouse.wheel(0, 600)
   await page.waitForTimeout(200)

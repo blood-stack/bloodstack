@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>bloodstack: Kevin Mok's projects in Blood</title>
+<title>bloodstack · 18 projects in the Blood ecosystem</title>
 <link rel="icon" href="bloodstack-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="bloodstack-icon.png">
-<meta name="description" content="Nine native tools by Kevin Mok, all written in Blood. Pre-alpha, with a working demo for each.">
+<meta name="description" content="Explore 18 projects in the Blood ecosystem with Kevin Mok. Try terminal tools, desktop prototypes and the WebAssembly behind this site.">
 <meta property="og:title" content="bloodstack">
-<meta property="og:description" content="Nine native tools in Blood, with demos you can play.">
+<meta property="og:description" content="18 projects, from a reconnecting phone terminal to the Blood compiler. Try each one in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://blood.kevin-mok.com/">
 <meta property="og:image" content="https://blood.kevin-mok.com/social-preview.png">
@@ -17,7 +17,9 @@
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="catalog.css">
 <script type="module" src="app.js"></script>
+<script type="module" src="catalog.js"></script>
 </head>
 <body>
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -97,64 +99,73 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 <path transform="translate(9290.560 0)" d="M709 29Q443 29 295.5 -126.0Q148 -281 148 -558Q148 -836 294.0 -992.5Q440 -1149 700 -1149Q878 -1149 1041 -1063V-795Q911 -909 748 -909Q601 -909 523.0 -818.0Q445 -727 445 -559Q445 -392 522.5 -301.5Q600 -211 744 -211Q915 -211 1041 -326V-57Q892 29 709 29Z"/>
 <path transform="translate(10451.880 0)" d="M174 -1556H467V-739L819 -1120H1174L750 -702L1198 0H874L567 -524L467 -428V0H174Z"/>
 </g></svg></h1>
-  <p class="lead">nine native tools by Kevin Mok, all written in Blood. a <a class="stamp" href="#bvid">video player</a> that keeps 4K60 on the graphics card, a <a class="stamp" href="#bond">photo viewer</a> built so zooming never waits, a <a class="stamp" href="#bitty">terminal</a> that tiles itself, a <a class="stamp" href="#banger">file manager</a> with ranger's keys, an <a class="stamp" href="#bring">agent runner</a>, a <a class="stamp" href="#bssh">phone terminal</a>, a <a class="stamp" href="#brash">shell</a> that repairs pasted commands, a <a class="stamp" href="#bmoi">dotfile sync</a> and a <a class="stamp" href="#burst">screenshot tool</a>.</p>
-  <p class="note"><strong>young software.</strong> Blood is pre-alpha and so are these. each section says what does not work yet.</p>
-  <nav aria-label="Elsewhere"><a href="https://github.com/Kevin-Mok">GitHub</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
+  <p class="lead">Explore 18 projects built with and around <a class="stamp" href="#blood">Blood</a>. Drop a <a class="stamp" href="#bssh">connection</a>, split a <a class="stamp" href="#bitty">terminal</a> or trace a <a class="stamp" href="#blooddisk">full disk</a>.</p>
+  <p class="note">Kevin Mok’s collection of tools, prototypes and upstream projects. Blood is pre-alpha.</p>
+  <nav aria-label="Elsewhere"><a href="https://github.com/blood-stack/bloodstack-site">Site source</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
 <div class="toc-scrim" aria-hidden="true"></div>
 <nav class="toc" id="toc" aria-label="Projects">
-  <h2 class="toc-title"><span class="toc-count">the nine, in order</span><button class="toc-close" type="button" aria-label="close the project list"><span aria-hidden="true"></span></button></h2>
+  <h2 class="toc-title"><span class="toc-count">18 projects</span><button class="toc-close" type="button" aria-label="close the project list"><span aria-hidden="true"></span></button></h2>
   <ol>
-    <li><a href="#bvid"><b>bvid</b><span>4K60 video, terminal controls</span></a></li>
-    <li><a href="#bond"><b>bond</b><span>photo zoom that never waits</span></a></li>
-    <li><a href="#bitty"><b>bitty</b><span>a terminal that tiles itself</span></a></li>
-    <li><a href="#burst"><b>burst</b><span>drag a box, get a bordered shot</span></a></li>
-    <li><a href="#banger"><b>banger</b><span>ranger keys, your rc.conf</span></a></li>
-    <li><a href="#bring"><b>bring</b><span>sandboxed agents, one gate</span></a></li>
-    <li><a href="#bssh"><b>bssh</b><span>phone terminal that survives drops</span></a></li>
-    <li><a href="#brash"><b>brash</b><span>a shell that heals bad pastes</span></a></li>
-    <li><a href="#bmoi"><b>bmoi</b><span>dotfile sync, no questions</span></a></li>
+    <li><a href="#bvid"><b>bvid</b><span>Video playback</span></a></li>
+    <li><a href="#bond"><b>bond</b><span>Photo grid</span></a></li>
+    <li><a href="#bitty"><b>bitty</b><span>Tiled shells</span></a></li>
+    <li><a href="#burst"><b>burst</b><span>Screen capture</span></a></li>
+    <li><a href="#banger"><b>banger</b><span>File previews</span></a></li>
+    <li><a href="#bring"><b>bring</b><span>Agent approvals</span></a></li>
+    <li><a href="#bssh"><b>bssh</b><span>Phone terminal</span></a></li>
+    <li><a href="#brash"><b>brash</b><span>Paste repair</span></a></li>
+    <li><a href="#bmoi"><b>bmoi</b><span>Dotfile sync</span></a></li>
+    <li><a href="#beam"><b>beam</b><span>Window effects</span></a></li>
+    <li><a href="#bls"><b>bls</b><span>File listings</span></a></li>
+    <li><a href="#bps"><b>bps</b><span>Process monitor</span></a></li>
+    <li><a href="#bouncer"><b>bouncer</b><span>Login rescue</span></a></li>
+    <li><a href="#burn"><b>burn</b><span>Quota pacing</span></a></li>
+    <li><a href="#blitzcord"><b>blitzcord</b><span>Discord bot</span></a></li>
+    <li><a href="#blooddisk"><b>blooddisk</b><span>Disk usage</span></a></li>
+    <li><a href="#blood"><b>blood</b><span>Compiler</span></a></li>
+    <li><a href="#bloodstack"><b>bloodstack</b><span>This site</span></a></li>
   </ol>
 </nav>
-<button class="toc-open" type="button" aria-expanded="false" aria-controls="toc"><span class="toc-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="toc-label">the nine</span></button>
+<button class="toc-open" type="button" aria-expanded="false" aria-controls="toc"><span class="toc-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="toc-label">18 projects</span></button>
 
 
-<section class="project" id="bvid">
-  <div class="rail"><h2><a href="#bvid">bvid</a></h2><p>a Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">the wallpaper and screensaver modes are not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/bvid">bvid on GitHub</a></div>
+<section class="project" id="bvid" tabindex="-1">
+  <div class="rail"><div class="edition">01 / Media / Simulation</div><h2><a href="#bvid">bvid</a></h2><p>A Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">Wallpaper and screensaver commands are reserved but unavailable.</p><a class="source" href="https://github.com/blood-stack/bvid">bvid on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="video">
-    <p class="try">the same motion at two frame rates. <span>watch the edges.</span></p>
+    <p class="try">Compare frame rates. <span>Step through 100 ms.</span></p>
     <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
     <div class="reel"><canvas data-fps="60" width="700" height="150" role="img" aria-label="A drop moving smoothly"></canvas><p><span>graphics card</span><em>155, shown at 60</em></p></div>
-    <p class="caption">decoding speeds for one 4K60 clip, measured with mpv.</p>
+    <p class="caption">Simulated playback capped at 60 fps. <a href="https://github.com/blood-stack/bvid">Plain mpv decoding</a> on the same 4K60 clip measured 19 fps on CPU and 155 fps with NVDEC.</p>
   </div>
 </section>
 
-<section class="project" id="bond">
-  <div class="rail"><h2><a href="#bond">bond</a></h2><p>a photo viewer built so zooming never waits. pictures are stored in a format the GPU reads directly.</p><p class="limit">there is no viewer window yet. the numbers here are test results.</p><a class="source" href="https://github.com/Kevin-Mok/bond">bond on GitHub</a></div>
+<section class="project" id="bond" tabindex="-1">
+  <div class="rail"><div class="edition">02 / Media / Simulation</div><h2><a href="#bond">bond</a></h2><p>A Linux photo viewer that keeps GPU-ready copies at several resolutions for zooming.</p><p class="limit">The grid opens. Full-size viewing and input integration are in progress.</p><a class="source" href="https://github.com/blood-stack/bond">bond on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="zoom">
-    <p class="try">sample pictures. <span>drag to zoom.</span></p>
+    <p class="try">Sample pictures. <span>Zoom or fit the wall.</span></p>
     <input type="range" min="54" max="260" value="96" aria-label="Picture size">
     <div class="wall"></div>
-    <p class="result">600 test tiles, resized continuously: 99 of 100 frames took under 11 ms. a 60 Hz screen allows 16.7.</p>
+    <p class="result"><a href="https://github.com/blood-stack/bond">Native BC7 test</a> · 600 distinct tiles, 96–1024 pt, GTX 1070 at 60 Hz, Vulkan. Across nine runs the 99th percentile was 3.50–7.83 ms per frame.</p>
   </div>
 </section>
 
-<section class="project" id="bitty">
-  <div class="rail"><h2><a href="#bitty">bitty</a></h2><p>a see-through X11 terminal that tiles its shells in golden-ratio splits.</p><p class="limit">there is no everyday launch mode yet, only a timed session.</p><a class="source" href="https://github.com/Kevin-Mok/bitty">bitty on GitHub</a></div>
+<section class="project" id="bitty" tabindex="-1">
+  <div class="rail"><div class="edition">03 / Terminal / Simulation</div><h2><a href="#bitty">bitty</a></h2><p>An X11 terminal that halves the next pane in a spiral as you open Fish shells.</p><p class="limit">Interactive sessions work. Desktop startup tests are pending.</p><a class="source" href="https://github.com/blood-stack/bitty">bitty on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="tiles">
-    <p class="try">the split rule from bitty's own code. <span>open a few shells.</span></p>
+    <p class="try">Bitty’s split rule. <span>Open shells, then cycle focus.</span></p>
     <div class="tiles" role="img" aria-label="3 tiled shells"></div>
     <div class="controls"><button data-act="open">open a shell</button><button data-act="close">close a shell</button><p role="status">3 shells</p></div>
     <div class="race"><p><span>first usable prompt</span><em>67 ms</em></p><div class="bar" style="--part:12%"><i></i></div><p class="versus">Kitty: 565 ms</p>
-    <p><span>memory, three shells</span><em>14.8 MB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190.9 MB</p></div>
-    <p class="caption">measured on a virtual display, where Kitty draws in software. not yet repeated on a real desktop.</p>
+    <p><span>idle RSS</span><em>14,824 kB</em></p><div class="bar" style="--part:8%"><i></i></div><p class="versus">Kitty: 190,932 kB</p></div>
+    <p class="caption"><a href="https://github.com/blood-stack/bitty/blob/main/docs/performance.md">Xvfb benchmark</a> · synthetic Fish prompt, software rendering for Kitty. Startup medians from 100 samples (seed 81), idle RSS with three Fish panes.</p>
   </div>
 </section>
 
-<section class="project" id="burst">
-  <div class="rail"><h2><a href="#burst">burst</a></h2><p>a Print-key screenshot tool for X11: drag a box for a bordered PNG on the clipboard, or record it as a WebM clip.</p><p class="limit">X11 only. clips stop after a fixed length; there is no stop hotkey yet.</p><a class="source" href="https://github.com/Kevin-Mok/burst">burst on GitHub</a></div>
+<section class="project" id="burst" tabindex="-1">
+  <div class="rail"><div class="edition">04 / Desktop / Simulation</div><h2><a href="#burst">burst</a></h2><p>Press Print and select a region on X11. Copy a bordered PNG or record a WebM clip.</p><p class="limit">Clips have a fixed length. A stop hotkey is still pending.</p><a class="source" href="https://github.com/blood-stack/burst">burst on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="shot">
-    <p class="try">a sample window. <span>drag a box across it.</span></p>
+    <p class="try">Sample window. <span>Drag or select the notes.</span></p>
     <div class="shot" aria-label="Sample notes window; drag across it to select a region">
       <div class="scene" aria-hidden="true">
         <div class="scene-bar"><i></i><i></i><i></i><span>release-notes.md</span></div>
@@ -171,26 +182,26 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
       <div class="pick" hidden></div>
     </div>
     <div class="controls"><button data-mode="shot" aria-pressed="true">screenshot</button><button data-mode="clip" aria-pressed="false">clip</button><p role="status" class="result">drag to select a region.</p></div>
-    <figure class="shot-preview"><img src="burst-preview.png" width="940" height="680" alt="A real burst capture: the sample notes window with a dashed white border and black edge baked into the saved PNG"><figcaption>a real capture from burst: the 940 × 680 png it saved, dashed border included.</figcaption></figure>
+    <figure class="shot-preview"><img src="burst-preview.png" width="940" height="680" alt="A real burst capture: the sample notes window with a dashed white border and black edge baked into the saved PNG"><figcaption>Actual 940 × 680 PNG saved by burst with the dashed border.</figcaption></figure>
   </div>
 </section>
 
-<section class="project" id="banger">
-  <div class="rail"><h2><a href="#banger">banger</a></h2><p>a ranger rewrite that reads your own rc.conf, in the terminal or in a window.</p><p class="limit">a 100,000-file folder takes 415 ms to open. the target is 300 ms.</p><a class="source" href="https://github.com/Kevin-Mok/banger">banger on GitHub</a></div>
+<section class="project" id="banger" tabindex="-1">
+  <div class="rail"><div class="edition">05 / Files / Simulation</div><h2><a href="#banger">banger</a></h2><p>A ranger rewrite that reads your own rc.conf, in the terminal or in a window.</p><p class="limit">A generated 100,000-file folder missed the 300 ms first-screen target.</p><a class="source" href="https://github.com/blood-stack/banger">banger on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="files">
-    <p class="try">a sample folder. <span>pick a file to preview it.</span></p>
+    <p class="try">A sample folder. <span>Pick a file or use j / k.</span></p>
     <div class="files"><div class="list" role="group" aria-label="Files in moon-lander"></div><div class="preview" aria-live="polite"></div></div>
-    <p class="result">first frame in 17 ms for a folder of 155 pictures. a key press reaches the screen in under 5 ms, 95 times out of 100.</p>
+    <p class="result"><a href="https://github.com/blood-stack/banger">First frame</a> · 17.3 ms for 155 PNGs, 415.1 ms for 100,000 files. Median of ten launches each in a 160×45 tmux pane on 12 cores, including harness time.</p>
   </div>
 </section>
 
-<section class="project" id="bring">
-  <div class="rail"><h2><a href="#bring">bring</a></h2><p>runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">the desktop window is not written yet.</p><a class="source" href="https://github.com/Kevin-Mok/bring">bring on GitHub</a></div>
+<section class="project" id="bring" tabindex="-1">
+  <div class="rail"><div class="edition">06 / Automation / Simulation</div><h2><a href="#bring">bring</a></h2><p>Runs Claude, Codex, OpenCode and agy in separate sandboxes, and waits for your approval before merging.</p><p class="limit">The desktop window is not written yet.</p><a class="source" href="https://github.com/blood-stack/bring">bring on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="approve">
-    <p class="try">three sample tasks. <span>approve the ones that are ready.</span></p>
+    <p class="try">Three sample tasks. <span>Check the blocked task.</span></p>
     <div class="approve">
       <div class="gate">
-        <p class="caption">the gate</p>
+        <p class="caption">The gate</p>
         <ul class="tasks"></ul>
       </div>
       <div class="ring">
@@ -202,14 +213,14 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
         </div>
       </div>
     </div>
-    <p class="result">every action is one line in one file. the terminal and the phone page both read it, so they agree.</p>
+    <p class="result">The terminal and phone read the same event log. These sample actions stay in the browser.</p>
   </div>
 </section>
 
-<section class="project" id="bssh">
-  <div class="rail"><h2><a href="#bssh">bssh</a></h2><p>a Pixel 9 terminal for a Linux PC. the shell keeps running when the phone loses its connection.</p><p class="limit">keyboard checks on the real phone are still pending.</p><a class="source" href="https://github.com/Kevin-Mok/bssh">bssh on GitHub</a></div>
+<section class="project" id="bssh" tabindex="-1">
+  <div class="rail"><div class="edition">07 / Remote / Simulation</div><h2><a href="#bssh">bssh</a></h2><p>An Android terminal for a Linux PC. The shell keeps running when the phone loses its connection.</p><p class="limit">Keyboard checks on the real phone are still pending.</p><a class="source" href="https://github.com/blood-stack/bssh">bssh on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="session">
-    <p class="try">one shell, seen from both ends. <span>drop the connection.</span></p>
+    <p class="try">One shell, seen from both ends. <span>Drop and reconnect.</span></p>
     <svg class="wire" viewBox="0 0 380 230" role="img" aria-label="A phone wired to a PC, both showing the same running shell">
       <path class="link" d="M92 120 C150 40 170 200 218 110"/>
       <g class="phone"><rect x="12" y="24" width="80" height="172" rx="12"/><rect class="screen" x="18" y="36" width="68" height="146" rx="3"/><text x="24" y="56">fish</text><text x="24" y="76" data-count="phone">0 s</text></g>
@@ -221,32 +232,132 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
   </div>
 </section>
 
-<section class="project" id="brash">
-  <div class="rail"><h2><a href="#brash">brash</a></h2><p>a fish-compatible shell that repairs commands copied out of AI terminals.</p><p class="limit">the paste rules run as a prototype. the interactive shell is not built yet.</p><a class="source" href="https://github.com/Kevin-Mok/brash">brash on GitHub</a></div>
+<section class="project" id="brash" tabindex="-1">
+  <div class="rail"><div class="edition">08 / Terminal / Fixture</div><h2><a href="#brash">brash</a></h2><p>A prototype for a fish-compatible shell that repairs commands copied from AI terminals.</p><p class="limit">The repair rules run separately. The shell itself is still a command-line probe.</p><a class="source" href="https://github.com/blood-stack/brash">brash on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-tabs>
     <div role="tablist" aria-label="Paste before and after repair"><button role="tab" id="t-pasted" aria-controls="p-pasted">pasted</button><button role="tab" id="t-repaired" aria-controls="p-repaired">repaired</button></div>
-    <div role="tabpanel" id="p-pasted" aria-labelledby="t-pasted"><p class="try">a real copy from an 80-column agent session.</p>
+    <div role="tabpanel" id="p-pasted" aria-labelledby="t-pasted"><p class="try">Sample from an 80-column session. Compare the repaired command.</p>
 <pre class="paste"><b>```bash</b>
 scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter 'attach<b class="cut"></b>
 <b class="cut"></b> from 0 receives output' --fail-fast --verbose --report json --out /tmp/opencode<b class="cut"></b>
 <b class="cut"></b>/session-report.json
-<b>```</b></pre><p class="result">the quoted text and the file path are both cut in half.</p></div>
-    <div role="tabpanel" id="p-repaired" aria-labelledby="t-repaired"><p class="try">the same paste after brash's repair rules.</p>
-<pre class="paste">scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter <mark>'attach from 0 receives output'</mark> --fail-fast --verbose --report json --out <mark>/tmp/opencode/session-report.json</mark></pre><p class="result">one command. the quoted text and the file path are whole again.</p></div>
+<b>```</b></pre><p class="result">The quote and file path both wrap across lines.</p></div>
+    <div role="tabpanel" id="p-repaired" aria-labelledby="t-repaired"><p class="try">Repaired sample. Nothing runs.</p>
+<pre class="paste">scripts/check session.blood 6 &amp;&amp; blood test session_tests.blood --filter <mark>'attach from 0 receives output'</mark> --fail-fast --verbose --report json --out <mark>/tmp/opencode/session-report.json</mark></pre><p class="result">One command with an intact quote and file path.</p></div>
   </div>
 </section>
 
-<section class="project" id="bmoi">
-  <div class="rail"><h2><a href="#bmoi">bmoi</a></h2><p>keeps a folder of dotfiles and your live files in step, without asking questions.</p><p class="limit">it never syncs deletions.</p><a class="source" href="https://github.com/Kevin-Mok/bmoi">bmoi on GitHub</a></div>
+<section class="project" id="bmoi" tabindex="-1">
+  <div class="rail"><div class="edition">09 / Files / Simulation</div><h2><a href="#bmoi">bmoi</a></h2><p>Syncs tracked dotfiles between a repository and your home directory.</p><p class="limit">Deletions never propagate.</p><a class="source" href="https://github.com/blood-stack/bmoi">bmoi on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="sync">
-    <p class="try">two copies of one file. <span>change either side.</span></p>
+    <p class="try">Two simulated copies. Your files stay untouched. <span>Edit either copy or both.</span></p>
     <div class="sides"><button data-side="repo"><span>~/linux-config/dot_bashrc</span><code>EDITOR=vim</code></button><button data-side="live"><span>~/.bashrc</span><code>EDITOR=vim</code></button></div>
     <p role="status" class="result">both files match.</p>
   </div>
 </section>
 
+<section class="project" id="beam" tabindex="-1">
+  <div class="rail"><div class="edition">10 / Desktop / Model</div><h2><a href="#beam">beam</a></h2><p>A planned X11 compositor for shadows, blur and rounded window edges.</p><p class="limit">The native backends are still at the scaffold stage.</p><a class="source" href="https://github.com/blood-stack/beam">beam on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Model a desktop. <span>Layer the window effects.</span></p>
+    <div class="beam-scene" aria-hidden="true">
+      <div class="beam-window">~/src<br><strong>❯</strong> blood check</div>
+      <div class="beam-window">beam.conf<br><strong>+ </strong>effects</div>
+    </div>
+    <div class="controls"><button aria-pressed="false">Shadows</button><button aria-pressed="false">Round corners</button></div>
+    <output>shadow = false<br>corner-radius = 0</output>
+  </div>
+</section>
+
+<section class="project" id="bls" tabindex="-1">
+  <div class="rail"><div class="edition">11 / Terminal</div><h2><a href="#bls">bls</a></h2><p>A native Linux directory listing with type markers, compact sizes and directories first.</p><p class="limit">Icon coverage depends on your terminal font.</p><a class="source" href="https://github.com/blood-stack/bls">bls on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Sample listing with sizes added. <span>Reveal dotfiles and find the biggest file.</span></p>
+    <div class="controls"><button aria-pressed="false">Hidden · -A</button><button aria-pressed="false">By size · -S</button></div>
+    <output></output>
+  </div>
+</section>
+
+<section class="project" id="bps" tabindex="-1">
+  <div class="rail"><div class="edition">12 / System</div><h2><a href="#bps">bps</a></h2><p>A Linux system monitor that groups processes and lets you inspect individual PIDs.</p><p class="limit">The terminal interface is in development.</p><a class="source" href="https://github.com/blood-stack/bps">bps on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Sample CPU use. <span>Find the busiest process.</span></p>
+    <div class="controls"><button aria-expanded="false" aria-controls="processes">Browser × 3</button>76% CPU</div>
+    <div class="bar" style="--part:76%"><i></i></div>
+    <div id="processes" hidden>
+      <p>├ 812 · renderer · 61%</p><div class="bar" style="--part:61%"><i></i></div>
+      <p>├ 804 · browser · 11%</p><div class="bar" style="--part:11%"><i></i></div>
+      <p>└ 810 · GPU · 4%</p><div class="bar" style="--part:4%"><i></i></div>
+    </div>
+    <output>3 processes grouped by application</output>
+  </div>
+</section>
+
+<section class="project" id="bouncer" tabindex="-1">
+  <div class="rail"><div class="edition">13 / System / Simulation</div><h2><a href="#bouncer">bouncer</a></h2><p>Recover an Ubuntu desktop from a text console when graphical login breaks.</p><p class="limit">The shell rescue tool works. The Blood display manager is a stub.</p><a class="source" href="https://github.com/blood-stack/bouncer">bouncer on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Simulated recovery. <span>Compare both dry runs.</span></p>
+    <div class="controls"><button aria-pressed="false">Preview i3</button><button aria-pressed="false">Preview Ubuntu</button></div>
+    <output>tty2 · login failed
+Boot default → bouncer
+No desktop running</output>
+  </div>
+</section>
+
+<section class="project" id="burn" tabindex="-1">
+  <div class="rail"><div class="edition">14 / Automation / Model</div><h2><a href="#burn">burn</a></h2><p>A prototype dashboard for pacing AI subscription usage before the next reset.</p><p class="limit">This simplified model assumes constant use. The dashboard is in development.</p><a class="source" href="https://github.com/blood-stack/burn">burn on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Half the week has passed. <span>Change how much you’ve used.</span></p>
+    <label for="quota">Quota used</label>
+    <input id="quota" type="range" min="5" max="95" step="5" value="50">
+    <div class="pace" aria-hidden="true"></div>
+    <output></output>
+  </div>
+</section>
+
+<section class="project" id="blitzcord" tabindex="-1">
+  <div class="rail"><div class="edition">15 / Automation / Simulation</div><h2><a href="#blitzcord">blitzcord</a></h2><p>A Discord bot with short slash commands and reminders that survive restarts.</p><p class="limit">Use a test bot. Blood’s TLS is unaudited.</p><a class="source" href="https://github.com/blood-stack/blitzcord">blitzcord on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Offline channel. <span>Schedule tea and skip ahead two hours.</span></p>
+    <pre>/r description:tea when:2h</pre>
+    <div class="controls"><button>Schedule</button><button disabled>Advance 2h</button><button>Reset</button></div>
+    <output>14:00  #break · no reminders</output>
+  </div>
+</section>
+
+<section class="project" id="blooddisk" tabindex="-1">
+  <div class="rail"><div class="edition">16 / Upstream + fork</div><h2><a href="#blooddisk">BloodDisk</a></h2><p>TibixDev’s disk analyzer maps file size to area. Open a folder without rescanning.</p><p class="limit">The Blood Stack fork also includes a Windows preview.</p><a class="source" href="https://github.com/TibixDev/blooddisk">TibixDev upstream</a> <a class="source" href="https://github.com/blood-stack/blooddisk">Blood Stack fork</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Sample treemap. <span>Open Videos to find the largest file.</span></p>
+    <div class="disk">
+      <button>Videos<br>12 GB</button><span>Music<br>5 GB</span><span>Docs<br>3 GB</span>
+    </div>
+    <output>/home · 20 GB</output>
+  </div>
+</section>
+
+<section class="project" id="blood" tabindex="-1">
+  <div class="rail"><div class="edition">17 / Upstream</div><h2><a href="#blood">Blood</a></h2><p>anomalyco’s language compiles to native code and WebAssembly. The fluid on this page runs a Blood module.</p><p class="limit">The language is pre-alpha. APIs can change.</p><a class="source" href="https://github.com/anomalyco/blood">Blood upstream</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Inside this page. <span>Read the simulation’s exported functions.</span></p>
+    <div class="controls"><button>Inspect fluid.wasm</button></div>
+    <output>fluid.wasm · WebAssembly module</output>
+  </div>
+</section>
+
+<section class="project" id="bloodstack" tabindex="-1">
+  <div class="rail"><div class="edition">18 / Web</div><h2><a href="#bloodstack">bloodstack</a></h2><p>Kevin Mok’s static showcase pairs Hack lettering with an interactive WebGL fluid layer.</p><p class="limit">With reduced motion the pool stays still. WebGL2 is required for the fluid.</p><a class="source" href="https://github.com/blood-stack/bloodstack-site">Site on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body lab">
+    <p class="try">Live page. <span>Fade the fluid behind the type.</span></p>
+    <div class="specimen" aria-hidden="true">Aa / 0123</div>
+    <label for="ink">Fluid opacity</label>
+    <input id="ink" type="range" min="0" max="85" value="55">
+    <div class="controls"><button>Reset</button><output>55%</output></div>
+  </div>
+</section>
+
 </main>
-<footer><p>made by Kevin Mok. this is not the official Blood site; the look is borrowed from it with thanks.</p><nav aria-label="Footer"><a href="https://blood-lang.org/">official Blood site</a><a href="#top">back to top</a></nav></footer>
+<footer><p>Independent showcase by Kevin Mok. Fluid simulation by Anomaly, adapted from the official Blood site.</p><nav aria-label="Footer"><a href="https://blood-lang.org/">official Blood site</a><a href="#top">back to top</a></nav></footer>
 <script type="module">
 import { startFluid } from './background.js'
 startFluid(document.querySelector('#fluid')).then(f => { window.fluid = f }).catch(() => {})

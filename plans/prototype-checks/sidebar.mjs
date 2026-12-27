@@ -1,7 +1,7 @@
 // On a phone the index stays a drawer behind the hamburger. On a widescreen
 // desktop it becomes a fixed sidebar in the empty margin left of the content
 // column, so the projects keep the full width. Mid-size desktops keep the
-// inline card grid above the first section.
+// inline directory above the first section.
 import { open } from './proto-browser.mjs'
 
 const read = page => page.evaluate(() => {
@@ -35,19 +35,40 @@ const check = async (name, options, expect) => {
     await page.waitForTimeout(400)
   }
   const opened = await read(page)
+  const fits = await page.locator('#toc').evaluate(toc => {
+    const nav = toc.getBoundingClientRect()
+    const title = toc.querySelector('h2').getBoundingClientRect()
+    const list = toc.querySelector('ol')
+    return title.left >= nav.left && title.right <= nav.right && title.bottom <= list.getBoundingClientRect().top
+      && toc.scrollWidth <= toc.clientWidth && list.scrollWidth <= list.clientWidth
+  })
+  const last = page.locator('#toc a').last()
+  await last.scrollIntoViewIfNeeded()
+  const reached = await last.evaluate(a => {
+    const box = a.getBoundingClientRect()
+    const toc = a.closest('nav')
+    return a.hash === '#bloodstack' && box.bottom <= innerHeight + 1 && box.top >= 0
+      && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
+  })
+  if (expect === 'drawer') await last.tap()
+  else await last.press('Enter')
+  await page.waitForTimeout(150)
+  const arrived = await page.evaluate(() => location.hash === '#bloodstack'
+    && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
+    && !document.body.hasAttribute('data-toc-open') && document.querySelector(':target').getBoundingClientRect().top < innerHeight)
   const ok = expect === 'sidebar'
     ? before.position === 'fixed' && before.visible && !before.hamburger && before.columns === 1
       && before.right <= before.mainLeft - 16 && after.position === 'fixed' && after.left === before.left
     : expect === 'inline'
       ? before.position === 'static' && before.visible && !before.hamburger && before.columns === 3
-    : before.position === 'fixed' && !before.visible && before.hamburger && opened.drawer && opened.right >= 412 - 2
-  console.log(name, JSON.stringify({ before, after, opened }), 'problems', problems)
-  if (!ok || problems.length) process.exitCode = 1
+    : before.position === 'fixed' && !before.visible && before.hamburger && opened.drawer && opened.right >= options.viewport.width - 2
+  console.log(name, JSON.stringify({ before, after, opened, fits, reached, arrived }), 'problems', problems)
+  if (!ok || !fits || !reached || !arrived || problems.length) process.exitCode = 1
   await close()
 }
 
 await Promise.all([
-  check('widescreen', { viewport: { width: 2000, height: 1125 } }, 'sidebar'),
-  check('desktop', { viewport: { width: 1440, height: 900 } }, 'inline'),
-  check('phone', { viewport: { width: 412, height: 780 }, hasTouch: true, isMobile: true }, 'drawer'),
+  check('widescreen', { viewport: { width: 2000, height: 720 }, reducedMotion: 'reduce' }, 'sidebar'),
+  check('desktop', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, 'inline'),
+  check('phone', { viewport: { width: 320, height: 580 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true }, 'drawer'),
 ])

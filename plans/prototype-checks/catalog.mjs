@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { open } from './proto-browser.mjs'
+import { projects } from './inventory.test.mjs'
+
+for (const width of [320, 1920]) {
+  const phone = width === 320
+  const { page, problems, close } = await open({
+    viewport: { width, height: 640 }, reducedMotion: 'reduce', hasTouch: phone, isMobile: phone
+  })
+  try {
+    await page.evaluate(() => document.fonts.ready)
+    assert.deepEqual(await page.locator('#toc ol a').evaluateAll(as => as.map(a => a.hash.slice(1))), projects)
+    assert.deepEqual(await page.locator('section.project').evaluateAll(es => es.map(e => e.id)), projects)
+    for (const target of ['.toc-label', '.toc-count']) assert.match(await page.textContent(target), /\b18\b/)
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
+    const use = async (id, name, result) => {
+      const demo = page.locator('#' + id)
+      const button = demo.getByRole('button', { name })
+      if (phone) await button.tap()
+      else await button.press('Enter')
+      await demo.locator('output').filter({ hasText: result }).waitFor({ timeout: 3000 })
+    }
+    await use('beam', /shadow/i, /shadow = true/)
+    assert.notEqual(await page.locator('.beam-window').first().evaluate(e => getComputedStyle(e).boxShadow), 'none')
+    await use('beam', /round/i, /corner-radius = 16/)
+    await use('bls', /hidden/i, /\.env/)
+    await use('bls', /size/i, /video.*notes/s)
+    await use('bps', /browser/i, /PID 812/)
+    await use('bps', /browser/i, /3 processes/)
+    await use('bouncer', /i3/i, /one session/)
+    await use('bouncer', /ubuntu/i, /GDM.*boot/s)
+    const quota = page.locator('#burn input')
+    await quota.fill('25')
+    assert.match(await page.textContent('#burn output'), /push 3\.0x/)
+    await quota.press('End')
+    assert.match(await page.textContent('#burn output'), /fast/)
+    await use('blitzcord', /schedule/i, /due at 16:00/)
+    await use('blitzcord', /advance/i, /16:00.*tea/s)
+    await use('blitzcord', /reset/i, /14:00/)
+    await use('blooddisk', /videos/i, /movie\.mp4/)
+    await use('blooddisk', /back/i, /20 GB/)
+    await use('blood', /inspect/i, /airlock_splash/)
+    await use('blood', /hide/i, /fluid.wasm/)
+    await page.locator('#bloodstack input').fill('20')
+    const opacity = () => page.locator('#fluid').evaluate(e => getComputedStyle(e).opacity)
+    assert.equal(await opacity(), '0.2')
+    await use('bloodstack', /reset/i, /55%/)
+    assert.equal(await opacity(), '0.55')
+    for (const size of phone ? [320, 390, 639] : [640, 768, 1280, 1440, 1760, 1920]) {
+      await page.setViewportSize({ width: size, height: 640 })
+      const clipped = await page.evaluate(() => [...document.querySelectorAll(
+        'html, .lead, .project, .rail, .body, .toc, .toc ol, .toc li, .lab button, .lab output, .lab pre'
+      )].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.className || e.nodeName))
+      assert.deepEqual(clipped, [], 'overflow at ' + size + 'px: ' + clipped)
+    }
+    assert.deepEqual(problems, [])
+    console.log(width, '✓ catalog, interactions, reduced motion and horizontal fit')
+  } finally {
+    await close()
+  }
+}
+
+// A reader without WebGL2 can still inspect the module and change the specimen.
+{
+  const { page, close, problems } = await open({ reducedMotion: 'reduce' })
+  try {
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        return type === 'webgl2' ? null : getContext.call(this, type, ...args)
+      }
+    })
+    await page.reload()
+    await page.locator('#bloodstack input').fill('30')
+    assert.match(await page.textContent('#bloodstack output'), /30%.*sample only/)
+    assert.equal(await page.locator('.specimen').evaluate(e => getComputedStyle(e).getPropertyValue('--opacity')), '0.3')
+    await page.locator('#blood button').click()
+    await page.locator('#blood output').filter({ hasText: 'airlock_splash' }).waitFor()
+    assert.deepEqual(problems, [])
+    console.log('✓ WebGL fallback and module inspection')
+  } finally {
+    await close()
+  }
+}
