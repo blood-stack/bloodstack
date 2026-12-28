@@ -12,6 +12,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | From BMOI, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to BMOI. Bullet stays 01 of 28. |
 | Resize an open drawer through 640 px, then back to phone width. | The landing link takes focus, then the drawer button. The page remains scrollable. |
 | At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 28 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–10, 11–20 and 21–28 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
+| Glance at the top-right frame trace. Scroll through a heavy demo, then let the page settle. | The trace plots the last six seconds of frame rate beside the number. Dips pull the line down and it recovers, the widget stays in its border, and on phones it sits below the project drawer button. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos
