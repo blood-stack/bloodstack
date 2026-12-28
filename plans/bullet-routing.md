@@ -52,3 +52,12 @@ All 23 prototype tests passed. The catalog, sidebar and demos Chrome scripts pas
 - [x] All 23 site tests passed. Chrome passed the catalog at 320 and 1920 px and sidebar checks on phone, desktop and widescreen.
 
 Vercel still rejects the Git connection. Deploy only the pushed static archive and routing config, then verify the live order and play in the frame. Restore the deployment for 00e7f3f to roll back.
+
+## Hover aiming and scope toggle
+
+- [x] Check Bullet's controls in Chrome, then copy the tested release with its publisher.
+- [x] Update desktop instructions and run site checks.
+
+Keep touch, pointer lock and drag firing rules intact. Revert the paired source and site changes to roll back.
+
+**feat: enable hover aiming and right-click zoom in Bullet** — All 13 release files match Bullet a61bb5b. All 23 site tests passed. Chrome passed the catalog at 320 and 1920 px, fallback, hover, toggle, fire, drag and four touch sizes. Vercel still rejects the Git connection. Deploy the pushed static archive and verify the production game route.
