@@ -18,6 +18,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Action | Expected |
 |---|---|
 | Bullet · Visit `/bullet` and reload. Fire once, then swipe over the scope on a touch screen. | The URL gains a slash. The opening flies past a spinning projectile. The rifle returns after a close hit. Firing shows another replay and the swipe moves the reticle without scrolling the page. |
+| Bullet · Check the eclipse, stone ruins, rifle, walkers and ground. Choose Epic, reload, then press Q or use the selector on touch. | The textured scene loads under /bullet/. Epic persists through reload. Switching back to Auto preserves the five-round magazine. |
 | brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play brightwick. Reopening starts a fresh game. On production the frame and new tab use `/brightwick/`. Open `/brightwick` directly and reload. The address gains a trailing slash and the game still runs. |
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |

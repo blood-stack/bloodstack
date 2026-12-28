@@ -36,3 +36,18 @@ test('Bullet keeps modules and WebAssembly under /bullet/',async()=>{
   const state=new Float32Array(e.memory.buffer,view,32)
   assert.deepEqual([state[7],state[10],state[11]],[2,4,7])
 })
+
+test('Bullet loads the packed landscape, rifle and walkers with textures under the game route',async()=>{
+  const source=readFileSync(new URL('main.js',root),'utf8')
+  for(const asset of ['sky.webp','normals.webp','surfaces.webp','ruins.bin']) {
+    assert.ok(source.includes('./'+asset),'relative asset '+asset)
+    const data=readFileSync(new URL(asset,root))
+    if(asset.endsWith('.webp')) assert.equal(data.toString('ascii',8,12),'WEBP')
+  }
+  const {owner}=await import('../prototype/bullet/runtime.js')
+  const game=await owner(readFileSync(new URL('bullet.wasm',root)),readFileSync(new URL('ruins.bin',root)))
+  game.step([0,0,0,0,0,0,0,1],1)
+  const {scene,view}=game.frame(1,16/9,0)
+  assert.equal(view[11],8)
+  for(const group of [1,2,8,9,10,28]) assert.ok(scene[group*4+3]>0 && scene[group*4+1]>50,'group '+group)
+})

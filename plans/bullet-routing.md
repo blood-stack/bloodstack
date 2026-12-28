@@ -19,3 +19,14 @@ Baseline curl followed the domain to a 404 for /bullet. Root returned 200. Verce
 The full index privacy scan flagged previously published DNS addresses across four unchanged files. Their index bytes equal baseline HEAD. Review all new content with the exact scoped candidate check. The previous site is the rollback point.
 
 **docs: verify the Bullet production route** — Vercel marked the 2a45f21 production deployment Ready and assigned bloodstack.dev. The dry inventory matched the 27 committed paths, excluding local project metadata. The bare path returned one redirect and HTTP 200. All nine public game files matched the release, with application/wasm on the module. The home HTML matched Git and /brightwick/ returned 200. Google Chrome fired a lethal shot on the live route, used scope and reload, and moved, aimed and fired concurrently at 360×800, 390×844, 430×932 and 844×390. The live palette check passed for opening, impact and play. Mobile sizes were emulated. Git auto-deploy remains disconnected.
+
+## Apocalypse graphics release
+
+**feat: ship Bullet's apocalyptic valley and graphics settings** — Refresh the existing game directory and leave the routing, homepage and Brightwick unchanged. Restore the static deployment for c4eb3a9 to roll back. Keep the nine unrelated local assets and documents outside the release.
+
+- [x] Confirm the route test fails against the old game because it lacks sky.webp.
+- [x] Ship the CC0 model pack, textures, WebAssembly, rendering modules and graphics selector together. Compare the 13 files with the tested build.
+- [x] Run all 23 site tests. The new test reads the WebP headers, loads the pack through the shipped module and checks the walkers, terrain, structures and rifle.
+- [x] Confirm the existing Vercel project still has no Git source. Use an archive of the pushed main revision, limited to the static output and vercel.json.
+
+For production, compare all 13 responses with the source release, confirm the Ready deployment SHA and domain, play an assisted shot and check the other routes. The release owner records that evidence in the game's graphics plan.

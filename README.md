@@ -6,7 +6,7 @@ Explore **20 projects** built with and around Blood. [Play brightwick](https://b
 
 Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok. Sources live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
-[Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It starts with a stylized slow-motion demon hit. Any input skips the shot.
+[Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Any input skips the opening. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics.
 
 ## Projects
 
@@ -44,7 +44,7 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 - [Brightwick](https://bloodstack.dev/brightwick/) loads in a frame only after you select **Play Brightwick**. It needs WebGL2 and a network connection. **Close game** unloads it and discards progress.
 - `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid while touch scrolling stays native. Reduced motion stops the logo reflection and starts the video paused.
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
-- Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. The game and its WebAssembly ship together.
+- Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish all 13 files together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
 - Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
 
 ## Run locally
