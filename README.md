@@ -86,8 +86,8 @@ Run `node --test tests/blink.test.mjs` for Blink. The static server supports sam
 
 ### Restore Git deployments
 
-Install the [Vercel GitHub App](https://github.com/apps/vercel/installations/new) for just
-`blood-stack/bloodstack-site`. In a checkout linked to the existing `blood-home` project,
+The Vercel project `blood-home` tracks `blood-stack/bloodstack-site` on `main`. Blink and Bullet ship from this repository. Brightwick runs on a separate project.
+If the link disappears, check [Vercel GitHub App](https://github.com/apps/vercel/installations/new) access to this repository. In a checkout linked to `blood-home`,
 use Python 3.10+ and the authenticated Vercel CLI to run `scripts/executable_vercel-git --dry-run`.
 Run `scripts/executable_vercel-git` to connect. It never disconnects another repository.
 Check the next push using the [production smoke test](docs/smoke-tests.md#production-delivery).

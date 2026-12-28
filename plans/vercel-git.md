@@ -7,3 +7,5 @@
 Keep the working production deployment. Do not create tokens, widen access or
 replace the production branch. A direct CLI release cannot prove Git delivery.
 Live dry run confirmed no link. Two tests passed. GitHub App installation requires browser sign-in.
+
+The Vercel App is installed. The project now reports blood-stack/bloodstack-site on main, and the repair command reports connected. Verify the Git trigger on this push.
