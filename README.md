@@ -4,7 +4,7 @@ Explore **20 projects** built with and around Blood. [Play brightwick](https://b
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok. Sources live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 ## Projects
 
