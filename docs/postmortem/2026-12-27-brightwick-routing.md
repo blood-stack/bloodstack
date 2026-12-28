@@ -13,3 +13,8 @@ Memory search for "vercel rewrite trailing slash 404" found no matching route fi
 Adding an exact /brightwick/ rewrite before the wildcard fixed the empty path.
 The second preview returned 307 to /brightwick/ and 200 for HTML, main.js and
 brightwick.wasm with their expected types. Test both the entry URL and a child asset.
+
+The release clone could not hard-link Git objects across filesystems. The memory
+search for "git clone invalid cross-device link" identified same-filesystem index
+guidance. Here the clone needs independent object copies to preserve unrelated staging.
+Cloning with --no-hardlinks succeeded. The release pushed with all prior staged files preserved.
