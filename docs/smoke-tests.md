@@ -27,6 +27,9 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | boutme · Split the terminal twice. | The frame graph opens below the terminal and closes again. The portfolio link opens kevin-mok.com. |
 | blink · Watch `#blink` load Bullet, switch tabs, enter a URL and clear it. | The inline card and metadata sources load automatically. Google shows `<title>`, Slack shows `og:title`. Entering example.com keeps the URL visible; an empty submit restores Bullet and the Example label. Open Blink launches the standalone page. |
+| [Blink](https://bloodstack.dev/blink) · Load the page, switch to Google, edit Title, expand Audit. | The card starts on bloodstack.dev. Google shows the `<title>` headline, the edit refetches with `title from edit`, and the audit lists winning tags. |
+| Blink · Copy `<meta>` tags and request `/api/image?url=https%3A%2F%2Fbloodstack.dev%2Fsocial-preview.png`. | The clipboard holds escaped tags; the image response is `image/png` near 224 kb. |
+| Blink · Request `/api/preview?url=http%3A%2F%2F169.254.169.254`. | `502` with a JSON error; private addresses stay blocked. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |
 | bps · Pause and play the wave. Choose Video, collapse Browser × 3, select Idle, then expand again. | Page load spikes, Video stays high with GPU at 52%, and Idle stays near the baseline. Reduced motion shows a static trace without a pause button. |

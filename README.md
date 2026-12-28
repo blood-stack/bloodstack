@@ -18,7 +18,7 @@ Kevin Mok’s independent showcase covers 28 projects with commits by Kevin Mok.
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack) | Adjust and reset the live fluid background. |
 | [boutme](https://github.com/blood-stack/boutme) | Split the terminal in a sample of the [portfolio desktop](https://kevin-mok.com/). |
-| [blink](https://bloodstack.dev/blink/) | Inspect the tags behind Bullet’s link card or open Blink to preview a public URL. |
+| [blink](https://bloodstack.dev/blink/) | Compare five platform link cards for a public URL, edit the fields and copy the winning meta tags. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
 | [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle. Pause the CPU wave to compare the simulated workloads. |
@@ -48,12 +48,13 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 ## How it works
 
 - `plans/prototype/` contains the static site. HTML keeps project descriptions and source links available at load time. CSS and ES modules provide the layout, controls and demos without a framework or build step.
-- `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally. `blink/viewer.js` drives both the inline `#blink` demo and the standalone `/blink/` page, so preview behaviour has one source.
+- `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally. `blink/viewer.js` drives the compact inline `#blink` demo.
+- `blink/index.html` is the standalone viewer. It loads five cards from `/api/preview`, escaped tags from `/api/meta` and guarded images from `/api/image`; `lib/blink-viewer.mjs` holds the tag and platform rules, and `lib/blink-guard.mjs` pins every public destination.
 - Select **Play brightwick** or **Play bullet** to load that game in a frame. Both need WebGL2. Closing a game or opening the other unloads the current game and discards progress. Each game also opens in a new tab.
 - `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid. Native scrolling pauses fluid animation until the page settles. Reduced motion stops the logo reflection and starts the video paused.
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
 - On bloodstack.dev, each catalog name has a short link. For example, `/bvid` opens `/#bvid`. Blink, Brightwick and Bullet open standalone. `/boutme` opens the portfolio at kevin-mok.com. Both trailing-slash forms work.
-- [Blink](https://bloodstack.dev/blink) shows Bullet by default. Enter a public URL and press Preview, or submit an empty field to return to Bullet. Switch among five estimated link cards with the tabs or arrow keys. Expand Metadata sources to check the tags. The `#blink` catalog section mounts the same viewer inline, loading Bullet automatically, and its **Open Blink ↗** link opens the standalone page.
+- [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev. Enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. The compact `#blink` catalog section keeps its own inline preview and links here.
 - Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish the game files and social-preview.png together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
 - Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
 
@@ -90,7 +91,7 @@ The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come fr
 
 No licence file covers this page's own code; the third-party assets keep the licences above.
 
-Run `node --test tests/blink.test.mjs` for Blink. The static server supports same-origin pages. External previews need the Vercel function at `/api/blink`. It reads up to 512 KiB of public HTTP(S) HTML on default ports and follows up to four redirects. JavaScript-only pages and sites blocking automated requests may have incomplete or unavailable previews.
+Run `node --test tests/blink.test.mjs tests/blink-viewer.test.mjs` for Blink. The standalone viewer needs the Vercel functions. They read up to 512 KiB of public HTTP(S) HTML on default ports, follow up to four redirects, and proxy only PNG, JPEG or WebP images up to 8 MiB. JavaScript-only pages and sites blocking automated requests may have incomplete or unavailable previews.
 
 ### Restore Git deployments
 
