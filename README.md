@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **18 projects** built with and around Blood. [Split a terminal](https://bloodstack.dev/#bitty), [preview a file](https://bloodstack.dev/#banger), then [zoom the photo wall](https://bloodstack.dev/#bond).
+Explore **18 projects** built with and around Blood. [Zoom the photo wall](https://bloodstack.dev/#bond), [drag to capture](https://bloodstack.dev/#burst), then [split a terminal](https://bloodstack.dev/#bitty).
 
 ![Bloodstack’s ruby logo and project index](screenshots/desktop-home.png)
 
@@ -10,24 +10,24 @@ Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok.
 
 | Project | Try it |
 |---|---|
+| [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
+| [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [bitty](https://github.com/blood-stack/bitty) | Open a terminal pane, cycle focus and close the active shell. |
 | [banger](https://github.com/blood-stack/banger) | Browse a sample directory with j and k to preview pictures and code. |
-| [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
+| [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
+| [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
+| [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
+| [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
 | [bring](https://github.com/blood-stack/bring) | Retry a blocked task, approve the merge and compare both log readers. |
-| [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
-| [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
-| [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
-| [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
-| [bps](https://github.com/blood-stack/bps) | Expand a process group to find the busiest PID. |
-| [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
-| [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort a listing by size. |
 | [burn](https://github.com/blood-stack/burn) | Change quota consumption halfway through a usage window. |
+| [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
 | [brash](https://github.com/blood-stack/brash) | Compare the paste repair prototype at 40 and 80 columns. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
+| [bps](https://github.com/blood-stack/bps) | Expand a process group to find the busiest PID. |
+| [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort a listing by size. |
 | [bouncer](https://github.com/blood-stack/bouncer) | Compare simulated i3 and Ubuntu recovery actions. |
-| [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
 
 Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
 

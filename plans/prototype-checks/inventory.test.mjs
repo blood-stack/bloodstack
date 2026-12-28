@@ -5,9 +5,9 @@ import test from 'node:test'
 
 // Projects with commits by Kevin Mok.
 export const projects = [
-  'bitty', 'banger', 'bond', 'bssh', 'bar', 'bring',
-  'burst', 'bloodstack', 'bmoi', 'bvid', 'bps', 'board',
-  'bls', 'burn', 'brash', 'blitzcord', 'bouncer', 'beam'
+  'bond', 'burst', 'bitty', 'banger', 'beam', 'bvid',
+  'board', 'bloodstack', 'bssh', 'bar', 'bring', 'burn',
+  'bmoi', 'brash', 'blitzcord', 'bps', 'bls', 'bouncer'
 ]
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index and source attribution survive without JavaScript', () => {

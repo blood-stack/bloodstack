@@ -6,31 +6,31 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
-| At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Beam, back to Close, then to the opener. The page stays still behind the drawer. |
-| Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, Beam is visible and the page scrolls freely. |
+| At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Bouncer, back to Close, then to the opener. The page stays still behind the drawer. |
+| Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, Bouncer is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 18 entries stay readable. At 1440 and 1913 px, the columns run 01–06, 07–12 and 13–18 from top to bottom. The sidebar stays separate from the main column and Beam is reachable. |
+| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 18 entries stay readable. At 1440 and 1913 px, the columns run 01–06, 07–12 and 13–18 from top to bottom. The sidebar stays separate from the main column and Bouncer is reachable. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos
 
 | Action | Expected |
 |---|---|
+| bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
+| burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | bitty · Open a shell, cycle focus, then close. | The focused pane disappears and the others fill its space. |
 | banger · Focus the first file, press j twice and k once. | Python, JSON and Python previews appear in order. |
-| bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
+| beam · Toggle shadows and rounding. | The sample window edges change independently. |
+| bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
+| board · Replay the swipe, press Backspace, type b, pick blue and press Backspace again. Reset. | The first Backspace removes “red” and its space. The second removes just the space after “blue”. Reset restores “Paint it ”. |
+| Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
 | bar · Choose workspace 2, raise the volume once, return to workspace 1 and lower it. | The editor replaces the shell. All three panels show 45% until you lower the volume back to 40%. |
 | bring · Retry the failed task, approve it and reset. | Both readers show the merge. Reset restores the blocked task. |
-| burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
-| Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
-| bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
-| bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
-| bps · Expand and collapse the busiest group. | Child processes and CPU values appear, then hide. |
-| board · Replay the swipe, press Backspace, type b, pick blue and press Backspace again. Reset. | The first Backspace removes “red” and its space. The second removes just the space after “blue”. Reset restores “Paint it ”. |
-| bls · Reveal hidden files and sort by size. | Dotfiles appear and rows reorder by byte size. |
 | burn · Move usage below and above half. | The pace changes with consumption. |
+| bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
 | brash · Wrap at 40 columns and switch tabs with arrow keys. Restore 80 columns. | Both examples repair to one command with the quoted string and path intact. |
 | blitzcord · Schedule tea and advance the clock. | The reminder fires when due. |
+| bps · Expand and collapse the busiest group. | Child processes and CPU values appear, then hide. |
+| bls · Reveal hidden files and sort by size. | Dotfiles appear and rows reorder by byte size. |
 | bouncer · Compare i3 and Ubuntu options. | Dry runs show different recovery actions without changing the machine. |
-| beam · Toggle shadows and rounding. | The sample window edges change independently. |
