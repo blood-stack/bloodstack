@@ -91,7 +91,7 @@ body[data-toc-open] { overflow: hidden }
   .toc { --sidebar: clamp(264px, calc((100vw - 1120px) / 2 - 56px), 384px);
     position: fixed; z-index: 10; inset: 0 auto 0 auto; left: calc((100vw - 1120px) / 2 - var(--sidebar) - 28px); width: var(--sidebar); display: block; margin-top: 0;
     padding-block: 28px calc(28px + env(safe-area-inset-bottom)); background: none; border: 0;
-    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent }
+    overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent }
   .toc-title { font-size: 15px; margin-bottom: 24px }
   .toc ol { grid-template-columns: minmax(0, 1fr); gap: 16px }
   /* See-through cards, so the fluid behind the page stays part of the sidebar. */

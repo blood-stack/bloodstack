@@ -10,7 +10,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, BMOI is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 21 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–07, 08–14 and 15–21 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. |
+| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 21 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–07, 08–14 and 15–21 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos

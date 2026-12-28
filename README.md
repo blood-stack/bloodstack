@@ -34,7 +34,7 @@ Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok.
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
 
-Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
+Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choosing a project moves focus to its section.
 
 ![Phone disconnected while the PC runs a build](screenshots/phone-bssh.png)
 

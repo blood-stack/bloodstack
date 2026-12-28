@@ -39,6 +39,13 @@ try {
   const { busy, draws } = await page.evaluate(() => ({ busy, draws }))
   await page.waitForFunction(n => window.draws > n, draws)
   assert.equal(busy, 0, 'WebGL draws during wheel input or continued scrolling')
+  await page.setViewportSize({ width: 2100, height: 880 })
+  const sidebar = page.locator('#toc')
+  await sidebar.hover()
+  await sidebar.evaluate(nav => { nav.scrollTop = nav.scrollHeight })
+  const before = await page.evaluate(() => scrollY)
+  await page.mouse.wheel(0, 120)
+  await page.waitForFunction(y => scrollY > y, before, { timeout: 2000 })
   assert.deepEqual(problems, [])
   console.log('✓ Native wheel travel and fluid resume')
 } finally {
