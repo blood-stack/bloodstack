@@ -45,7 +45,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Action | Expected |
 |---|---|
 | Run `python3 -B -m unittest discover -s tests -p test_vercel_git.py`. | The CLI and simulated Git connection checks pass. |
-| Run `scripts/executable_vercel-git --dry-run --json`. | The linked project reports `connected: true` for blood-stack/bloodstack-site on main. A false result requires GitHub App access and the connection command. |
+| Run `scripts/executable_vercel-git --dry-run --json`. | The linked project reports `connected: true` for blood-stack/bloodstack on main. A false result requires GitHub App access and the connection command. |
 | After a normal push to main, inspect the production deployment in Vercel and open [Blink](https://bloodstack.dev/blink). | The Git-triggered build is READY with the pushed SHA. Blink accepts another URL. A CLI deployment alone does not verify the trigger. |
 
 ## Project short links

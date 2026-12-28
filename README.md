@@ -16,7 +16,7 @@ Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok.
 | [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
-| [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
+| [Bloodstack](https://github.com/blood-stack/bloodstack) | Adjust and reset the live fluid background. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
 | [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle. Pause the CPU wave to compare the simulated workloads. |
@@ -87,7 +87,7 @@ Run `node --test tests/blink.test.mjs` for Blink. The static server supports sam
 
 ### Restore Git deployments
 
-The Vercel project `blood-home` tracks `blood-stack/bloodstack-site` on `main`. Blink and Bullet ship from this repository. Brightwick runs on a separate project.
+The Vercel project `blood-home` tracks `blood-stack/bloodstack` on `main`. Blink and Bullet ship from this repository. Brightwick runs on a separate project.
 If the link disappears, check [Vercel GitHub App](https://github.com/apps/vercel/installations/new) access to this repository. In a checkout linked to `blood-home`,
 use Python 3.10+ and the authenticated Vercel CLI to run `scripts/executable_vercel-git --dry-run`.
 Run `scripts/executable_vercel-git` to connect. It never disconnects another repository.

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = 'blood-stack/bloodstack-site'
+REPO = 'blood-stack/bloodstack'
 INSTALL = 'https://github.com/apps/vercel/installations/new'
 
 

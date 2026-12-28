@@ -22,7 +22,7 @@ class ConnectionTest(unittest.TestCase):
         self.addCleanup(local.stop)
         project = {'name': 'blood-home', 'id': 'p'}
         linked = dict(project, link={'type': 'github', 'org': 'blood-stack',
-                                    'repo': 'bloodstack-site', 'productionBranch': 'main'})
+                                    'repo': 'bloodstack', 'productionBranch': 'main'})
         with patch.dict(main.__globals__, run=lambda *args: project), patch('sys.stdout') as out:
             self.assertEqual(main(['--dry-run', '--json']), 0)
             self.assertFalse(json.loads(out.write.call_args_list[0].args[0])['connected'])
