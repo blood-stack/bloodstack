@@ -7,10 +7,13 @@ test('Blink previews the deployed Bullet page on five platforms', () => {
   const html = read('blink/index.html')
   assert.deepEqual([...html.matchAll(/role="tab"[^>]*>([^<]+)/g)].map(m => m[1]),
     ['Facebook', 'X', 'LinkedIn', 'Slack', 'Google'])
-  assert.match(html, /fetch\('\/bullet\/'\)/)
+  assert.ok(html.includes("new URL('/bullet/', location.origin)"))
+  assert.ok(html.includes('<span id="example">Example</span>'))
+  assert.ok(html.includes("example.hidden = Boolean(value)"))
   const game = read('bullet/index.html')
   for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:image', 'og:url']) {
     assert.ok(game.includes('="' + tag + '" content="'), tag)
-    assert.ok(html.includes(tag), tag)
+    if (tag !== 'og:url') assert.ok(html.includes(tag), tag)
+    else assert.ok(html.includes('Destination from page URL'))
   }
 })

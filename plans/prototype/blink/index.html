@@ -32,6 +32,7 @@ form { display: flex; gap: 8px; margin: 22px auto 10px }
 input { min-width: 0; flex: 1; background: var(--surface); border: 1px solid var(--body); color: var(--ink); font: inherit; padding: 10px 12px }
 input::placeholder { color: var(--body); opacity: 1 }
 form button { background: var(--red); color: var(--ground); border: 0; padding: 10px 18px }
+#example { background: var(--rule); color: var(--ink); padding: 3px 7px; font-size: .78em }
 #target { overflow-wrap: anywhere; font-size: .88em }
 @media (max-width: 440px) { form { flex-direction: column } }
 .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: 22px; border: 1px solid var(--rule); background: var(--rule) }
@@ -74,6 +75,7 @@ p { margin: 4px 0 0; font-size: .88em }
       <input type="text" inputmode="url" aria-label="URL to preview" placeholder="Enter your URL to preview" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="4096">
       <button>Preview</button>
     </form>
+    <span id="example">Example</span>
     <a id="target" href="/bullet/">bloodstack.dev/bullet/ ↗</a>
   </header>
   <nav class="tabs" role="tablist" aria-label="Platform">
@@ -102,6 +104,7 @@ const element = (tag, text) => {
 
 const form = document.querySelector('form')
 const input = form.querySelector('input')
+const example = document.querySelector('#example')
 const target = document.querySelector('#target')
 let page
 let pending
@@ -136,7 +139,7 @@ async function load() {
   pending = new AbortController()
   const { signal } = pending
   page = null
-  target.hidden = image.hidden = true
+  example.hidden = target.hidden = image.hidden = true
   sources.replaceChildren()
   card.textContent = 'Loading preview…'
   try {
@@ -149,6 +152,7 @@ async function load() {
     const destination = webURL(result.url)
     target.href = destination
     target.textContent = destination.host + destination.pathname + destination.search + ' ↗'
+    example.hidden = Boolean(value)
     target.hidden = false
     page = result
     select(document.querySelector('[aria-selected=true]'))

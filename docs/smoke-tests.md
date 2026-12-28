@@ -53,5 +53,5 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Action | Expected |
 |---|---|
 | Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each non-game section has a matching short link. |
-| On bloodstack.dev, open /blink, /brightwick and /bullet with and without a final slash. | Blink shows the Bullet card. Both games load their own Wasm and controls. |
+| On bloodstack.dev, open /blink, /brightwick and /bullet with and without a final slash. | Blink shows “Example” beside the Bullet link. Submit example.com to hide the label, then submit an empty field to restore it. Both games load their own Wasm and controls. |
 | Open /bvid, /burst/, /boutme and /unknown-project. | The first two scroll to their named demos. Boutme opens kevin-mok.com. The unknown path returns 404. |
