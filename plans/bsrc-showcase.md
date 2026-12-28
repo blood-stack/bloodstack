@@ -21,3 +21,8 @@ Leave existing staged showcase work, screenshots and untracked files untouched.
 
 Open #bsrc on a narrow screen. Toggle Include core/ twice. Check that counts change and return without horizontal scrolling.
 Keep counts tied to the snapshot to avoid drift. Revert the single feature commit to restore the prior directory.
+
+## Production verification
+
+- [x] Pushed `1441485` to main and verified the same SHA in Vercel's Ready production deployment. [Release checks](../docs/postmortem/2026-12-28-bsrc-release.md) cover the upload inventory and direct deployment.
+- [x] Compared the live HTML and catalog.js with Git. Both matched. Chrome opened [bsrc](https://bloodstack.dev/#bsrc) and restored the original counts after two taps at 320 px and two keyboard activations at 1440 px.
