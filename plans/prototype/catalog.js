@@ -42,13 +42,45 @@ function switches(buttons, draw) {
 }
 
 {
-  const { buttons: [group], output } = lab('bps')
+  const { root, output } = lab('bps')
+  const modes = root.querySelectorAll('[aria-pressed]')
+  const group = root.querySelector('[aria-controls="processes"]')
   const processes = document.getElementById('processes')
+  const rows = processes.querySelectorAll('p')
+  const samples = [
+    { cpu: [61, 11, 4], history: [5, 6, 4, 9, 8, 36, 22, 64, 51, 92, 73, 83, 46, 57, 39, 73, 66, 88] },
+    { cpu: [16, 6, 52], history: [8, 12, 39, 63, 87, 65, 74, 82, 71, 64, 78, 80, 68, 72, 84, 70, 66, 81] },
+    { cpu: [1, 3, 0], history: [76, 62, 71, 30, 36, 12, 9, 5, 7, 3, 5, 3, 9, 4, 3, 4, 6, 3] }
+  ]
+  function draw({ cpu, history }) {
+    const total = cpu.reduce((sum, value) => sum + value, 0)
+    root.querySelector('.cpu-total').textContent = total + '% CPU'
+    root.querySelector('.bar').style.setProperty('--part', total + '%')
+    const points = [...history, total].map((value, i) => `${i * 20},${100 - value}`)
+    root.querySelector('polyline').setAttribute('points', points.join(' '))
+    const peak = cpu.indexOf(Math.max(...cpu))
+    rows.forEach((row, i) => {
+      row.classList.toggle('busiest', i === peak)
+      row.querySelector('span').textContent = cpu[i] + '%'
+      row.nextElementSibling.style.setProperty('--part', cpu[i] + '%')
+    })
+    output.value = processes.hidden ? '3 processes grouped by application'
+      : `PID ${rows[peak].dataset.pid} · ${rows[peak].dataset.name} uses ${cpu[peak]}% CPU`
+  }
+  let active = 0
+  modes.forEach((mode, i) => {
+    mode.onclick = () => {
+      active = i
+      modes.forEach(button => button.setAttribute('aria-pressed', button === mode))
+      draw(samples[i])
+    }
+  })
   group.onclick = () => {
     processes.hidden = !processes.hidden
     group.setAttribute('aria-expanded', !processes.hidden)
-    output.value = processes.hidden ? '3 processes grouped by application' : 'PID 812 · renderer uses 61% CPU'
+    draw(samples[active])
   }
+  draw(samples[active])
 }
 
 {

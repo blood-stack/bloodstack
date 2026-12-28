@@ -73,6 +73,20 @@ header nav a { color: var(--ink) }
 .beam-window + .beam-window { inset: auto 6% 8% auto; background: #392539 }
 .shaded .beam-window { box-shadow: 8px 10px 22px #000c }
 .rounded .beam-window { border-radius: 16px }
+#bps [role=group] { gap: 6px }
+#bps [role=group] button { padding-inline: 10px }
+.cpu-total { margin-left: auto; color: var(--ink); font-size: 1.35em }
+.cpu-history {
+  display: block; width: 100%; height: 86px; color: var(--red-text);
+  background: linear-gradient(#ff536914 1px, transparent 1px) 0 0 / 100% 25%,
+    linear-gradient(90deg, #ff536914 1px, transparent 1px) 0 0 / 5.5556% 100%, #190e11;
+}
+#processes p { display: flex; justify-content: space-between; margin-top: 10px }
+#processes .busiest { color: var(--ink); font-weight: 700 }
+#processes .busiest + .bar i { background-color: #ff6978; box-shadow: 0 0 12px #ea2a4366 }
+@media (prefers-reduced-motion: no-preference) {
+  #bps .bar i { transition: width .32s ease-out }
+}
 .pace { height: 44px; background: linear-gradient(to right, var(--red) var(--used), #413236 var(--used)); position: relative }
 .pace::after { content: ""; position: absolute; inset: -4px 50%; border-left: 2px solid white }
 #bloodstack .body { background: transparent }
