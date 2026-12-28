@@ -4,6 +4,7 @@ header { min-height: auto; padding-block: clamp(44px, 7vh, 88px) 44px }
 .bloodstack { width: min(100%, 660px); margin-bottom: 24px }
 .lead { font-size: clamp(17px, 2vw, 24px); max-width: 52ch; line-height: 1.8 }
 .stamp::before { background: #ff5369 }
+.lowercase { text-transform: lowercase }
 header .note { margin-top: 16px; font-size: .94em; max-width: 64ch }
 header nav { margin-top: 12px }
 header nav a { color: var(--ink) }

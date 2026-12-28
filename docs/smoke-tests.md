@@ -19,7 +19,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 |---|---|
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
-| Brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play Brightwick. Reopening starts a fresh game. The link opens the standalone game. |
+| brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play brightwick. Reopening starts a fresh game. The link opens the standalone game. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |

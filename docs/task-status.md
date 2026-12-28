@@ -7,3 +7,7 @@ The site is unchanged. The next step is to reconcile the projects against the li
 ## Project ranking handoff
 
 Updated the [ranking prompt](blood-project-ranking-webai-diagnostic.md) for the 18 projects at dd46a66. The public page matched the checked HTML, and Chrome confirmed the section order. The local upload folder contains the prompt, one source summary and seven site captures. Recreate the attachments for a new snapshot. No site order changed.
+
+## Lowercase brightwick
+
+Bloodstack uses lowercase brightwick throughout the showcase. All 20 tests passed. Chrome confirmed the rendered link and heading at 320 and 1920 pixels. Verify the deployed page after publishing.
