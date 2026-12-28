@@ -7,7 +7,7 @@ import test from 'node:test'
 export const projects = [
   'brightwick', 'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
   'bitty', 'banger', 'board', 'bar', 'burn', 'bring',
-  'brash', 'blitzcord', 'bls', 'bouncer', 'bssh', 'bmoi'
+  'brash', 'blitzcord', 'bls', 'bsrc', 'bouncer', 'bssh', 'bmoi'
 ]
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index and source attribution survive without JavaScript', () => {
@@ -29,7 +29,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
     projects.map((_, i) => String(i + 1).padStart(2, '0')))
   assert.ok(sections.find(m => m[1] === 'brightwick')[2].includes('href="/brightwick/"'))
   assert.doesNotMatch(html, /href="#blood(?:disk)?"/)
-  assert.match(html, /name="description" content="[^"]*19 projects/)
+  for (const tag of ['<title>', 'name="description"', 'property="og:description"', 'class="lead"', 'class="toc-count"', 'class="toc-label"']) {
+    assert.ok(html.split(tag)[1].split('<')[0].includes(projects.length + ' projects'), tag)
+  }
 })
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) test('Brightwick keeps relative assets under its own path', () => {

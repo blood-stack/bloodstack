@@ -65,6 +65,16 @@ function switches(buttons, draw) {
 }
 
 {
+  const { buttons, output } = lab('bsrc')
+  switches(buttons, includeCore => {
+    // Counts from bsrc --plain at d1e8599, with the report stacked for phones.
+    output.value = includeCore
+      ? '$ bsrc app core\nBlood · 19 files\n\n4,163 code\n  167 comments\n  235 blank\n4,565 total'
+      : '$ bsrc app\nBlood · 8 files\n\n  629 code\n    5 comments\n   39 blank\n  673 total'
+  })
+}
+
+{
   const { root, output } = lab('bps')
   const modes = root.querySelectorAll('[aria-pressed]')
   const group = root.querySelector('[aria-controls="processes"]')

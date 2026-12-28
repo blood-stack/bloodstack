@@ -42,6 +42,12 @@ for (const width of [320, 1920]) {
     await use('beam', /round/i, /corner-radius = 16/)
     await use('bls', /hidden/i, /\.env/)
     await use('bls', /size/i, /video.*notes/s)
+    const counter = page.locator('#bsrc output')
+    const appOnly = /8 files.*629 code.*5 comments.*39 blank.*673 total/s
+    assert.match(await counter.innerText(), appOnly)
+    await use('bsrc', /include core/i, /19 files.*4,163 code.*167 comments.*235 blank.*4,565 total/s)
+    assert.ok(await counter.evaluate(el => el.scrollWidth <= el.clientWidth))
+    await use('bsrc', /include core/i, appOnly)
     const bps = page.locator('#bps')
     assert.ok(await bps.locator('#processes').isVisible())
     assert.equal(await bps.locator('[aria-controls="processes"]').getAttribute('aria-expanded'), 'true')
@@ -94,7 +100,7 @@ for (const width of [320, 1920]) {
         const columns = await page.locator('#toc li').evaluateAll(items =>
           items.map(item => item.getBoundingClientRect().left))
         assert.equal(new Set(columns).size, 3, 'column count at ' + size)
-        assert.deepEqual(columns, [...Array(7).fill(columns[0]), ...Array(7).fill(columns[7]), ...Array(5).fill(columns[14])])
+        assert.deepEqual(columns, projects.map((_, i) => columns[Math.floor(i / 7) * 7]))
       }
       const clipped = await page.evaluate(() => [...document.querySelectorAll(
         'html, .lead, .project, .rail, .body, .toc, .toc ol, .toc li, .lab button, .lab output, .lab pre'

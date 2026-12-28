@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **19 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/brightwick/), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
+Explore **20 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/brightwick/), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 19 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 ## Projects
 
@@ -26,6 +26,7 @@ Kevin Mok’s independent showcase covers 19 projects with commits by Kevin Mok.
 | [brash](https://github.com/blood-stack/brash) | Compare the paste repair prototype at 40 and 80 columns. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
 | [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort a listing by size. |
+| [bsrc](https://github.com/blood-stack/bsrc) | Include the core library to see how much of bsrc’s code it contains. |
 | [bouncer](https://github.com/blood-stack/bouncer) | Compare simulated i3 and Ubuntu recovery actions. |
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
