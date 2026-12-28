@@ -19,8 +19,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   const lead = html.split('class="lead"')[1].split('</p>')[0]
   assert.deepEqual([...lead.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects.slice(0, 3))
   const toc = html.split('id="toc"')[1].split('</nav>')[0]
-  assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects)
-  assert.equal(toc.match(/<a target="_self"/g)?.length, projects.length)
+  assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), ['top', ...projects])
+  assert.equal(toc.match(/<a target="_self"/g)?.length, projects.length + 1)
   const sections = [...html.matchAll(/<section class="project" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
   assert.deepEqual(sections.map(m => m[1]), projects)
   for (const [, id, section] of sections) {

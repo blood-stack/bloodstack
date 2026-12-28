@@ -9,7 +9,8 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Scroll rapidly with Bite, let it coast, then press Page Down and follow a project link. | The fluid holds its frame through scrolling and resumes 150 ms after both wheel input and page movement stop. Reduced motion keeps it still. |
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Change the bond zoom, tap the last drawer link, then go Back. | The drawer closes and BMOI appears in the same tab. Back restores the previous location with zoom unchanged. |
-| Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
+| From BMOI, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to BMOI. Bullet stays 01 of 21. |
+| Resize an open drawer through 640 px, then back to phone width. | The landing link takes focus, then the drawer button. The page remains scrollable. |
 | At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 21 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–07, 08–14 and 15–21 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 

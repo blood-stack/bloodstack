@@ -51,14 +51,24 @@ const check = async (name, options, expect) => {
       && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
   })
   const original = await page.evaluateHandle(() => document)
-  if (expect === 'drawer') await last.tap()
-  else if (expect === 'sidebar') await last.click()
-  else await last.press('Enter')
-  await page.waitForSelector('#toc [aria-current="location"][href="#bmoi"]', { state: 'attached', timeout: 3000 })
+  const select = async hash => {
+    const selector = `#toc a[href="${hash}"]`
+    const link = page.locator(selector)
+    if (expect === 'drawer') await link.tap()
+    else if (expect === 'sidebar') await link.click()
+    else await link.press('Enter')
+    await page.waitForSelector(selector + '[aria-current="location"]', { state: 'attached', timeout: 3000 })
+  }
+  await select('#bmoi')
   const arrived = await page.evaluate(original => document === original && location.hash === '#bmoi'
     && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
     && !document.body.hasAttribute('data-toc-open')
     && document.querySelector(':target').getBoundingClientRect().top < innerHeight, original)
+    && page.context().pages().length === 1
+  if (expect === 'drawer') await page.locator('.toc-open').tap()
+  await select('#top')
+  const returned = await page.evaluate(original => document === original && scrollY === 0
+    && document.activeElement.matches('header#top') && !document.body.hasAttribute('data-toc-open'), original)
     && page.context().pages().length === 1
   const ok = expect === 'sidebar'
     ? before.position === 'fixed' && before.visible && !before.hamburger && before.columns === 1
@@ -66,8 +76,8 @@ const check = async (name, options, expect) => {
     : expect === 'inline'
       ? before.position === 'static' && before.visible && !before.hamburger && before.columns === 3
     : before.position === 'fixed' && !before.visible && before.hamburger && opened.drawer && opened.right >= options.viewport.width - 2
-  console.log(name, JSON.stringify({ before, after, opened, fits, reached, arrived }), 'problems', problems)
-  if (!ok || !fits || !reached || !arrived || problems.length) process.exitCode = 1
+  console.log(name, JSON.stringify({ before, after, opened, fits, reached, arrived, returned }), 'problems', problems)
+  if (!ok || !fits || !reached || !arrived || !returned || problems.length) process.exitCode = 1
   await close()
 }
 

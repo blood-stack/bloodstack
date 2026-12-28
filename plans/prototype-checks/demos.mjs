@@ -26,7 +26,7 @@ try {
   await opener.press('Enter')
   await focused('.toc-close')
   await page.setViewportSize({ width: 640, height: 650 })
-  await focused('#toc ol li:first-child a')
+  await focused('#toc a[href="#top"]')
   assert.equal(await opener.getAttribute('aria-expanded'), 'false')
   assert.equal(await at('html').evaluate(e => e.style.overflow), '')
   await page.setViewportSize({ width: 320, height: 650 })

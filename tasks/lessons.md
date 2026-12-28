@@ -15,3 +15,5 @@ Check wheel bursts and continued page motion separately. Chrome can finish a scr
 For Blink, submit another domain and verify both card text and destination before clearing back to Bullet.
 
 Vercel can omit the link key on disconnected projects. Check GitHub App installation separately from CLI authorization.
+
+Use a named Chrome session for index history checks. Verify the selected URL before reading drawer state across steps.
