@@ -66,3 +66,10 @@ Keep touch, pointer lock and drag firing rules intact. Revert the paired source 
 
 - [x] Keep the deployed game controls intact and add static social metadata and the matching 1280 × 640 PNG.
 - [x] All 23 site tests passed. The Git connection remains unavailable. Deploy the committed archive and check public bytes from Bullet. Revert the metadata and image together to roll back.
+
+## Bullet settings release
+
+- [x] Build Bullet ef2e157 and retain the social metadata and image from a6a37cf.
+- [x] Check the 30,000-tick replay, 14 game tests and 23 site tests.
+
+Deploy the committed static archive to blood-home and compare the public game with the release. Revert this release to restore the previous controls.
