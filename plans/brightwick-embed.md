@@ -13,3 +13,9 @@ Closing the game discards progress. No state is stored. Revert the feature commi
 The initial inventory check found Bloodstack in slot three and the game control was absent. After implementation all 20 Node tests passed. Chrome passed catalog, sidebar, demos, Hack, selection, wheel and waves. The [frame checks](../docs/postmortem/2026-12-27-brightwick-embed.md) cover focus and viewport positioning. The tailnet preview returned 200 and played the live game with desktop and emulated touch controls.
 
 Delivery milestone `feat: embed Brightwick in the Bloodstack showcase`. Vercel's repository search did not list the site. Publish only the committed static tree and routing file, verify the production SHA and compare all files. Repeat the controls check on the public fragment.
+
+## Character introduction
+
+- [x] Introduce Kevin, his wife Helen, Harry Pawter the teddy bear and Filippe the seal beside the existing game. The character check failed before the copy change and passed afterward. All 20 Node tests passed.
+
+For release, compare the live page with the committed HTML after deploying the static site. The game and controls are unchanged.
