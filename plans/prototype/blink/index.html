@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bullet · blink</title>
+<link rel="icon" href="/bloodstack-favicon.svg">
+<style>
+@font-face { font-family: Hack; src: url(/fonts/hack-regular.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Hack; src: url(/fonts/hack-bold.woff2) format("woff2"); font-weight: 700; font-display: swap }
+:root {
+  --ground: #0a0a0a; --surface: #131211; --surface-2: #171514; --rule: #343230;
+  --red: #ff4258; --link: #ff4258; --ink: #f4f2ee; --body: #a8a5a0;
+  color-scheme: dark; font-synthesis: none; -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+html { min-height: 100% }
+body {
+  margin: 0; min-height: 100svh; color: var(--body);
+  background-color: var(--ground);
+  background-image: radial-gradient(circle, #343230 1px, transparent 1px);
+  background-size: 26px 26px; background-position: center;
+  font: 400 16px/1.65 Hack, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+a { color: var(--link); text-underline-offset: .28em; text-decoration-thickness: 1px }
+button { font: inherit; color: inherit }
+button { font-weight: 700; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+.shell { width: min(100% - 32px, 800px); margin-inline: auto; padding: 32px 0 32px }
+.intro { text-align: center; margin-bottom: 28px }
+.brand { color: var(--ink); font-size: clamp(34px, 7vw, 64px); line-height: 1; letter-spacing: -.035em }
+.brand span { color: var(--red); font-weight: 700; font-size: .46em; letter-spacing: .06em; margin-left: .6ch }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: 22px; border: 1px solid var(--rule); background: var(--rule) }
+.tab { min-width: 0; border: 0; background: var(--surface); color: var(--body); padding: 12px 6px; text-transform: uppercase; letter-spacing: .04em; font-size: .78em }
+.tab:hover { color: var(--ink) }
+.tab[aria-selected=true] { background: var(--red); color: #0a0a0a }
+.stage { margin-top: 14px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--surface) 94%, transparent) }
+.stagehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--rule); color: var(--body); font-size: .78em; letter-spacing: .08em }
+.audit { margin-top: 14px; border: 1px solid var(--rule); background: var(--surface) }
+.audit summary { cursor: pointer; padding: 10px 12px; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; font-size: .78em; min-height: 44px }
+.audit ul { margin: 0; padding: 0 12px 12px 30px; font-size: .84em }
+.audit li { padding: 2px 0 }
+.audit li::marker { color: var(--red) }
+.brand { margin: 0 0 12px; font-weight: 400 }
+.tab { min-height: 44px }
+#card { margin: 22px auto; width: min(94%, 560px); background: var(--surface); border: 1px solid var(--rule); overflow-wrap: anywhere }
+#card > a { display: flex; flex-direction: column; color: inherit; text-decoration: none }
+img { display: block; width: 100%; height: auto }
+.copy { padding: 14px }
+strong { color: var(--ink); display: block }
+p { margin: 4px 0 0; font-size: .88em }
+.facebook small { text-transform: uppercase }
+.linkedin p, .google img { display: none }
+.linkedin .copy { display: flex; flex-direction: column-reverse }
+.x img, .slack img { order: 1 }
+#card.slack { border-left: 4px solid var(--red); padding: 0 14px 14px }
+.slack .copy { padding-inline: 0 }
+.slack strong { color: var(--link) }
+.google strong { color: #a8c7fa; font: 20px/1.5 sans-serif }
+@media (max-width: 600px) {
+  .tabs { grid-template-columns: 1.4fr .5fr 1.3fr .9fr 1fr }
+  .tab { font-size: 11px; padding: 4px 0; letter-spacing: 0; text-transform: none }
+  .shell { width: calc(100% - 16px) }
+}
+</style>
+<main class="shell">
+  <header class="intro">
+    <h1 class="brand">blink<span> / Bullet</span></h1>
+    <a href="/bullet/">bloodstack.dev/bullet/ ↗</a>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Platform">
+    <button class="tab" role="tab" aria-controls="card">Facebook</button>
+    <button class="tab" role="tab" aria-controls="card">X</button>
+    <button class="tab" role="tab" aria-controls="card">LinkedIn</button>
+    <button class="tab" role="tab" aria-controls="card" aria-selected="true">Slack</button>
+    <button class="tab" role="tab" aria-controls="card">Google</button>
+  </nav>
+  <section class="stage">
+    <div class="stagehead">LINK PREVIEW <a id="image" hidden>View image ↗</a></div>
+    <div id="card" role="tabpanel" aria-live="polite">Loading Bullet…</div>
+  </section>
+  <details class="audit"><summary>Metadata sources</summary><ul></ul></details>
+</main>
+<script type="module">
+const tabs = [...document.querySelectorAll('.tab')]
+const card = document.querySelector('#card')
+const image = document.querySelector('#image')
+const sources = document.querySelector('.audit ul')
+const element = (tag, text) => {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+
+async function load() {
+  const response = await fetch('/bullet/')
+  if (!response.ok) throw new Error('Bullet returned ' + response.status)
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+  const meta = key => page.querySelector('meta[property="' + key + '"],meta[name="' + key + '"]')?.content
+  function select(tab) {
+    for (const item of tabs) {
+      item.setAttribute('aria-selected', item === tab)
+      item.tabIndex = item === tab ? 0 : -1
+    }
+    const platform = tab.textContent.toLowerCase()
+    card.className = platform
+    card.setAttribute('aria-label', tab.textContent)
+    sources.replaceChildren()
+    function field(label, ...keys) {
+      const key = keys.find(k => k === 'title' || meta(k))
+      sources.append(element('li', label + ' from ' + (key || 'missing tag')))
+      return key === 'title' ? page.title : meta(key)
+    }
+    const title = platform === 'google' ? field('Title', 'title') : field('Title', 'og:title', 'title')
+    const description = field('Description', 'og:description', 'description')
+    const src = platform === 'x' ? field('Image', 'twitter:image', 'og:image') : field('Image', 'og:image')
+    const url = new URL(field('Destination', 'og:url') || response.url, response.url)
+    const link = document.createElement('a')
+    link.href = '/bullet/'
+    const copy = element('div', '')
+    copy.className = 'copy'
+    copy.append(element('small', platform === 'google' ? url.host + url.pathname : url.host),
+      element('strong', title), element('p', description || ''))
+    image.hidden = !src
+    if (src) {
+      const img = new Image()
+      img.alt = meta('og:image:alt') || 'Bullet preview'
+      img.src = new URL(src, response.url)
+      image.href = img.src
+      link.append(img)
+    }
+    link.append(copy)
+    card.replaceChildren(link)
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => select(tab)
+    tab.onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+      const next = tabs[(i + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length]
+      next.focus()
+      select(next)
+    }
+  })
+  select(document.querySelector('[aria-selected=true]'))
+}
+load().catch(error => {
+  card.textContent = 'Could not load Bullet. Reload to retry.'
+  console.error(error)
+})
+</script>
+</html>
