@@ -62,16 +62,25 @@ header nav a { color: var(--ink) }
   .rail { position: sticky; top: 30px; align-self: start }
 }
 @media (max-height: 540px) { .rail { position: static } }
-#brightwick .play, #brightwick iframe { width: 100%; border: 0; padding: 0; vertical-align: top }
-#brightwick .play { position: relative; background: var(--surface) }
-#brightwick img { display: block; width: 100%; height: auto }
-#brightwick .play span {
+[data-game] .play, [data-game] iframe { width: 100%; border: 0; padding: 0; vertical-align: top }
+[data-game] .play { position: relative; background: var(--surface) }
+[data-game] img { display: block; width: 100%; height: auto }
+[data-game] .play span {
   position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
   background: var(--ground); color: var(--ink); border-bottom: 3px solid var(--red);
   padding: 10px 18px; white-space: nowrap
 }
-#brightwick .play:is(:hover, :focus-visible) span { background: var(--red-text); color: var(--ground) }
-#brightwick iframe { height: clamp(390px, 65svh, 560px) }
+[data-game] .play:is(:hover, :focus-visible) span { background: var(--red-text); color: var(--ground) }
+[data-game] iframe { height: clamp(390px, 65svh, 560px) }
+
+#bullet .touch { display: none }
+@media (any-pointer: coarse), (hover: none) {
+  #bullet .mouse { display: none }
+  #bullet .touch { display: block }
+}
+@media (max-width: 639px) {
+  #bullet iframe { scroll-margin-top: 112px }
+}
 
 .lab output {
   display: block; margin-top: 18px; padding: 14px; color: var(--ink); background: #1c1819;

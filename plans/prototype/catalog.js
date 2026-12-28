@@ -19,13 +19,16 @@ function switches(buttons, draw) {
   draw(false, false)
 }
 
-{
-  const game = document.getElementById('brightwick')
+// Only one WebGL game should run alongside the fluid background.
+let unloadGame
+for (const game of document.querySelectorAll('[data-game]')) {
   const play = game.querySelector('.play')
   const close = game.querySelector('.controls button')
   const frame = game.querySelector('iframe')
   play.hidden = false
   play.onclick = () => {
+    unloadGame?.()
+    unloadGame = unload
     frame.src = game.querySelector('.controls a').href
     play.hidden = true
     frame.hidden = close.hidden = false
@@ -34,10 +37,14 @@ function switches(buttons, draw) {
   frame.onload = () => {
     if (!frame.hidden) frame.contentWindow.focus()
   }
-  close.onclick = () => {
+  function unload() {
+    unloadGame = null
     frame.removeAttribute('src')
     frame.hidden = close.hidden = true
     play.hidden = false
+  }
+  close.onclick = () => {
+    unload()
     play.focus()
   }
 }

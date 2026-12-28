@@ -5,7 +5,7 @@ import test from 'node:test'
 
 // Projects with commits by Kevin Mok.
 export const projects = [
-  'brightwick', 'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
+  'brightwick', 'bullet', 'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
   'bitty', 'banger', 'board', 'bar', 'burn', 'bring',
   'brash', 'blitzcord', 'bls', 'bsrc', 'bouncer', 'bssh', 'bmoi'
 ]
@@ -30,6 +30,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   assert.deepEqual(sections.map(m => m[2].match(/class="edition">(\d+)/)?.[1]),
     projects.map((_, i) => String(i + 1).padStart(2, '0')))
   assert.ok(sections.find(m => m[1] === 'brightwick')[2].includes('href="/brightwick/"'))
+  const bullet = sections.find(m => m[1] === 'bullet')[2]
+  assert.ok(bullet.includes('href="/bullet/" target="_blank" rel="noopener"'))
+  assert.match(bullet, /<iframe title="[^"]+" hidden>/)
+  assert.match(bullet, /<img src="bullet.jpg".*loading="lazy"/)
   assert.doesNotMatch(html, /href="#blood(?:disk)?"/)
   for (const tag of ['<title>', 'name="description"', 'property="og:description"', 'class="lead"', 'class="toc-count"', 'class="toc-label"']) {
     assert.ok(html.split(tag)[1].split('<')[0].includes(projects.length + ' projects'), tag)

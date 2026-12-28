@@ -30,3 +30,15 @@ The full index privacy scan flagged previously published DNS addresses across fo
 - [x] Confirm the existing Vercel project still has no Git source. Use an archive of the pushed main revision, limited to the static output and vercel.json.
 
 For production, compare all 13 responses with the source release, confirm the Ready deployment SHA and domain, play an assisted shot and check the other routes. The release owner records that evidence in the game's graphics plan.
+
+## Embed Bullet beside Brightwick
+
+Add a second playable catalog entry. Reuse the existing game preview, controls and focus behavior. Keep the standalone static game and the Brightwick proxy unchanged. Protect the nine unrelated untracked files. Restore the previous production deployment for 3d79d40 and revert this catalog change to roll back.
+
+- [x] Verify the new inventory check fails on the old catalog.
+- [x] Add Bullet as project 02. Update the opening links, index, sequential editions, counts, poster, source and standalone links.
+- [x] Test keyboard and touch, lazy loading, close, focus, drawer and layout. Run the full site tests.
+
+**feat: embed Bullet alongside Brightwick** — Source published to blood-stack/bullet at 58fe36e. The inventory check failed on the missing opening link before the new entry. The touch layout check caught the fixed menu covering the instructions. The catalog now selects input-specific instructions and scrolls the frame below that menu. Both checks passed. The game code and both standalone routes are unchanged.
+
+All 23 prototype tests passed. The catalog, sidebar and demos Chrome scripts passed, including 320 px layout, keyboard and touch, the final index link, reduced motion, switching games and WebGL fallback. Real local gameplay at 1440 and 390 px requested zero game files before Play and all 13 after it. A shot reduced the survivors to seven. Close unloaded the game and restored focus. Both preview URLs answered on the tailnet. The Vercel Git connection remains unset. Compare the production archive to the pushed revision and repeat both shots after promotion.

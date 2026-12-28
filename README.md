@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **20 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/brightwick/), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
+Explore **21 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/#brightwick), [play Bullet](https://bloodstack.dev/#bullet), then [compare frame rates](https://bloodstack.dev/#bvid).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok. Sources live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok. Sources live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 [Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Any input skips the opening. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics.
 
@@ -13,6 +13,7 @@ Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok.
 | Project | Try it |
 |---|---|
 | [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
+| [Bullet](https://github.com/blood-stack/bullet) | Aim from the rooftop and follow each lethal shot in slow motion. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
@@ -41,7 +42,7 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 
 - `plans/prototype/` contains the static site. HTML keeps project descriptions and source links available at load time. CSS and ES modules provide the layout, controls and demos without a framework or build step.
 - `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally.
-- [Brightwick](https://bloodstack.dev/brightwick/) loads in a frame only after you select **Play Brightwick**. It needs WebGL2 and a network connection. **Close game** unloads it and discards progress.
+- Select **Play brightwick** or **Play bullet** to load that game in a frame. Both need WebGL2. Closing a game or opening the other unloads the current game and discards progress. Each game also opens in a new tab.
 - `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid while touch scrolling stays native. Reduced motion stops the logo reflection and starts the video paused.
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
 - Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish all 13 files together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
