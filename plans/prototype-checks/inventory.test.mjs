@@ -5,7 +5,7 @@ import test from 'node:test'
 
 // Projects with commits by Kevin Mok.
 export const projects = [
-  'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
+  'bvid', 'bond', 'brightwick', 'bloodstack', 'burst', 'beam', 'bps',
   'bitty', 'banger', 'board', 'bar', 'burn', 'bring',
   'brash', 'blitzcord', 'bls', 'bouncer', 'bssh', 'bmoi'
 ]
@@ -27,6 +27,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   }
   assert.deepEqual(sections.map(m => m[2].match(/class="edition">(\d+)/)?.[1]),
     projects.map((_, i) => String(i + 1).padStart(2, '0')))
+  assert.ok(sections.find(m => m[1] === 'brightwick')[2].includes('href="https://brightwick-hp.vercel.app/"'))
   assert.doesNotMatch(html, /href="#blood(?:disk)?"/)
-  assert.match(html, /name="description" content="[^"]*18 projects/)
+  assert.match(html, /name="description" content="[^"]*19 projects/)
 })

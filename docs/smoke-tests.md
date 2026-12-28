@@ -10,7 +10,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, BMOI is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 18 entries stay readable. At 1440 and 1913 px, the columns run 01–06, 07–12 and 13–18 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. |
+| At 768 and 1440 px, follow a project link and return to the index. Check the index at 1913 px. Above 1920 px, scroll the sidebar to its end. | All 19 entries stay readable. At 1440 and 1913 px, the columns run 01–07, 08–14 and 15–19 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos
@@ -19,6 +19,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 |---|---|
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
+| Brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play Brightwick. Reopening starts a fresh game. The link opens the standalone game. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |

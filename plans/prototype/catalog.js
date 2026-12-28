@@ -20,6 +20,29 @@ function switches(buttons, draw) {
 }
 
 {
+  const game = document.getElementById('brightwick')
+  const play = game.querySelector('.play')
+  const close = game.querySelector('.controls button')
+  const frame = game.querySelector('iframe')
+  play.hidden = false
+  play.onclick = () => {
+    frame.src = game.querySelector('.controls a').href
+    play.hidden = true
+    frame.hidden = close.hidden = false
+    frame.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
+  frame.onload = () => {
+    if (!frame.hidden) frame.contentWindow.focus()
+  }
+  close.onclick = () => {
+    frame.removeAttribute('src')
+    frame.hidden = close.hidden = true
+    play.hidden = false
+    play.focus()
+  }
+}
+
+{
   const { root, buttons, output } = lab('beam')
   switches(buttons, (shadow, round) => {
     root.classList.toggle('shaded', shadow)

@@ -79,7 +79,7 @@ body[data-toc-open] { overflow: hidden }
 @media (900px <= width <= 1920px) {
   .toc ol {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(6, auto);
+    grid-template-rows: repeat(7, auto);
     grid-auto-flow: column;
   }
 }

@@ -13,6 +13,21 @@ for (const width of [320, 1920]) {
     assert.deepEqual(await page.locator('section.project').evaluateAll(es => es.map(e => e.id)), projects)
     for (const target of ['.toc-label', '.toc-count']) assert.equal(await page.textContent(target), projects.length + ' projects')
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
+    const game = page.locator('#brightwick')
+    const play = game.getByRole('button', { name: 'Play Brightwick' })
+    assert.equal(await game.locator('iframe[src]').count(), 0)
+    await page.route('https://brightwick-hp.vercel.app/', route => route.fulfill({ contentType: 'text/html', body: 'Game' }))
+    if (phone) await play.tap()
+    else await play.press('Enter')
+    const frame = game.locator('iframe')
+    assert.equal(await frame.getAttribute('src'), 'https://brightwick-hp.vercel.app/')
+    assert.ok(await frame.isVisible())
+    await frame.contentFrame().getByText('Game').waitFor()
+    const bounds = await frame.boundingBox()
+    assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 640)
+    await game.getByRole('button', { name: 'Close game' }).click()
+    assert.equal(await game.locator('iframe[src]').count(), 0)
+    assert.ok(await play.evaluate(button => button === document.activeElement))
     const use = async (id, name, result) => {
       const demo = page.locator('#' + id)
       const button = demo.getByRole('button', { name })
@@ -77,7 +92,7 @@ for (const width of [320, 1920]) {
         const columns = await page.locator('#toc li').evaluateAll(items =>
           items.map(item => item.getBoundingClientRect().left))
         assert.equal(new Set(columns).size, 3, 'column count at ' + size)
-        assert.deepEqual(columns, [0, 6, 12].flatMap(i => Array(6).fill(columns[i])))
+        assert.deepEqual(columns, [...Array(7).fill(columns[0]), ...Array(7).fill(columns[7]), ...Array(5).fill(columns[14])])
       }
       const clipped = await page.evaluate(() => [...document.querySelectorAll(
         'html, .lead, .project, .rail, .body, .toc, .toc ol, .toc li, .lab button, .lab output, .lab pre'

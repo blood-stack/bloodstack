@@ -64,7 +64,7 @@ footer p { margin: 0 }
 </style></head><body>
 <header><img src="data:image/png;base64,${Buffer.from(shot).toString('base64')}" alt=""></header>
 <footer>
-  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">18 projects in the Blood ecosystem. <em>Try every demo.</em></p><p class="note">Tools and prototypes by Kevin Mok.</p></div>
+  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">19 projects in the Blood ecosystem. <em>Try every demo.</em></p><p class="note">Tools, prototypes and games by Kevin Mok.</p></div>
   <div class="urls"><p>github.com/blood-stack/bloodstack-site</p><p>bloodstack.dev</p></div>
 </footer>
 </body></html>`)

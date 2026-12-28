@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **18 projects** built with and around Blood. [Compare frame rates](https://bloodstack.dev/#bvid), [zoom the photo wall](https://bloodstack.dev/#bond), then [fade the fluid](https://bloodstack.dev/#bloodstack).
+Explore **19 projects** built with and around Blood. [Compare frame rates](https://bloodstack.dev/#bvid), [zoom the photo wall](https://bloodstack.dev/#bond), then [play Brightwick](https://bloodstack.dev/#brightwick).
 
-![Bloodstack’s ruby logo and project index](screenshots/desktop-home.png)
+![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. The browser examples use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 19 projects with commits by Kevin Mok. The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick runs the full game. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 ## Projects
 
@@ -12,6 +12,7 @@ Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok.
 |---|---|
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
+| [Brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
@@ -37,6 +38,7 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 
 - `plans/prototype/` contains the static site. HTML keeps project descriptions and source links available at load time. CSS and ES modules provide the layout, controls and demos without a framework or build step.
 - `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally.
+- [Brightwick](https://brightwick-hp.vercel.app/) loads in a frame only after you select **Play Brightwick**. It needs WebGL2 and a network connection. **Close game** unloads it and discards progress.
 - `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid while touch scrolling stays native. Reduced motion stops the logo reflection and starts the video paused.
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
 

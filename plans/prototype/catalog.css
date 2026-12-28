@@ -61,6 +61,17 @@ header nav a { color: var(--ink) }
   .rail { position: sticky; top: 30px; align-self: start }
 }
 @media (max-height: 540px) { .rail { position: static } }
+#brightwick .play, #brightwick iframe { width: 100%; border: 0; padding: 0; vertical-align: top }
+#brightwick .play { position: relative; background: var(--surface) }
+#brightwick img { display: block; width: 100%; height: auto }
+#brightwick .play span {
+  position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
+  background: var(--ground); color: var(--ink); border-bottom: 3px solid var(--red);
+  padding: 10px 18px; white-space: nowrap
+}
+#brightwick .play:is(:hover, :focus-visible) span { background: var(--red-text); color: var(--ground) }
+#brightwick iframe { height: clamp(390px, 65svh, 560px) }
+
 .lab output {
   display: block; margin-top: 18px; padding: 14px; color: var(--ink); background: #1c1819;
   white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92em
