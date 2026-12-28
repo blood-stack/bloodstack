@@ -5,7 +5,7 @@ import test from 'node:test'
 
 // Projects with commits by Kevin Mok.
 export const projects = [
-  'bvid', 'bond', 'brightwick', 'bloodstack', 'burst', 'beam', 'bps',
+  'brightwick', 'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
   'bitty', 'banger', 'board', 'bar', 'burn', 'bring',
   'brash', 'blitzcord', 'bls', 'bouncer', 'bssh', 'bmoi'
 ]

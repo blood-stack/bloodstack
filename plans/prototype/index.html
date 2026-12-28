@@ -100,7 +100,7 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 <path transform="translate(9290.560 0)" d="M709 29Q443 29 295.5 -126.0Q148 -281 148 -558Q148 -836 294.0 -992.5Q440 -1149 700 -1149Q878 -1149 1041 -1063V-795Q911 -909 748 -909Q601 -909 523.0 -818.0Q445 -727 445 -559Q445 -392 522.5 -301.5Q600 -211 744 -211Q915 -211 1041 -326V-57Q892 29 709 29Z"/>
 <path transform="translate(10451.880 0)" d="M174 -1556H467V-739L819 -1120H1174L750 -702L1198 0H874L567 -524L467 -428V0H174Z"/>
 </g></svg></h1>
-  <p class="lead">Explore 19 projects built with and around Blood. <a class="stamp" href="#bvid">Compare frame rates</a>, <a class="stamp" href="#bond">zoom the photo wall</a>, then <a class="stamp" href="#brightwick">play <span class="lowercase">brightwick</span></a>.</p>
+  <p class="lead">Explore 19 projects built with and around Blood. <a class="stamp" href="#brightwick">Play <span class="lowercase">brightwick</span></a>, <a class="stamp" href="#bvid">compare frame rates</a>, then <a class="stamp" href="#bond">zoom the photo wall</a>.</p>
   <p class="note">Kevin Mok’s collection of tools, prototypes and games. Blood is pre-alpha.</p>
   <nav aria-label="Elsewhere"><a href="https://github.com/blood-stack/bloodstack-site">Site source</a><a href="https://blood-lang.org/">About Blood</a><a href="https://kevin-mok.com/">Portfolio</a></nav>
 </header>
@@ -108,9 +108,9 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 <nav class="toc" id="toc" aria-label="Projects">
   <h2 class="toc-title"><span class="toc-count">19 projects</span><button class="toc-close" type="button" aria-label="close the project list"><span aria-hidden="true"></span></button></h2>
   <ol>
+    <li><a href="#brightwick"><b>brightwick</b><span>3D game</span></a></li>
     <li><a href="#bvid"><b>bvid</b><span>Video playback</span></a></li>
     <li><a href="#bond"><b>bond</b><span>Photo grid</span></a></li>
-    <li><a href="#brightwick"><b>brightwick</b><span>3D game</span></a></li>
     <li><a href="#bloodstack"><b>bloodstack</b><span>This site</span></a></li>
     <li><a href="#burst"><b>burst</b><span>Screen capture</span></a></li>
     <li><a href="#beam"><b>beam</b><span>Window effects</span></a></li>
@@ -132,8 +132,18 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 <button class="toc-open" type="button" aria-expanded="false" aria-controls="toc"><span class="toc-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="toc-label">19 projects</span></button>
 
 
+<section class="project" id="brightwick" tabindex="-1">
+  <div class="rail"><div class="edition">01 / Game / WebGL2</div><h2 class="lowercase"><a href="#brightwick">brightwick</a></h2><p>Play as Kevin and meet his wife Helen, Harry Pawter the teddy bear, and Filippe the seal. Leave tracks in the snow as you push a snowball across the plaza. Blood builds the village and runs the simulation in WebAssembly.</p><a class="source" href="https://github.com/blood-stack/brightwick">brightwick on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body">
+    <p class="try">Walk with WASD or the thumbstick. <span>Tap E or the chat button to talk.</span></p>
+    <button type="button" class="play" hidden><img src="brightwick.jpg" alt="" width="1440" height="880" loading="lazy"><span>Play brightwick</span></button>
+    <iframe title="brightwick winter courtyard game" hidden></iframe>
+    <div class="controls"><button type="button" hidden>Close game</button><a href="https://brightwick-hp.vercel.app/" target="_blank" rel="noopener">Open in a new tab</a></div>
+  </div>
+</section>
+
 <section class="project" id="bvid" tabindex="-1">
-  <div class="rail"><div class="edition">01 / Media / Simulation</div><h2><a href="#bvid">bvid</a></h2><p>A Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">Wallpaper and screensaver commands are reserved but unavailable.</p><a class="source" href="https://github.com/blood-stack/bvid">bvid on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">02 / Media / Simulation</div><h2><a href="#bvid">bvid</a></h2><p>A Linux video player that keeps 4K60 on the graphics card, with its controls in your terminal.</p><p class="limit">Wallpaper and screensaver commands are reserved but unavailable.</p><a class="source" href="https://github.com/blood-stack/bvid">bvid on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="video">
     <p class="try">Compare frame rates. <span>Step through 100 ms.</span></p>
     <div class="reel"><canvas data-fps="19" width="700" height="150" role="img" aria-label="A drop moving in visible steps"></canvas><p><span>processor</span><em>19 frames a second</em></p></div>
@@ -143,22 +153,12 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 </section>
 
 <section class="project" id="bond" tabindex="-1">
-  <div class="rail"><div class="edition">02 / Media / Simulation</div><h2><a href="#bond">bond</a></h2><p>A Linux photo viewer that keeps GPU-ready copies at several resolutions for zooming.</p><p class="limit">The grid opens. Full-size viewing and input integration are in progress.</p><a class="source" href="https://github.com/blood-stack/bond">bond on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">03 / Media / Simulation</div><h2><a href="#bond">bond</a></h2><p>A Linux photo viewer that keeps GPU-ready copies at several resolutions for zooming.</p><p class="limit">The grid opens. Full-size viewing and input integration are in progress.</p><a class="source" href="https://github.com/blood-stack/bond">bond on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body" data-demo="zoom">
     <p class="try">Sample pictures. <span>Zoom or fit the wall.</span></p>
     <input type="range" min="54" max="260" value="96" aria-label="Picture size">
     <div class="wall"></div>
     <p class="result"><a href="https://github.com/blood-stack/bond">Native BC7 test</a> · 600 distinct tiles, 96–1024 pt, GTX 1070 at 60 Hz, Vulkan. Across nine runs the 99th percentile was 3.50–7.83 ms per frame.</p>
-  </div>
-</section>
-
-<section class="project" id="brightwick" tabindex="-1">
-  <div class="rail"><div class="edition">03 / Game / WebGL2</div><h2 class="lowercase"><a href="#brightwick">brightwick</a></h2><p>Play as Kevin and meet his wife Helen, Harry Pawter the teddy bear, and Filippe the seal. Leave tracks in the snow as you push a snowball across the plaza. Blood builds the village and runs the simulation in WebAssembly.</p><a class="source" href="https://github.com/blood-stack/brightwick">brightwick on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
-  <div class="body">
-    <p class="try">Walk with WASD or the thumbstick. <span>Tap E or the chat button to talk.</span></p>
-    <button type="button" class="play" hidden><img src="brightwick.jpg" alt="" width="1440" height="880" loading="lazy"><span>Play brightwick</span></button>
-    <iframe title="brightwick winter courtyard game" hidden></iframe>
-    <div class="controls"><button type="button" hidden>Close game</button><a href="https://brightwick-hp.vercel.app/" target="_blank" rel="noopener">Open in a new tab</a></div>
   </div>
 </section>
 

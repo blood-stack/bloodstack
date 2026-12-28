@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **19 projects** built with and around Blood. [Compare frame rates](https://bloodstack.dev/#bvid), [zoom the photo wall](https://bloodstack.dev/#bond), then [play Brightwick](https://bloodstack.dev/#brightwick).
+Explore **19 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/#brightwick), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
@@ -10,9 +10,9 @@ Kevin Mok’s independent showcase covers 19 projects with commits by Kevin Mok.
 
 | Project | Try it |
 |---|---|
+| [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
-| [Brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
