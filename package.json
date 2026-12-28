@@ -5,5 +5,9 @@
   "scripts": {
     "dev": "node scripts/serve.mjs static --dir plans/prototype",
     "start": "node scripts/serve.mjs static --dir plans/prototype"
+  },
+  "dependencies": {
+    "htmlparser2": "^12.0.0",
+    "ipaddr.js": "^2.5.0"
   }
 }

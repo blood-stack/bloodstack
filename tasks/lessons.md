@@ -11,3 +11,5 @@ For a source snapshot on an orphan branch, unstage excluded paths with `git rm -
 - Vercel rejected GitHub connection for blood-stack/bloodstack-site. Project link was null. Check production separately.
 
 Check wheel bursts and continued page motion separately. Chrome can finish a scroll after wheel events stop. Count animation callbacks as well as draw calls.
+
+For Blink, submit another domain and verify both card text and destination before clearing back to Bullet.
