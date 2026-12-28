@@ -47,13 +47,13 @@ const check = async (name, options, expect) => {
   const reached = await last.evaluate(a => {
     const box = a.getBoundingClientRect()
     const toc = a.closest('nav')
-    return a.hash === '#bloodstack' && box.bottom <= innerHeight + 1 && box.top >= 0
+    return a.hash === '#beam' && box.bottom <= innerHeight + 1 && box.top >= 0
       && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
   })
   if (expect === 'drawer') await last.tap()
   else await last.press('Enter')
   await page.waitForTimeout(150)
-  const arrived = await page.evaluate(() => location.hash === '#bloodstack'
+  const arrived = await page.evaluate(() => location.hash === '#beam'
     && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
     && !document.body.hasAttribute('data-toc-open') && document.querySelector(':target').getBoundingClientRect().top < innerHeight)
   const ok = expect === 'sidebar'
