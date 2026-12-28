@@ -12,6 +12,7 @@ An initial dry run also exposed that the API can omit the link field entirely.
 
 The repair command treats an omitted or null link as disconnected. Its tests
 cover connection, dry run and refusal to replace another project link.
-The live dry run reported disconnected. Installation by a signed-in GitHub
-administrator is pending. Grant only bloodstack-site access, then run
-`scripts/executable_vercel-git` and verify the next push as in the smoke tests.
+After the administrator installed the Vercel App, the command linked blood-home
+to blood-stack/bloodstack-site on main. Push 3ec52a4 triggered a READY production
+build for that SHA. Blink matched Git and returned Example Domain for example.com.
+For a recurrence, check App access before running scripts/executable_vercel-git.
