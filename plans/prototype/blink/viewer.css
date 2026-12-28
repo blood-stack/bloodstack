@@ -1,0 +1,83 @@
+/* Shared by the standalone /blink/ page and the inline #blink demo. */
+.blink-viewer { color: var(--body, #a8a5a0); font: 400 16px/1.65 Hack, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+
+.blink-viewer .bv-form { display: flex; gap: 8px; margin: 22px auto 10px }
+.blink-viewer input {
+  min-width: 0; flex: 1; background: var(--surface, #131211); border: 1px solid var(--body, #a8a5a0);
+  color: var(--ink, #f4f2ee); font: inherit; padding: 10px 12px
+}
+.blink-viewer input::placeholder { color: var(--body, #a8a5a0); opacity: 1 }
+.blink-viewer .bv-form button {
+  background: var(--red, #ff4258); color: var(--ground, #0a0a0a); border: 0; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent
+}
+.blink-viewer .bv-form :focus-visible { outline: 2px solid var(--ink, #f4f2ee); outline-offset: 3px }
+.blink-viewer .bv-example { background: var(--rule, #343230); color: var(--ink, #f4f2ee); padding: 3px 7px; font-size: .78em }
+.blink-viewer .bv-target { color: var(--link, #ff4258); text-underline-offset: .28em; text-decoration-thickness: 1px; overflow-wrap: anywhere; font-size: .88em }
+.blink-viewer .bv-meta { margin: 10px 0 0; text-align: center }
+@media (max-width: 440px) { .blink-viewer .bv-form { flex-direction: column } }
+
+.blink-viewer .bv-tabs {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin-top: 22px;
+  border: 1px solid var(--rule, #343230); background: var(--rule, #343230)
+}
+.blink-viewer .bv-tab {
+  min-width: 0; min-height: 44px; border: 0; background: var(--surface, #131211); color: var(--body, #a8a5a0);
+  padding: 12px 6px; text-transform: uppercase; letter-spacing: .04em; font-size: .78em;
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent
+}
+.blink-viewer .bv-tab::after { content: none }
+.blink-viewer .bv-tab:hover { color: var(--ink, #f4f2ee) }
+.blink-viewer .bv-tab[aria-selected=true] { background: var(--red, #ff4258); color: #0a0a0a }
+
+.blink-viewer .bv-stage {
+  margin-top: 14px; border: 1px solid var(--rule, #343230);
+  background: color-mix(in srgb, var(--surface, #131211) 94%, transparent)
+}
+.blink-viewer .bv-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px;
+  border-bottom: 1px solid var(--rule, #343230); color: var(--body, #a8a5a0); font-size: .78em; letter-spacing: .08em
+}
+.blink-viewer .bv-head a { color: var(--link, #ff4258) }
+
+.blink-viewer .bv-audit { margin-top: 14px; border: 1px solid var(--rule, #343230); background: var(--surface, #131211) }
+.blink-viewer .bv-audit summary {
+  cursor: pointer; padding: 10px 12px; color: var(--ink, #f4f2ee); text-transform: uppercase;
+  letter-spacing: .08em; font-size: .78em; min-height: 44px
+}
+.blink-viewer .bv-audit ul { margin: 0; padding: 0 12px 12px 30px; font-size: .84em }
+.blink-viewer .bv-audit li { padding: 2px 0 }
+.blink-viewer .bv-audit li::marker { color: var(--red, #ff4258) }
+
+.blink-viewer .bv-card {
+  margin: 22px auto; width: min(94%, 560px); background: var(--surface, #131211);
+  border: 1px solid var(--rule, #343230); overflow-wrap: anywhere
+}
+.blink-viewer .bv-card > a { display: flex; flex-direction: column; color: inherit; text-decoration: none }
+.blink-viewer .bv-card img { display: block; width: 100%; height: auto }
+.blink-viewer .bv-copy { padding: 14px }
+.blink-viewer .bv-copy strong { color: var(--ink, #f4f2ee); display: block }
+.blink-viewer .bv-copy p { margin: 4px 0 0; font-size: .88em }
+.blink-viewer .bv-card.facebook small { text-transform: uppercase }
+.blink-viewer .bv-card.linkedin p,
+.blink-viewer .bv-card.google img { display: none }
+.blink-viewer .bv-card.linkedin .bv-copy { display: flex; flex-direction: column-reverse }
+.blink-viewer .bv-card.x img,
+.blink-viewer .bv-card.slack img { order: 1 }
+.blink-viewer .bv-card.slack { border-left: 4px solid var(--red, #ff4258); padding: 0 14px 14px }
+.blink-viewer .bv-card.slack .bv-copy { padding-inline: 0 }
+.blink-viewer .bv-card.slack strong { color: var(--link, #ff4258) }
+.blink-viewer .bv-card.google strong { color: #a8c7fa; font: 20px/1.5 sans-serif }
+@media (max-width: 600px) {
+  .blink-viewer .bv-tabs { grid-template-columns: 1.4fr .5fr 1.3fr .9fr 1fr }
+  .blink-viewer .bv-tab { font-size: 11px; padding: 4px 0; letter-spacing: 0; text-transform: none }
+}
+
+/* Compact variant inside the catalog section. */
+.blink-viewer.inline .bv-form { margin-top: 12px }
+.blink-viewer.inline .bv-tabs { margin-top: 14px }
+.blink-viewer.inline .bv-card { margin-top: 0; width: 100% }
+@supports (container-type: inline-size) {
+  .blink-viewer.inline { container-type: inline-size }
+  @container (max-width: 440px) { .blink-viewer.inline .bv-form { flex-direction: column } }
+}

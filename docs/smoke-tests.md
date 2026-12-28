@@ -26,7 +26,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | boutme · Split the terminal twice. | The frame graph opens below the terminal and closes again. The portfolio link opens kevin-mok.com. |
-| blink · Show metadata twice. | The Bullet card shows its title and image tags, then the original link preview. Open Blink launches the full tool. |
+| blink · Watch `#blink` load Bullet, switch tabs, enter a URL and clear it. | The inline card and metadata sources load automatically. Google shows `<title>`, Slack shows `og:title`. Entering example.com keeps the URL visible; an empty submit restores Bullet and the Example label. Open Blink launches the standalone page. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |
 | bps · Pause and play the wave. Choose Video, collapse Browser × 3, select Idle, then expand again. | Page load spikes, Video stays high with GPU at 52%, and Idle stays near the baseline. Reduced motion shows a static trace without a pause button. |

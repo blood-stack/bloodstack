@@ -14,7 +14,8 @@ export async function open(options = {}) {
   const server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url, 'http://x').pathname)
     try {
-      const body = await readFile(join(root, path === '/' ? 'index.html' : path))
+      const file = path.endsWith('/') ? path + 'index.html' : path
+      const body = await readFile(join(root, file === '/' ? 'index.html' : file))
       res.writeHead(200, { 'content-type': types[extname(path)] ?? 'text/html' }).end(body)
     } catch { res.writeHead(404).end() }
   })

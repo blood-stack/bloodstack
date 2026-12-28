@@ -276,14 +276,6 @@ markTarget()
 }
 
 {
-  const { buttons, output } = lab('blink')
-  const card = output.value
-  switches(buttons, tags => {
-    output.value = tags ? 'og:title → Bullet\nog:image → /bullet/social-preview.png' : card
-  })
-}
-
-{
   const { buttons, output } = lab('bmux')
   switches(buttons, isolated => {
     output.value = isolated ? 'A → 1   B → 2\nBoth images visible' : 'A → 1   B → 1\nB replaces A'

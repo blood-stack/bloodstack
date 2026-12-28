@@ -20,8 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="catalog.css">
+<link rel="stylesheet" href="blink/viewer.css">
 <script type="module" src="app.js"></script>
 <script type="module" src="catalog.js"></script>
+<script type="module" src="blink/inline.js"></script>
 </head>
 <body>
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -206,12 +208,10 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
 </section>
 
 <section class="project" id="blink" tabindex="-1">
-  <div class="rail"><div class="edition">07 / Web</div><h2><a href="#blink">blink</a></h2><p>Compare how five platforms might display a shared link. Trace the title and image to the tags that supplied them.</p><p class="limit">Previews are estimates. Platforms may cache older cards.</p><a class="source" href="/blink/">Open Blink ↗</a> <a class="to-index" href="#toc">↑ Index</a></div>
-  <div class="body lab">
+  <div class="rail"><div class="edition">07 / Web</div><h2><a href="#blink">blink</a></h2><p>Compare how five platforms might display a shared link. Enter a URL or check Bullet, then trace the title and image to the tags that supplied them.</p><p class="limit">Previews are estimates. Platforms may cache older cards.</p><a class="source" href="/blink/">Open Blink ↗</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="body">
     <p class="try">Bullet link preview. <span>Find the tags behind the card.</span></p>
-    <img src="bullet/social-preview.png" alt="Rifle overlooking a valley under a red eclipse" loading="lazy" width="1280" height="640"><output>bloodstack.dev
-Bullet</output>
-    <div class="controls"><button aria-pressed="false">Show metadata</button></div>
+    <div class="blink-viewer inline" data-blink aria-label="Link preview"></div>
   </div>
 </section>
 

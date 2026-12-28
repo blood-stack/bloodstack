@@ -172,6 +172,6 @@ header nav a { color: var(--ink) }
 #boutme .panes span:nth-child(2):has(+ [hidden]) { grid-row: span 2 }
 #boutme .panes span:last-child { background: #143732; border-color: #53aea2 }
 #blooddisk .panes { grid-template-columns: 2fr 1fr }
-#blink img { display: block; width: 100%; height: auto }
 #blink output { margin-top: 0 }
+#blink .try { margin-bottom: 10px }
 #behold .match { background: #ff6978; color: var(--ground) }

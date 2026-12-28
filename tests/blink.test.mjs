@@ -3,10 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 test('Blink invites a URL without prefilling Bullet', () => {
-  const html = readFileSync('plans/prototype/blink/index.html', 'utf8')
-  const input = html.match(/<input[^>]*>/)?.[0] || ''
-  assert.match(input, /placeholder="Enter your URL to preview"/)
-  assert.doesNotMatch(input, /value=/)
+  const html = readFileSync('plans/prototype/blink/viewer.js', 'utf8')
+  assert.match(html, /placeholder = 'Enter your URL to preview'/)
+  assert.doesNotMatch(html, /input\.value\s*=/)
 })
 
 import { preview, metadata } from '../api/blink.mjs'
