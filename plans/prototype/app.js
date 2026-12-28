@@ -439,12 +439,7 @@ export function tocDrawer() {
   close.onclick = scrim.onclick = () => set(false, true)
   links.forEach(link => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (isOpen()) set(false)
-    const target = document.getElementById(link.hash.slice(1))
-    if (target) {
-      target.tabIndex = -1
-      target.focus({ preventScroll: true })
-    }
+    if (isOpen()) set(false, true)
   }))
   document.addEventListener('keydown', e => {
     if (!isOpen()) return

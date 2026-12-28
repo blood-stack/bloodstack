@@ -11,3 +11,7 @@ Updated the [ranking prompt](blood-project-ranking-webai-diagnostic.md) for the 
 ## Lowercase brightwick
 
 Bloodstack uses lowercase brightwick throughout the showcase. All 20 tests passed. Chrome confirmed the rendered link and heading at 320 and 1920 pixels. Verify the deployed page after publishing.
+
+## Open links in new tabs
+
+All 99 showcase links open in new tabs. The original tab keeps its position and restores focus to the closed drawer button on mobile. The Chrome popup check failed before the change and passed afterward. All 23 unit tests, nine demo interactions and three index layouts passed. Vercel still declined the Git connection. Verify the direct deployment against the pushed files.

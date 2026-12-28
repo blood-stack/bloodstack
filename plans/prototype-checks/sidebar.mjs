@@ -50,10 +50,13 @@ const check = async (name, options, expect) => {
     return a.hash === '#bmoi' && box.bottom <= innerHeight + 1 && box.top >= 0
       && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
   })
+  const newTab = page.waitForEvent('popup', { timeout: 5000 })
   if (expect === 'drawer') await last.tap()
   else await last.press('Enter')
-  await page.waitForTimeout(150)
-  const arrived = await page.evaluate(() => location.hash === '#bmoi'
+  const project = await newTab
+  await project.waitForLoadState()
+  const arrived = await page.evaluate(() => !location.hash && !document.body.hasAttribute('data-toc-open'))
+    && await project.evaluate(() => location.hash === '#bmoi'
     && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
     && !document.body.hasAttribute('data-toc-open') && document.querySelector(':target').getBoundingClientRect().top < innerHeight)
   const ok = expect === 'sidebar'
