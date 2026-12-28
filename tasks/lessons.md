@@ -4,6 +4,8 @@ When the index grows, check the drawer title and list bounds after scrolling to 
 
 Record changes made during integration in an ordinary commit. Compare the reviewed tree with the tree after rebasing, especially when merging two branches.
 
+For a source snapshot on an orphan branch, unstage excluded paths with `git rm --cached` and verify the exact candidate tree against the tested files.
+
 - Inventory RED check hit EPIPE when head closed stdout. Full stream through grep confirmed the two extra rows. Postmortem lookup blocked by unrelated bond reference.
 - Catalog browser check had a separate hard-coded count. Use projects.length for both labels.
 - Vercel rejected GitHub connection for blood-stack/bloodstack-site. Project link was null. Check production separately.

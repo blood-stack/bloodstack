@@ -42,6 +42,8 @@ header .note, header > nav a { background-color: rgb(10 10 10 / 75%); box-shadow
 strong { font-weight: 700; color: var(--red-text) }
 nav { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 24px }
 nav a, .source { display: inline-flex; align-items: center; min-height: 44px }
+header > nav a { gap: .5ch }
+header > nav a .icon { color: #fff }
 /* Phone: the index is an off-canvas drawer, so the first project follows the header. */
 .toc-scrim { position: fixed; z-index: 25; inset: 0; background: #0a0a0adb; opacity: 0; visibility: hidden; transition: opacity .28s, visibility .28s }
 .toc-open { position: fixed; z-index: 26; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 1ch; min-height: 48px; padding: 0 16px 0 14px; border: 1px solid #4a4744; border-radius: 2px; background: #171514f5; color: var(--ink); font: 700 15px/1 Hack, monospace; text-transform: uppercase; letter-spacing: .06em; box-shadow: 0 8px 28px #000a }
