@@ -6,7 +6,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
-| Scroll down and back up with the mouse wheel, then stop. | Native scrolling continues while the fluid holds its last frame. Motion resumes after 150 ms without wheel input. |
+| Scroll rapidly with Bite, let it coast, then press Page Down and follow a project link. | The fluid holds its frame through scrolling and resumes 150 ms after both wheel input and page movement stop. Reduced motion keeps it still. |
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, BMOI is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |

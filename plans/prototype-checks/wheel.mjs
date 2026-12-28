@@ -9,11 +9,13 @@ try {
     const gl = document.querySelector('#fluid').getContext('webgl2')
     const draw = gl.drawArrays.bind(gl)
     window.draws = window.busy = 0
-    let wheel = -Infinity
-    addEventListener('wheel', () => { wheel = performance.now() }, { passive: true })
+    let motion = -Infinity
+    const moving = () => { motion = performance.now() }
+    addEventListener('wheel', moving, { passive: true })
+    addEventListener('scroll', moving)
     gl.drawArrays = (...args) => {
       window.draws++
-      if (performance.now() - wheel < 100) window.busy++
+      if (performance.now() - motion < 100) window.busy++
       draw(...args)
     }
   })
@@ -24,9 +26,19 @@ try {
     await page.waitForTimeout(50)
   }
   await page.waitForFunction(() => scrollY === 1440)
+  // Chrome can coalesce Bite's seven ticks and keep moving after input stops.
+  for (const ticks of [1, 6, 6, 5, 4, 3, 2, 1]) {
+    await page.mouse.wheel(0, 120 * ticks)
+    await page.waitForTimeout(16)
+  }
+  await page.waitForFunction(() => scrollY === 4800)
+  await page.keyboard.press('PageDown')
+  await page.waitForFunction(() => scrollY > 4800)
+  await page.evaluate(() => scrollTo({ top: 1440, behavior: 'smooth' }))
+  await page.waitForFunction(() => scrollY === 1440)
   const { busy, draws } = await page.evaluate(() => ({ busy, draws }))
   await page.waitForFunction(n => window.draws > n, draws)
-  assert.equal(busy, 0, 'WebGL draws during wheel bursts')
+  assert.equal(busy, 0, 'WebGL draws during wheel input or continued scrolling')
   assert.deepEqual(problems, [])
   console.log('✓ Native wheel travel and fluid resume')
 } finally {

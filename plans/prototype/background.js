@@ -231,19 +231,28 @@ export async function startFluid(canvas) {
     gl.drawArrays(gl.POINTS, 0, total)
     if (dt && !still.matches) shine?.frame(x, y, vx, vy, pull)
   }
-  // Leave the last fluid frame on screen while Chrome handles wheel input.
-  let wheelUntil = 0
-  addEventListener('wheel', () => { wheelUntil = performance.now() + 150 }, { passive: true })
+  // Chrome can keep scrolling after the last wheel event.
+  let resume
+  function pauseForScroll() {
+    cancelAnimationFrame(frame)
+    last = 0
+    clearTimeout(resume)
+    resume = setTimeout(() => {
+      if (!lost && !document.hidden && !still.matches) frame = requestAnimationFrame(animate)
+    }, 150)
+  }
+  addEventListener('wheel', pauseForScroll, { passive: true })
+  addEventListener('scroll', pauseForScroll, { passive: true })
   function animate(now) {
     if (still.matches) return sync()
     frame = requestAnimationFrame(animate)
-    if (now < wheelUntil) { last = 0; return }
     const ms = last ? now - last : 1000 / 60
     last = now
     draw(Math.min(.7, ms * .033), ms)
   }
   function sync() {
     if (lost) return
+    clearTimeout(resume)
     shine?.reset()
     if (document.hidden || still.matches) cancel()
     cancelAnimationFrame(frame)
