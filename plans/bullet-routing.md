@@ -73,3 +73,9 @@ Keep touch, pointer lock and drag firing rules intact. Revert the paired source 
 - [x] Check the 30,000-tick replay, 14 game tests and 23 site tests.
 
 Deploy the committed static archive to blood-home and compare the public game with the release. Revert this release to restore the previous controls.
+
+## Five monsters per wave
+
+- [x] Package Bullet 8ff69b0. Verify five at spawn and four after the first kill. All 23 site tests passed.
+
+Deploy the committed archive and compare the 16 live files. Revert this release to restore eight.
