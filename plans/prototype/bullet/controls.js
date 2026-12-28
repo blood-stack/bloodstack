@@ -13,7 +13,7 @@ export function bindControls(canvas,restart) {
   ammo.innerHTML = '<i></i>'.repeat(5)
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
-  const victory = byId('victory'), wave = byId('wave')
+  const victory = byId('victory')
   const quality = byId('quality')
   const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
   const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
@@ -89,7 +89,7 @@ export function bindControls(canvas,restart) {
     if (e.target === quality) return
     typed = (typed + e.key).slice(-3)
     if (typed === 'win') {
-      showVictory([5,32,19,131.4,2630],true)
+      showVictory([7,4,131.4,526],true)
       return
     }
     if (e.code === 'KeyQ' && document.body.classList.contains('play')) {
@@ -181,10 +181,10 @@ export function bindControls(canvas,restart) {
     document.body.classList.remove('play')
     byId('mock').hidden = !mock
     clearInput()
-    const [waves,shots,heads,longest,distance] = run
-    const kills = waves*5
+    const [shots,heads,longest,distance] = run
+    const kills = 5
     const values = [shots, (100*kills/shots).toFixed(1)+'%', heads, shots-kills,
-      longest.toFixed(1)+' m', (distance/1000).toFixed(2)+' km']
+      longest.toFixed(1)+' m', distance.toFixed(1)+' m']
     victory.querySelectorAll('dd').forEach((el,i)=>el.textContent=values[i])
     victory.showModal()
     if (locked()) document.exitPointerLock()
@@ -208,7 +208,6 @@ export function bindControls(canvas,restart) {
     },
     update({view,run},ms=0) {
       if (view[7] === 4 && !victory.open) showVictory(run)
-      if (wave.textContent !== String(run[0])) wave.textContent = run[0]
       if (fps.checked || position.checked) {
         elapsed += ms
         frames++
