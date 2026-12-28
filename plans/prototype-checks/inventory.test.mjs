@@ -20,10 +20,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   assert.deepEqual([...lead.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects.slice(0, 3))
   const toc = html.split('id="toc"')[1].split('</nav>')[0]
   assert.deepEqual([...toc.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects)
+  assert.equal(toc.match(/<a target="_self"/g)?.length, projects.length)
   const sections = [...html.matchAll(/<section class="project" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
   assert.deepEqual(sections.map(m => m[1]), projects)
   for (const [, id, section] of sections) {
-    const repo = 'blood-stack/' + (id === 'bloodstack' ? 'bloodstack-site' : id)
+    const repo = 'blood-stack/' + id
     assert.ok(section.includes('href="https://github.com/' + repo + '"'), id)
     assert.ok(section.includes('href="#' + id + '"'), id)
   }

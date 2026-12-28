@@ -50,15 +50,16 @@ const check = async (name, options, expect) => {
     return a.hash === '#bmoi' && box.bottom <= innerHeight + 1 && box.top >= 0
       && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
   })
-  const newTab = page.waitForEvent('popup', { timeout: 5000 })
+  const original = await page.evaluateHandle(() => document)
   if (expect === 'drawer') await last.tap()
+  else if (expect === 'sidebar') await last.click()
   else await last.press('Enter')
-  const project = await newTab
-  await project.waitForLoadState()
-  const arrived = await page.evaluate(() => !location.hash && !document.body.hasAttribute('data-toc-open'))
-    && await project.evaluate(() => location.hash === '#bmoi'
+  await page.waitForSelector('#toc [aria-current="location"][href="#bmoi"]', { state: 'attached', timeout: 3000 })
+  const arrived = await page.evaluate(original => document === original && location.hash === '#bmoi'
     && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
-    && !document.body.hasAttribute('data-toc-open') && document.querySelector(':target').getBoundingClientRect().top < innerHeight)
+    && !document.body.hasAttribute('data-toc-open')
+    && document.querySelector(':target').getBoundingClientRect().top < innerHeight, original)
+    && page.context().pages().length === 1
   const ok = expect === 'sidebar'
     ? before.position === 'fixed' && before.visible && !before.hamburger && before.columns === 1
       && before.right <= before.mainLeft - 16 && after.position === 'fixed' && after.left === before.left
