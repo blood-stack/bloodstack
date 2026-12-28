@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Link the existing Bloodstack project. Try scripts/executable_vercel-git --dry-run first."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = 'blood-stack/bloodstack-site'
+INSTALL = 'https://github.com/apps/vercel/installations/new'
+
+
+def run(*args: str) -> dict | None:
+    try:
+        result = subprocess.run(['vercel', *args], cwd=ROOT, text=True,
+                                capture_output=True, timeout=45, check=True)
+    except FileNotFoundError:
+        raise RuntimeError('Install the Vercel CLI with npm install -g vercel.')
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(error.stderr.strip() or 'Vercel command failed.')
+    if args[0] == 'api':
+        return json.loads(result.stdout)
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=f'Connect blood-home to {REPO} on main. Never replace an existing link.',
+        epilog='Example: scripts/executable_vercel-git --dry-run --json')
+    parser.add_argument('--dry-run', action='store_true', help='Inspect without connecting')
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument('--json', action='store_true', help='Print JSON')
+    output.add_argument('--plain', action='store_true', help='Print plain text')
+    output.add_argument('--quiet', action='store_true', help='Suppress success output')
+    args = parser.parse_args(argv)
+    try:
+        path = ROOT / '.vercel/project.json'
+        local = json.loads(path.read_text())
+        if local.get('projectName') != 'blood-home' or not local.get('projectId'):
+            raise ValueError(f'Expected blood-home in {path}')
+        query = ('api', '/v9/projects/' + local['projectId'])
+        project = run(*query)
+        if project['id'] != local['projectId'] or project['name'] != 'blood-home':
+            raise RuntimeError('Unexpected Vercel project.')
+        link = project.get('link')
+        if link is None and not args.dry_run:
+            run('git', 'connect', 'https://github.com/' + REPO + '.git', '--yes')
+            link = run(*query).get('link')
+        if link is None:
+            if not args.dry_run:
+                raise RuntimeError('Vercel still reports no Git connection.')
+            message = f'Would connect blood-home to {REPO}. Grant access at {INSTALL}'
+        elif (link.get('type') != 'github' or
+              f"{link.get('org')}/{link.get('repo')}" != REPO or
+              link.get('productionBranch') != 'main'):
+            raise RuntimeError('Unexpected repository or production branch. Check Vercel Git settings.')
+        else:
+            message = f'Connected to {REPO} on main. Verify the next production build separately.'
+        if not args.quiet:
+            print(json.dumps({'connected': link is not None, 'message': message}) if args.json else message)
+        return 0
+    except (ValueError, OSError, AttributeError, TypeError, KeyError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f'{error}\nCheck Vercel login and GitHub App access to {REPO} at {INSTALL}', file=sys.stderr)
+        return 3
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == '__main__':
+    sys.exit(main())

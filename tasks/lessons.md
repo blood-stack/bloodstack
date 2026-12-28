@@ -13,3 +13,5 @@ For a source snapshot on an orphan branch, unstage excluded paths with `git rm -
 Check wheel bursts and continued page motion separately. Chrome can finish a scroll after wheel events stop. Count animation callbacks as well as draw calls.
 
 For Blink, submit another domain and verify both card text and destination before clearing back to Bullet.
+
+Vercel can omit the link key on disconnected projects. Check GitHub App installation separately from CLI authorization.

@@ -39,3 +39,11 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bouncer · Compare i3 and Ubuntu options. | Dry runs show different recovery actions without changing the machine. |
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
 | bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
+
+## Production delivery
+
+| Action | Expected |
+|---|---|
+| Run `python3 -B -m unittest discover -s tests -p test_vercel_git.py`. | The CLI and simulated Git connection checks pass. |
+| Run `scripts/executable_vercel-git --dry-run --json`. | The linked project reports `connected: true` for blood-stack/bloodstack-site on main. A false result requires GitHub App access and the connection command. |
+| After a normal push to main, inspect the production deployment in Vercel and open [Blink](https://bloodstack.dev/blink). | The Git-triggered build is READY with the pushed SHA. Blink accepts another URL. A CLI deployment alone does not verify the trigger. |

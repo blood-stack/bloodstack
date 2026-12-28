@@ -83,3 +83,11 @@ The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come fr
 No licence file covers this page's own code; the third-party assets keep the licences above.
 
 Run `node --test tests/blink.test.mjs` for Blink. The static server supports same-origin pages. External previews need the Vercel function at `/api/blink`. It reads up to 512 KiB of public HTTP(S) HTML on default ports and follows up to four redirects. JavaScript-only pages and sites blocking automated requests may have incomplete or unavailable previews.
+
+### Restore Git deployments
+
+Install the [Vercel GitHub App](https://github.com/apps/vercel/installations/new) for just
+`blood-stack/bloodstack-site`. In a checkout linked to the existing `blood-home` project,
+use Python 3.10+ and the authenticated Vercel CLI to run `scripts/executable_vercel-git --dry-run`.
+Run `scripts/executable_vercel-git` to connect. It never disconnects another repository.
+Check the next push using the [production smoke test](docs/smoke-tests.md#production-delivery).
