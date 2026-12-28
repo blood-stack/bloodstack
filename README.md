@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **19 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/#brightwick), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
+Explore **19 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/brightwick/), [compare frame rates](https://bloodstack.dev/#bvid), then [zoom the photo wall](https://bloodstack.dev/#bond).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
@@ -38,9 +38,10 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 
 - `plans/prototype/` contains the static site. HTML keeps project descriptions and source links available at load time. CSS and ES modules provide the layout, controls and demos without a framework or build step.
 - `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally.
-- [Brightwick](https://brightwick-hp.vercel.app/) loads in a frame only after you select **Play Brightwick**. It needs WebGL2 and a network connection. **Close game** unloads it and discards progress.
+- [Brightwick](https://bloodstack.dev/brightwick/) loads in a frame only after you select **Play Brightwick**. It needs WebGL2 and a network connection. **Close game** unloads it and discards progress.
 - `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid while touch scrolling stays native. Reduced motion stops the logo reflection and starts the video paused.
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
+- Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
 
 ## Run locally
 

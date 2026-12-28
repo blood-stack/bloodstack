@@ -17,7 +17,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
-| brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play brightwick. Reopening starts a fresh game. The link opens the standalone game. |
+| brightwick · Visit `#brightwick`, play, walk with WASD or the stick and toggle names. Close and reopen. Try the new-tab link. | The game loads only on request. Kevin moves and the labels appear. Closing restores focus to Play brightwick. Reopening starts a fresh game. On production the frame and new tab use `/brightwick/`. Open `/brightwick` directly and reload. The address gains a trailing slash and the game still runs. |
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |

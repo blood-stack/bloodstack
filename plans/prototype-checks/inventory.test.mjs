@@ -27,7 +27,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   }
   assert.deepEqual(sections.map(m => m[2].match(/class="edition">(\d+)/)?.[1]),
     projects.map((_, i) => String(i + 1).padStart(2, '0')))
-  assert.ok(sections.find(m => m[1] === 'brightwick')[2].includes('href="https://brightwick-hp.vercel.app/"'))
+  assert.ok(sections.find(m => m[1] === 'brightwick')[2].includes('href="/brightwick/"'))
   assert.doesNotMatch(html, /href="#blood(?:disk)?"/)
   assert.match(html, /name="description" content="[^"]*19 projects/)
+})
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) test('Brightwick keeps relative assets under its own path', () => {
+  const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url)))
+  const redirect = config.redirects.find(rule => rule.source === '/brightwick')
+  assert.equal(redirect?.destination, '/brightwick/')
+  assert.equal(config.rewrites.find(rule => rule.source === '/brightwick/')?.destination, 'https://brightwick-hp.vercel.app/')
+  const game = config.rewrites.find(rule => rule.source === '/brightwick/:path*')
+  assert.equal(game?.destination, 'https://brightwick-hp.vercel.app/:path*')
 })

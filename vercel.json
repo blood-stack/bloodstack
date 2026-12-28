@@ -16,6 +16,21 @@
       "has": [{ "type": "host", "value": "blood.kevin-mok.com" }],
       "destination": "https://bloodstack.dev/:path*",
       "permanent": true
+    },
+    {
+      "source": "/brightwick",
+      "destination": "/brightwick/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/brightwick/",
+      "destination": "https://brightwick-hp.vercel.app/"
+    },
+    {
+      "source": "/brightwick/:path*",
+      "destination": "https://brightwick-hp.vercel.app/:path*"
     }
   ]
 }
