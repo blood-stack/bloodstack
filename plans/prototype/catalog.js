@@ -265,3 +265,62 @@ function markTarget() {
 }
 addEventListener('hashchange', markTarget)
 markTarget()
+
+{
+  const { root, buttons, output } = lab('boutme')
+  const graph = root.querySelector('.panes span:last-child')
+  switches(buttons, split => {
+    graph.hidden = !split
+    output.value = split ? '3 windows · terminal above graph' : '2 windows · side by side'
+  })
+}
+
+{
+  const { buttons, output } = lab('blink')
+  const card = output.value
+  switches(buttons, tags => {
+    output.value = tags ? 'og:title → Bullet\nog:image → /bullet/social-preview.png' : card
+  })
+}
+
+{
+  const { buttons, output } = lab('bmux')
+  switches(buttons, isolated => {
+    output.value = isolated ? 'A → 1   B → 2\nBoth images visible' : 'A → 1   B → 1\nB replaces A'
+  })
+}
+
+{
+  const { buttons, output } = lab('blooddisk')
+  switches(buttons, phone => {
+    output.value = phone
+      ? 'Allocated · 0 B reported\nApparent · 6 GB video + 3 GB photos'
+      : 'Allocated · 8 GB video + 4 GB photos'
+  })
+}
+
+{
+  const { buttons, output } = lab('bite')
+  switches(buttons, selected => {
+    const text = selected ? 'red moon' : 'empty'
+    output.value = 'Selection   ' + text + '\nClipboard   ' + text
+  })
+}
+
+{
+  const { root, buttons: [next], output } = lab('behold')
+  const matches = root.querySelectorAll('pre span')
+  function show(index) {
+    matches.forEach((match, i) => match.classList.toggle('match', i === index))
+    output.value = `/moon · ${index + 1} of ${matches.length}`
+    next.onclick = () => show((index + 1) % matches.length)
+  }
+  show(0)
+}
+
+{
+  const { buttons, output } = lab('booker')
+  switches(buttons, connected => {
+    output.value = 'Tea\nTerminal   15:00\nPhone      ' + (connected ? '15:00 · synced' : '14:00 · offline')
+  })
+}

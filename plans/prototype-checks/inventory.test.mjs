@@ -5,9 +5,12 @@ import test from 'node:test'
 
 // Projects with commits by Kevin Mok.
 export const projects = [
-  'bullet', 'brightwick', 'bvid', 'bond', 'bloodstack', 'burst', 'beam', 'bps',
-  'bitty', 'banger', 'board', 'bar', 'burn', 'bring',
-  'brash', 'blitzcord', 'bls', 'bsrc', 'bouncer', 'bssh', 'bmoi'
+  'bullet', 'brightwick', 'bvid', 'bond', 'bloodstack', 'boutme', 'blink',
+  'burst', 'beam', 'bps',
+  'bitty', 'bmux', 'banger', 'blooddisk', 'board', 'bar',
+  'bite', 'burn', 'bring',
+  'brash', 'blitzcord', 'bls', 'behold',
+  'bsrc', 'bouncer', 'bssh', 'booker', 'bmoi'
 ]
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index and source attribution survive without JavaScript', () => {
@@ -24,8 +27,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   const sections = [...html.matchAll(/<section class="project" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
   assert.deepEqual(sections.map(m => m[1]), projects)
   for (const [, id, section] of sections) {
-    const repo = 'blood-stack/' + id
-    assert.ok(section.includes('href="https://github.com/' + repo + '"'), id)
+    const source = id === 'blink' ? '/blink/' : 'https://github.com/blood-stack/' + id
+    assert.ok(section.includes('href="' + source + '"'), id)
     assert.ok(section.includes('href="#' + id + '"'), id)
   }
   assert.deepEqual(sections.map(m => m[2].match(/class="edition">(\d+)/)?.[1]),
@@ -35,7 +38,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   assert.ok(bullet.includes('href="/bullet/" target="_blank" rel="noopener"'))
   assert.match(bullet, /<iframe title="[^"]+" hidden>/)
   assert.match(bullet, /<img src="bullet.jpg".*loading="lazy"/)
-  assert.doesNotMatch(html, /href="#blood(?:disk)?"/)
+  assert.ok(sections.find(m => m[1] === 'blooddisk')[2].includes('href="https://github.com/TibixDev/blooddisk"'))
+  assert.ok(sections.find(m => m[1] === 'boutme')[2].includes('href="https://kevin-mok.com/"'))
+  assert.doesNotMatch(html, /href="#blood"|github.com\/blood-stack\/blink"/)
   for (const tag of ['<title>', 'name="description"', 'property="og:description"', 'class="lead"', 'class="toc-count"', 'class="toc-label"']) {
     assert.ok(html.split(tag)[1].split('<')[0].includes(projects.length + ' projects'), tag)
   }

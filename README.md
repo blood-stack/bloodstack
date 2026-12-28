@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **21 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
+Explore **28 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok. Sources live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 28 projects with commits by Kevin Mok. Public repositories live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 [Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Click to skip the opening. Move the mouse over the game to aim. Right-click once to zoom in and again to zoom out. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics. Press Escape or tap pause to change graphics, volume, sensitivity and debug displays. Sound starts muted.
 
@@ -17,24 +17,31 @@ Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok.
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack) | Adjust and reset the live fluid background. |
+| [boutme](https://github.com/blood-stack/boutme) | Split the terminal in a sample of the [portfolio desktop](https://kevin-mok.com/). |
+| [blink](https://bloodstack.dev/blink/) | Inspect the tags behind Bullet’s link card or open Blink to preview a public URL. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
 | [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle. Pause the CPU wave to compare the simulated workloads. |
 | [bitty](https://github.com/blood-stack/bitty) | Open a terminal pane, cycle focus and close the active shell. |
+| [bmux](https://github.com/blood-stack/bmux) | Map two panes’ image IDs to separate slots in the outer terminal. |
 | [banger](https://github.com/blood-stack/banger) | Browse a sample directory with j and k to preview pictures and code. |
+| [blooddisk](https://github.com/blood-stack/blooddisk) | Compare allocated space with the fork’s apparent-size fallback for phones. |
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
 | [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
+| [bite](https://github.com/blood-stack/bite) | Select a sample phrase and see the X11 selection and clipboard update together. |
 | [burn](https://github.com/blood-stack/burn) | Change quota consumption halfway through a usage window. |
 | [bring](https://github.com/blood-stack/bring) | Retry a blocked task, approve the merge and compare both log readers. |
 | [brash](https://github.com/blood-stack/brash) | Compare the paste repair prototype at 40 and 80 columns. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
 | [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort by size. Emoji and colors identify file types. |
+| [behold](https://github.com/blood-stack/behold) | Jump between highlighted search matches in a short file. |
 | [bsrc](https://github.com/blood-stack/bsrc) | Toggle the core library in the color terminal report to compare line counts. |
 | [bouncer](https://github.com/blood-stack/bouncer) | Compare simulated i3 and Ubuntu recovery actions. |
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
+| [booker](https://github.com/blood-stack/booker) | Reconnect a phone to preview a proposed offline calendar sync. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
 
-Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choose **00 landing** to return to the hero (`#top`) or **01–21** to jump to a project. Both stay in the same tab without resetting demos. The drawer closes automatically. Back and Forward revisit selections. Other links still open in a new tab.
+Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choose **00 landing** to return to the hero (`#top`) or **01–28** to jump to a project. Both stay in the same tab without resetting demos. The drawer closes automatically. Back and Forward revisit selections. Other links still open in a new tab.
 
 ![Phone disconnected while the PC runs a build](screenshots/phone-bssh.png)
 

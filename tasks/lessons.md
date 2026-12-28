@@ -17,3 +17,5 @@ For Blink, submit another domain and verify both card text and destination befor
 Vercel can omit the link key on disconnected projects. Check GitHub App installation separately from CLI authorization.
 
 Use a named Chrome session for index history checks. Verify the selected URL before reading drawer state across steps.
+
+When checking focus after an index jump, compare the focused element ID with the fragment minus its leading hash.

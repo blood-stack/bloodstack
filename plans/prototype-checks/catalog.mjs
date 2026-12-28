@@ -50,6 +50,20 @@ for (const width of [320, 1920]) {
       else await button.press('Enter')
       await demo.locator('output').filter({ hasText: result }).waitFor({ timeout: 3000 })
     }
+    await use('boutme', /split/i, /3 windows/)
+    await use('boutme', /split/i, /2 windows/)
+    await use('blink', /metadata/i, /og:title/)
+    await use('blink', /metadata/i, /bloodstack.dev/)
+    await use('bmux', /isolate/i, /B → 2/)
+    await use('bmux', /isolate/i, /B → 1/)
+    await use('blooddisk', /phone/i, /Apparent.*6 GB/s)
+    await use('blooddisk', /phone/i, /Allocated/)
+    await use('bite', /select/i, /Clipboard +red moon/)
+    await use('bite', /select/i, /Clipboard +empty/)
+    await use('behold', /next match/i, /2 of 2/)
+    await use('behold', /next match/i, /1 of 2/)
+    await use('booker', /connect/i, /Phone +15:00/)
+    await use('booker', /connect/i, /Phone +14:00/)
     await use('beam', /shadow/i, /shadow = true/)
     assert.notEqual(await page.locator('.beam-window').first().evaluate(e => getComputedStyle(e).boxShadow), 'none')
     await use('beam', /round/i, /corner-radius = 16/)
@@ -128,7 +142,8 @@ for (const width of [320, 1920]) {
         const columns = await page.locator('#toc li').evaluateAll(items =>
           items.map(item => item.getBoundingClientRect().left))
         assert.equal(new Set(columns).size, 3, 'column count at ' + size)
-        assert.deepEqual(columns, projects.map((_, i) => columns[Math.floor(i / 7) * 7]))
+        const rows = Math.ceil(projects.length / 3)
+        assert.deepEqual(columns, projects.map((_, i) => columns[Math.floor(i / rows) * rows]))
       }
       const clipped = await page.evaluate(() => [...document.querySelectorAll(
         'html, .lead, .project, .rail, .body, .toc, .toc ol, .toc li, .lab button, .lab output, .lab pre'

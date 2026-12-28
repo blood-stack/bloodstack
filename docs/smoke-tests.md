@@ -9,9 +9,9 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Scroll rapidly with Bite, let it coast, then press Page Down and follow a project link. | The fluid holds its frame through scrolling and resumes 150 ms after both wheel input and page movement stop. Reduced motion keeps it still. |
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Change the bond zoom, tap the last drawer link, then go Back. | The drawer closes and BMOI appears in the same tab. Back restores the previous location with zoom unchanged. |
-| From BMOI, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to BMOI. Bullet stays 01 of 21. |
+| From BMOI, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to BMOI. Bullet stays 01 of 28. |
 | Resize an open drawer through 640 px, then back to phone width. | The landing link takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 21 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–07, 08–14 and 15–21 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
+| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 28 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–10, 11–20 and 21–28 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 
 ## Demos
@@ -25,20 +25,27 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bvid · With reduced motion, step twice from the start. | After 200 ms the samples show 3 and 12 frames. |
 | bond · Move the slider to its maximum, then fit all. | Every one of the 24 tiles fits inside the wall. |
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
+| boutme · Split the terminal twice. | The frame graph opens below the terminal and closes again. The portfolio link opens kevin-mok.com. |
+| blink · Show metadata twice. | The Bullet card shows its title and image tags, then the original link preview. Open Blink launches the full tool. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |
 | bps · Pause and play the wave. Choose Video, collapse Browser × 3, select Idle, then expand again. | Page load spikes, Video stays high with GPU at 52%, and Idle stays near the baseline. Reduced motion shows a static trace without a pause button. |
 | bitty · Open a shell, cycle focus, then close. | The focused pane disappears and the others fill its space. |
+| bmux · Isolate image IDs. | Both panes send image 1. The outer terminal uses slots 1 and 2. |
 | banger · Focus the first file, press j twice and k once. | Python, JSON and Python previews appear in order. |
+| blooddisk · Switch to the phone mount. | The sample reports zero allocated bytes and displays 6 GB of video and 3 GB of photos. |
 | board · Replay the swipe, press Backspace, type b, pick blue and press Backspace again. Reset. | The first Backspace removes “red” and its space. The second removes just the space after “blue”. Reset restores “Paint it ”. |
 | bar · Choose workspace 2, raise the volume once, return to workspace 1 and lower it. | The editor replaces the shell. All three panels show 45% until you lower the volume back to 40%. |
+| bite · Select the phrase. | Both simulated buffers show “red moon”. |
 | burn · Move usage below and above half. | The pace changes with consumption. |
 | bring · Retry the failed task, approve it and reset. | Both readers show the merge. Reset restores the blocked task. |
 | brash · Wrap at 40 columns and switch tabs with arrow keys. Restore 80 columns. | Both examples repair to one command with the quoted string and path intact. |
 | blitzcord · Schedule tea and advance the clock. | The reminder fires when due. |
 | bls · Reveal hidden files and sort by size. | Dotfiles appear and rows reorder by byte size. |
+| behold · Choose Next match twice. | Highlight moves to line 4 then returns to line 2. |
 | bouncer · Compare i3 and Ubuntu options. | Dry runs show different recovery actions without changing the machine. |
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
+| booker · Connect the phone. | Both times show 15:00. Toggle back to see the offline sample again. |
 | bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
 
 ## Production delivery
@@ -53,7 +60,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
-| Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each non-game section has a matching short link. |
+| Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each catalog section has a short link. Blink, Boutme and both games keep their standalone destinations. |
 | On bloodstack.dev, open /blink, /brightwick and /bullet with and without a final slash. | Blink shows “Example” beside the Bullet link. Submit example.com to hide the label, then submit an empty field to restore it. Both games load their own Wasm and controls. |
 | Open /bvid, /burst/, /boutme and /unknown-project. | The first two scroll to their named demos. Boutme opens kevin-mok.com. The unknown path returns 404. |
 | Open /burst at 320px and desktop widths, press Tab, then select Beam. | A padded red glow follows the selected project without horizontal scrolling. The focused link keeps its own outline. |

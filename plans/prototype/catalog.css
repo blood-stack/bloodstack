@@ -161,3 +161,17 @@ header nav a { color: var(--ink) }
 #board output::after { content: ""; border-right: 2px solid var(--red-text) }
 #board .suggestions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px }
 #board .suggestions button { padding: 0 4px; color: var(--red-text) }
+
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-height: 112px }
+.panes span:not([hidden]) {
+  display: grid; place-items: center; padding: 8px; background: #49212b;
+  color: var(--ink); border: 1px solid #c45163; text-align: center
+}
+.panes span:first-child { background: #1d2637; border-color: #648acc }
+#boutme .panes span:first-child { grid-row: span 2 }
+#boutme .panes span:nth-child(2):has(+ [hidden]) { grid-row: span 2 }
+#boutme .panes span:last-child { background: #143732; border-color: #53aea2 }
+#blooddisk .panes { grid-template-columns: 2fr 1fr }
+#blink img { display: block; width: 100%; height: auto }
+#blink output { margin-top: 0 }
+#behold .match { background: #ff6978; color: var(--ground) }
