@@ -53,24 +53,39 @@ function switches(buttons, draw) {
 
 {
   const { buttons, output } = lab('bls')
-  const files = [['.env', 12], ['notes', 230], ['video', 8600]]
+  const files = [
+    ['📄 .env', 12, 'hidden-file'],
+    ['📜 notes.md', 230, 'markdown'],
+    ['🎬 video.mp4', 8600, 'video']
+  ]
   switches(buttons, (hidden, size) => {
-    const entries = files.filter(([name]) => hidden || !name.startsWith('.'))
+    const entries = files.filter(([, , type]) => hidden || type !== 'hidden-file')
     if (size) entries.sort((a, b) => b[1] - a[1])
-    output.value = [
-      `$ bls -1F${hidden ? 'A' : ''}${size ? 'S' : ''}`,
-      'src/', ...entries.map(([name, bytes]) => name.padEnd(9) + String(bytes).padStart(5) + ' B')
-    ].join('\n')
+    output.replaceChildren(`$ bls -1F${hidden ? 'A' : ''}${size ? 'S' : ''} --icons emoji\n`)
+    for (const [name, bytes, type] of [['📁 src/', null, 'folder'], ...entries]) {
+      const row = document.createElement('span')
+      row.className = type
+      row.textContent = name
+      if (bytes !== null) row.append(Object.assign(document.createElement('small'), { textContent: bytes + ' B' }))
+      output.append(row)
+    }
   })
 }
 
 {
   const { buttons, output } = lab('bsrc')
   switches(buttons, includeCore => {
-    // Counts from bsrc --plain at d1e8599, with the report stacked for phones.
-    output.value = includeCore
-      ? '$ bsrc app core\nBlood · 19 files\n\n4,163 code\n  167 comments\n  235 blank\n4,565 total'
-      : '$ bsrc app\nBlood · 8 files\n\n  629 code\n    5 comments\n   39 blank\n  673 total'
+    // The app and core at d1e8599 contain only Blood, so the two rows agree.
+    const values = includeCore ? ['19', '4,163', '167', '235', '4,565'] : ['8', '629', '5', '39', '673']
+    const heading = document.createElement('strong')
+    heading.textContent = '📊 bsrc  Source lines by language'
+    const counts = document.createElement('span')
+    counts.className = 'counts'
+    const labels = ['Language', 'Files', 'Code', 'Comment', 'Blank', 'Total']
+    for (const textContent of [...labels, '🩸 Blood', ...values, '🧮 Total', ...values]) {
+      counts.append(Object.assign(document.createElement('span'), { textContent }))
+    }
+    output.replaceChildren(includeCore ? '$ bsrc app core\n' : '$ bsrc app\n', heading, counts)
   })
 }
 

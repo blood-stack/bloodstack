@@ -25,8 +25,8 @@ Kevin Mok’s independent showcase covers 20 projects with commits by Kevin Mok.
 | [bring](https://github.com/blood-stack/bring) | Retry a blocked task, approve the merge and compare both log readers. |
 | [brash](https://github.com/blood-stack/brash) | Compare the paste repair prototype at 40 and 80 columns. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
-| [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort a listing by size. |
-| [bsrc](https://github.com/blood-stack/bsrc) | Include the core library to see how much of bsrc’s code it contains. |
+| [bls](https://github.com/blood-stack/bls) | Reveal hidden files and sort by size. Emoji and colors identify file types. |
+| [bsrc](https://github.com/blood-stack/bsrc) | Toggle the core library in the color terminal report to compare line counts. |
 | [bouncer](https://github.com/blood-stack/bouncer) | Compare simulated i3 and Ubuntu recovery actions. |
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |

@@ -40,14 +40,29 @@ for (const width of [320, 1920]) {
     await use('beam', /shadow/i, /shadow = true/)
     assert.notEqual(await page.locator('.beam-window').first().evaluate(e => getComputedStyle(e).boxShadow), 'none')
     await use('beam', /round/i, /corner-radius = 16/)
-    await use('bls', /hidden/i, /\.env/)
-    await use('bls', /size/i, /video.*notes/s)
+    const listing = page.locator('#bls output')
     const counter = page.locator('#bsrc output')
-    const appOnly = /8 files.*629 code.*5 comments.*39 blank.*673 total/s
-    assert.match(await counter.innerText(), appOnly)
-    await use('bsrc', /include core/i, /19 files.*4,163 code.*167 comments.*235 blank.*4,565 total/s)
+    assert.match(await listing.innerText(), /📁 src\/.*📜 notes\.md.*🎬 video\.mp4/s)
+    assert.doesNotMatch(await listing.innerText(), /\.env/)
+    assert.match(await counter.innerText(), /📊 bsrc.*🩸 Blood.*🧮 Total/s)
+    await use('bls', /hidden/i, /📄 \.env/)
+    await use('bls', /size/i, /🎬 video\.mp4.*8600 B.*📜 notes\.md.*230 B.*📄 \.env.*12 B/s)
+    const colors = await listing.locator('span').evaluateAll(items => items.map(el => getComputedStyle(el).color))
+    assert.equal(new Set(colors).size, 4)
+    const checkReport = async values => {
+      assert.deepEqual(await counter.locator('.counts > *').allTextContents(), [
+        'Language', 'Files', 'Code', 'Comment', 'Blank', 'Total', '🩸 Blood', ...values, '🧮 Total', ...values
+      ])
+      assert.equal(await counter.locator('strong').evaluate(el => getComputedStyle(el).color), 'rgb(103, 232, 249)')
+      assert.equal(await counter.locator('.counts > :last-child').evaluate(el => getComputedStyle(el).fontWeight), '700')
+    }
+    const appOnly = ['8', '629', '5', '39', '673']
+    await checkReport(appOnly)
+    await use('bsrc', /include core/i, /4,163/)
+    await checkReport(['19', '4,163', '167', '235', '4,565'])
     assert.ok(await counter.evaluate(el => el.scrollWidth <= el.clientWidth))
-    await use('bsrc', /include core/i, appOnly)
+    await use('bsrc', /include core/i, /629/)
+    await checkReport(appOnly)
     const bps = page.locator('#bps')
     assert.ok(await bps.locator('#processes').isVisible())
     assert.equal(await bps.locator('[aria-controls="processes"]').getAttribute('aria-expanded'), 'true')

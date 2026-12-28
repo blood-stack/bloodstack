@@ -80,6 +80,27 @@ header nav a { color: var(--ink) }
 .lab .controls { margin-bottom: 16px }
 .lab button[aria-pressed=true], .lab button[aria-expanded=true] { color: #100a0b; background: #ff6978 }
 .lab .controls button:not(:disabled) { border-color: #be626e }
+#bls output span { display: flex; justify-content: space-between; max-width: 26ch }
+#bls output small { font: inherit; color: var(--ink) }
+#bls .folder { color: #659cff }
+#bls .markdown { color: #94bdff }
+#bls .video { color: #f5a1fa }
+#bsrc output { container-type: inline-size }
+#bsrc output strong { color: #67e8f9 }
+#bsrc .counts {
+  display: grid; grid-template-columns: repeat(6, auto); max-width: 46ch;
+  text-align: right; white-space: nowrap
+}
+#bsrc .counts span:nth-child(6n+1) { text-align: left }
+#bsrc .counts span:nth-child(-n+6) { border-bottom: 1px solid }
+#bsrc .counts span:nth-last-child(-n+6) { font-weight: 700; border-top: 3px solid }
+@container (width < 44ch) {
+  #bsrc .counts { grid-template: repeat(6, auto) / repeat(3, auto); grid-auto-flow: column }
+  #bsrc .counts span:nth-child(-n+6) { text-align: left; border: none }
+  #bsrc .counts span:nth-last-child(-n+6) { border: none }
+  #bsrc .counts span:nth-child(6n+1) { text-align: right; border-bottom: 1px solid }
+  #bsrc .counts span:first-child { text-align: left }
+}
 .beam-scene { height: 210px; position: relative; background: repeating-linear-gradient(130deg, #f47b73 0 22px, #d4415b 22px 64px, #723148 64px 120px) }
 .beam-window { position: absolute; inset: 8% auto auto 6%; width: 62%; padding: 12px; height: 58%; background: #180e18; color: var(--ink); font-size: 14px }
 .beam-window + .beam-window { inset: auto 6% 8% auto; background: #392539 }
