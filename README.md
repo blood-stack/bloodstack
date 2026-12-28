@@ -6,7 +6,7 @@ Explore **28 projects** built with and around Blood. [Play Bullet](https://blood
 
 Kevin Mok’s independent showcase covers 28 projects with commits by Kevin Mok. Public repositories live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
-[Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Click to skip the opening. Move the mouse over the game to aim. Right-click once to zoom in and again to zoom out. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics. Press Escape or tap pause to change graphics, volume, sensitivity and debug displays. Sound starts muted.
+[Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Click to skip the opening. Move the mouse over the game to aim. Right-click once to zoom in and again to zoom out. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics. Auto starts at Epic and tunes the render resolution every second, giving back 10% steps before it drops shadows or effects, so the game holds 60 fps. Press Escape or tap pause to change graphics, volume, sensitivity and debug displays. Sound starts muted.
 
 ## Projects
 
