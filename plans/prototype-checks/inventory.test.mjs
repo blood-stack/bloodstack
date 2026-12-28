@@ -14,7 +14,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   const html = readFileSync(new URL('../prototype/index.html', import.meta.url), 'utf8')
   assert.ok(html.includes('<link rel="canonical" href="https://bloodstack.dev/">'))
   assert.ok(html.includes('<meta property="og:url" content="https://bloodstack.dev/">'))
-  assert.ok(html.split('aria-label="Elsewhere"')[1].split('</nav>')[0].includes('<a href="https://github.com/blood-stack">'))
+  assert.equal(html.split('aria-label="Elsewhere">')[1].split('</nav>')[0],
+    '<a href="https://github.com/blood-stack">Blood Stack on GitHub</a><a href="https://kevin-mok.com/">kevin-mok.com</a><a href="https://blood-lang.org/">About Blood</a>')
   const lead = html.split('class="lead"')[1].split('</p>')[0]
   assert.deepEqual([...lead.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects.slice(0, 3))
   const toc = html.split('id="toc"')[1].split('</nav>')[0]
