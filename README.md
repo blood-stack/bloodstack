@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **21 projects** built with and around Blood. [Play brightwick](https://bloodstack.dev/#brightwick), [play Bullet](https://bloodstack.dev/#bullet), then [compare frame rates](https://bloodstack.dev/#bvid).
+Explore **21 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
@@ -12,8 +12,8 @@ Kevin Mok’s independent showcase covers 21 projects with commits by Kevin Mok.
 
 | Project | Try it |
 |---|---|
-| [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [Bullet](https://github.com/blood-stack/bullet) | Aim from the rooftop and follow each lethal shot in slow motion. |
+| [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |

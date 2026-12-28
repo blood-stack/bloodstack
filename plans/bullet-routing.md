@@ -42,3 +42,13 @@ Add a second playable catalog entry. Reuse the existing game preview, controls a
 **feat: embed Bullet alongside Brightwick** — Source published to blood-stack/bullet at 58fe36e. The inventory check failed on the missing opening link before the new entry. The touch layout check caught the fixed menu covering the instructions. The catalog now selects input-specific instructions and scrolls the frame below that menu. Both checks passed. The game code and both standalone routes are unchanged.
 
 All 23 prototype tests passed. The catalog, sidebar and demos Chrome scripts passed, including 320 px layout, keyboard and touch, the final index link, reduced motion, switching games and WebGL fallback. Real local gameplay at 1440 and 390 px requested zero game files before Play and all 13 after it. A shot reduced the survivors to seven. Close unloaded the game and restored focus. Both preview URLs answered on the tailnet. The Vercel Git connection remains unset. Compare the production archive to the pushed revision and repeat both shots after promotion.
+
+## Feature Bullet first
+
+**feat: lead the project catalog with Bullet**
+
+- [x] Confirm the inventory test fails on the old first link. Move Bullet to 01 and Brightwick to 02 in the lead, index, sections and README.
+- [x] Compare all 13 shipped files with the local Bullet web build. They match byte for byte.
+- [x] All 23 site tests passed. Chrome passed the catalog at 320 and 1920 px and sidebar checks on phone, desktop and widescreen.
+
+Vercel still rejects the Git connection. Deploy only the pushed static archive and routing config, then verify the live order and play in the frame. Restore the deployment for 00e7f3f to roll back.
