@@ -61,3 +61,8 @@ Vercel still rejects the Git connection. Deploy only the pushed static archive a
 Keep touch, pointer lock and drag firing rules intact. Revert the paired source and site changes to roll back.
 
 **feat: enable hover aiming and right-click zoom in Bullet** — All 13 release files match Bullet a61bb5b. All 23 site tests passed. Chrome passed the catalog at 320 and 1920 px, fallback, hover, toggle, fire, drag and four touch sizes. Vercel still rejects the Git connection. Deploy the pushed static archive and verify the production game route.
+
+## Bullet link previews
+
+- [x] Keep the deployed game controls intact and add static social metadata and the matching 1280 × 640 PNG.
+- [x] All 23 site tests passed. The Git connection remains unavailable. Deploy the committed archive and check public bytes from Bullet. Revert the metadata and image together to roll back.
