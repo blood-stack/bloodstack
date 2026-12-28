@@ -15,7 +15,7 @@ Kevin Mok’s independent showcase covers 18 projects with commits by Kevin Mok.
 | [Bloodstack](https://github.com/blood-stack/bloodstack-site) | Adjust and reset the live fluid background. |
 | [burst](https://github.com/blood-stack/burst) | Drag a region or select the notes to simulate a PNG or a timed WebM. |
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
-| [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle to see which process uses the most CPU. |
+| [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle. Pause the CPU wave to compare the simulated workloads. |
 | [bitty](https://github.com/blood-stack/bitty) | Open a terminal pane, cycle focus and close the active shell. |
 | [banger](https://github.com/blood-stack/banger) | Browse a sample directory with j and k to preview pictures and code. |
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
@@ -61,6 +61,8 @@ node plans/prototype-checks/catalog.mjs
 node plans/prototype-checks/sidebar.mjs
 node plans/prototype-checks/hack.mjs
 node plans/prototype-checks/selection.mjs
+node plans/prototype-checks/wheel.mjs
+node plans/prototype-checks/waves.mjs
 ```
 
 Use the [manual checks](docs/smoke-tests.md) for touch, keyboard, screen sizes and motion. To refresh screenshots, run `node plans/prototype-checks/screenshots.mjs`. The social preview generator `node scripts/social-preview.mjs` writes the source image and its deployed copy.

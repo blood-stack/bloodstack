@@ -49,15 +49,26 @@ function switches(buttons, draw) {
   const rows = processes.querySelectorAll('p')
   const samples = [
     { cpu: [61, 11, 4], history: [5, 6, 4, 9, 8, 36, 22, 64, 51, 92, 73, 83, 46, 57, 39, 73, 66, 88] },
-    { cpu: [16, 6, 52], history: [8, 12, 39, 63, 87, 65, 74, 82, 71, 64, 78, 80, 68, 72, 84, 70, 66, 81] },
-    { cpu: [1, 3, 0], history: [76, 62, 71, 30, 36, 12, 9, 5, 7, 3, 5, 3, 9, 4, 3, 4, 6, 3] }
+    { cpu: [16, 6, 52], history: [75, 69, 71, 79, 84, 77, 72, 68, 71, 77, 81, 74, 69, 72, 84, 78, 70, 66] },
+    { cpu: [1, 3, 0], history: [4, 3, 4, 6, 3, 4, 9, 5, 7, 3, 5, 3, 9, 4, 3, 4, 6, 3] }
   ]
+  const wave = root.querySelector('polyline')
+  const toggle = root.querySelector('.wave-toggle')
+  toggle.onclick = () => {
+    const paused = wave.classList.toggle('paused')
+    toggle.textContent = paused ? '▶' : 'Ⅱ'
+    toggle.ariaLabel = toggle.title = paused ? 'Play wave' : 'Pause wave'
+  }
+  new IntersectionObserver(([entry]) => wave.classList.toggle('visible', entry.isIntersecting))
+    .observe(root.querySelector('.cpu-history'))
   function draw({ cpu, history }) {
     const total = cpu.reduce((sum, value) => sum + value, 0)
     root.querySelector('.cpu-total').textContent = total + '% CPU'
     root.querySelector('.bar').style.setProperty('--part', total + '%')
-    const points = [...history, total].map((value, i) => `${i * 20},${100 - value}`)
-    root.querySelector('polyline').setAttribute('points', points.join(' '))
+    // Two matching periods make the one-viewport slide seamless.
+    const cycle = [...history, total]
+    const points = [...cycle, ...cycle, cycle[0]].map((value, i) => `${i * 360 / cycle.length},${100 - value}`)
+    wave.setAttribute('points', `0,102 ${points.join(' ')} 720,102`)
     const peak = cpu.indexOf(Math.max(...cpu))
     rows.forEach((row, i) => {
       row.classList.toggle('busiest', i === peak)

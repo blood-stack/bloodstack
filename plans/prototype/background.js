@@ -231,9 +231,13 @@ export async function startFluid(canvas) {
     gl.drawArrays(gl.POINTS, 0, total)
     if (dt && !still.matches) shine?.frame(x, y, vx, vy, pull)
   }
+  // Leave the last fluid frame on screen while Chrome handles wheel input.
+  let wheelUntil = 0
+  addEventListener('wheel', () => { wheelUntil = performance.now() + 150 }, { passive: true })
   function animate(now) {
     if (still.matches) return sync()
     frame = requestAnimationFrame(animate)
+    if (now < wheelUntil) { last = 0; return }
     const ms = last ? now - last : 1000 / 60
     last = now
     draw(Math.min(.7, ms * .033), ms)

@@ -205,10 +205,11 @@ Except as contained in this notice, the names of Gnome, the Gnome Foundation, an
     <p class="try">Sample CPU use. <span>Switch workloads to find the busiest process.</span></p>
     <div class="controls" role="group" aria-label="Sample workload">
       <button aria-pressed="true">Page load</button><button aria-pressed="false">Video</button><button aria-pressed="false">Idle</button>
+      <button class="wave-toggle" aria-label="Pause wave" title="Pause wave">Ⅱ</button>
     </div>
     <div class="controls"><button aria-expanded="true" aria-controls="processes">Browser × 3</button><strong class="cpu-total">76% CPU</strong></div>
-    <svg class="cpu-history" viewBox="0 0 360 100" preserveAspectRatio="none" role="img" aria-label="Sample CPU history, newest on the right">
-      <polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <svg class="cpu-history" viewBox="0 0 360 100" preserveAspectRatio="none" role="img" aria-label="Simulated CPU load over time">
+      <polyline fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg>
     <div class="bar" style="--part:76%"><i></i></div>
     <div id="processes">

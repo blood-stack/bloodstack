@@ -6,6 +6,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
+| Scroll down and back up with the mouse wheel, then stop. | Native scrolling continues while the fluid holds its last frame. Motion resumes after 150 ms without wheel input. |
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
 | Tap the last drawer link, reload the fragment and scroll upward. | The drawer closes, BMOI is visible and the page scrolls freely. |
 | Resize an open drawer through 640 px, then back to phone width. | The inline index takes focus, then the drawer button. The page remains scrollable. |
@@ -21,7 +22,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Bloodstack · Change opacity and reset. | The background fades and returns to its original strength. |
 | burst · Drag a box by touch. Switch to clip and activate Select notes with Enter. | The bordered preview shows the selected area at the reported size. Clip mode hides it. The WebM counter finishes after three seconds. |
 | beam · Toggle shadows and rounding. | The sample window edges change independently. |
-| bps · Choose Video, collapse Browser × 3, select Idle, then expand again. | The tree starts open at 76% CPU. Video highlights GPU at 52%. Idle highlights the browser at 3%. |
+| bps · Pause and play the wave. Choose Video, collapse Browser × 3, select Idle, then expand again. | Page load spikes, Video stays high with GPU at 52%, and Idle stays near the baseline. Reduced motion shows a static trace without a pause button. |
 | bitty · Open a shell, cycle focus, then close. | The focused pane disappears and the others fill its space. |
 | banger · Focus the first file, press j twice and k once. | Python, JSON and Python previews appear in order. |
 | board · Replay the swipe, press Backspace, type b, pick blue and press Backspace again. Reset. | The first Backspace removes “red” and its space. The second removes just the space after “blue”. Reset restores “Paint it ”. |
