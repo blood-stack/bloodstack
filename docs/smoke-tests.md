@@ -47,3 +47,11 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Run `python3 -B -m unittest discover -s tests -p test_vercel_git.py`. | The CLI and simulated Git connection checks pass. |
 | Run `scripts/executable_vercel-git --dry-run --json`. | The linked project reports `connected: true` for blood-stack/bloodstack-site on main. A false result requires GitHub App access and the connection command. |
 | After a normal push to main, inspect the production deployment in Vercel and open [Blink](https://bloodstack.dev/blink). | The Git-triggered build is READY with the pushed SHA. Blink accepts another URL. A CLI deployment alone does not verify the trigger. |
+
+## Project short links
+
+| Action | Expected |
+|---|---|
+| Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each non-game section has a matching short link. |
+| On bloodstack.dev, open /blink, /brightwick and /bullet with and without a final slash. | Blink shows the Bullet card. Both games load their own Wasm and controls. |
+| Open /bvid, /burst/, /boutme and /unknown-project. | The first two scroll to their named demos. Boutme opens kevin-mok.com. The unknown path returns 404. |
