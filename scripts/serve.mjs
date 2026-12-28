@@ -579,6 +579,10 @@ function makePathResolver(rootDir) {
 async function serveStatic(options, port, staticDir) {
   const resolveRequestPath = makePathResolver(staticDir);
   const server = http.createServer(async (request, response) => {
+    if (/^\/bullet(?:\?|$)/.test(request.url)) {
+      response.writeHead(307, { Location: '/bullet/' + new URL(request.url, 'http://localhost').search });
+      return response.end();
+    }
     // The static preview has no Vercel rewrites.
     if (/^\/brightwick\/?(?:\?|$)/.test(request.url)) {
       response.writeHead(307, { Location: 'https://brightwick-hp.vercel.app/' + new URL(request.url, 'http://localhost').search });

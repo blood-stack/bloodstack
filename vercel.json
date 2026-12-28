@@ -18,6 +18,11 @@
       "permanent": true
     },
     {
+      "source": "/bullet",
+      "destination": "/bullet/",
+      "permanent": false
+    },
+    {
       "source": "/brightwick",
       "destination": "/brightwick/",
       "permanent": false
