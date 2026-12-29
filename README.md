@@ -1,6 +1,6 @@
 # Bloodstack
 
-Explore **28 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
+Explore **28 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play Brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
@@ -57,6 +57,14 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 - [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev. Enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. The compact `#blink` catalog section keeps its own inline preview and links here.
 - Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish the game files and social-preview.png together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
 - Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
+
+## Tech stack and why chosen
+
+- **Blood compiled to WebAssembly.** `fluid.wasm`, Bullet and Brightwick are compiled output, so the demos run the same compiler as the native tools. The fluid fills the page background, which makes the language claim visible instead of asserted.
+- **HTML, CSS and ES modules with no framework or build step.** `plans/prototype/` is served as-is, so a reader runs one command and sees the finished site; nothing needs bundling or installing to check the layout.
+- **WebGL2 for the background and the games.** `background.js` sends drags into Blood's fluid pass on the GPU, and native scrolling pauses it so animation never fights the page.
+- **Node 22 with `node:test` and Playwright on Chrome.** Layout, demos, sidebar, wheel and selection behaviour are checked in a real browser, so CSS-only regressions fail locally instead of in review.
+- **Vercel static hosting plus functions.** `vercel.json` publishes the files, and Blink's `/api/preview`, `/api/meta` and `/api/image` routes fetch, guard and proxy link previews in the same deployment, so no second service needs keeping alive.
 
 ## Run locally
 

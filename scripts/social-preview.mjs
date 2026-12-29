@@ -27,13 +27,20 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const browser = await chromium.launch({ channel: 'chrome' })
 
 // The card is 1280x640: the site header on top, a caption band under it.
-const hero = await browser.newPage({ viewport: { width: 1280, height: 546 } })
+const hero = await browser.newPage({ viewport: { width: 1280, height: 520 } })
 await hero.goto(`http://127.0.0.1:${server.address().port}/`)
 await hero.waitForSelector('#fluid[data-ready]', { state: 'attached' })
+// Hide the live frame counter: a still of one headless capture would print a
+// misleading number on the card.
 await hero.addStyleTag({ content: `
-  header { padding-block: 12px; min-height: 100svh }
-  .bloodstack { width: 560px; margin-bottom: 16px }
-  header .note, header nav { margin-top: 12px }
+  #fps { display: none !important }
+` })
+await hero.addStyleTag({ content: `
+  header { padding-block: 10px; min-height: 100svh }
+  .bloodstack { width: 620px; margin-bottom: 14px }
+  header .lead { font-size: 20px; line-height: 1.6 }
+  header .note { margin-top: 10px; font-size: 15px; line-height: 1.4 }
+  header nav { margin-top: 8px; font-size: 15px }
 ` })
 await hero.evaluate(async () => {
   await document.fonts.ready
@@ -51,21 +58,21 @@ await card.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
 :root { --ground: #0a0a0a; --surface: #131211; --rule: #343230; --red: #ea2a43; --red-text: #ff4258; --ink: #f4f2ee; --body: #a8a5a0 }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--ground); color: var(--body); font: 400 17px/1.7 Hack, monospace }
-header { height: 546px; overflow: hidden; background: #0a0a0a }
+header { height: 520px; overflow: hidden; background: #0a0a0a }
 header img { display: block; width: 1280px; height: auto }
-footer { height: 94px; border-top: 1px solid var(--rule); padding: 9px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 32px }
+footer { height: 120px; border-top: 1px solid var(--rule); padding: 14px 40px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 32px }
 footer p { margin: 0 }
-.kicker { font: 700 14px/1.15 Hack, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink) }
+.kicker { font: 700 13px/1.2 Hack, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink) }
 .kicker b { color: var(--red-text); font-weight: 700 }
-.pitch { font-size: 18px; line-height: 1.3; color: var(--ink); margin-top: 5px !important; white-space: nowrap }
+.pitch { font-size: 26px; line-height: 1.25; color: var(--ink); margin-top: 7px !important; white-space: nowrap }
 .pitch em { font-style: normal; color: var(--red-text) }
-.note { margin-top: 3px !important; font-size: 12.5px; line-height: 1.25; color: var(--body) }
-.urls { text-align: right; font: 700 14px/1.6 Hack, monospace; color: var(--ink); letter-spacing: .01em; white-space: nowrap }
-.urls p + p { color: var(--red-text) }
+.note { margin-top: 5px !important; font-size: 14px; line-height: 1.3; color: var(--body); white-space: nowrap }
+.urls { text-align: right; font: 700 13.5px/1.7 Hack, monospace; color: var(--body); letter-spacing: .01em; white-space: nowrap }
+.urls p + p { font-size: 19px; line-height: 1.5; color: var(--red-text) }
 </style></head><body>
 <header><img src="data:image/png;base64,${Buffer.from(shot).toString('base64')}" alt=""></header>
 <footer>
-  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">${count} projects in the Blood ecosystem. <em>Try every demo.</em></p><p class="note">Tools, prototypes and games by Kevin Mok.</p></div>
+  <div><p class="kicker"><b>bloodstack</b> / blood</p><p class="pitch">Play <em>Bullet</em> and <em>Brightwick</em> now.</p><p class="note">${count} projects in the Blood ecosystem. Tools, prototypes and games by Kevin Mok.</p></div>
   <div class="urls"><p>github.com/blood-stack/bloodstack</p><p>bloodstack.dev</p></div>
 </footer>
 </body></html>`)
