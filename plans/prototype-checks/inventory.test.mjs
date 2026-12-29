@@ -18,7 +18,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index 
   assert.ok(html.includes('<link rel="canonical" href="https://bloodstack.dev/">'))
   assert.ok(html.includes('<meta property="og:url" content="https://bloodstack.dev/">'))
   assert.equal(html.split('aria-label="Elsewhere">')[1].split('</nav>')[0],
-    '<a href="https://github.com/blood-stack"><span><span class="icon" aria-hidden="true">↗</span> bloodstack</span></a><a href="https://kevin-mok.com/"><span><span class="icon" aria-hidden="true">↗</span> kevin-mok.com</span></a><a href="https://blood-lang.org/"><span><span class="icon" aria-hidden="true">↗</span> About Blood</span></a>')
+    '<a href="https://github.com/blood-stack"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 1h6l5 3 3 5v6l-3 5-5 3v-5l-1-2 3-1 2-3V9l-1-2V4l-4 2h-4L6 4v3L5 9v3l2 3 3 1-1 2H7l-2-2H3l2 2 1 2h3v3l-5-3-3-5V9l3-5Z"/></svg> bloodstack</span></a><a href="https://kevin-mok.com/"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 3h20v18H2z M7 8l4 4-4 4 M14 16h3"/></svg> kevin-mok.com</span></a><a href="https://blood-lang.org/"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1l8 10 1 3v3l-2 4-4 2H9l-4-2-2-4v-3l1-3Z M9 11l2-2 5 5-5 5-2-2 3-3Z"/></svg> About Blood</span></a>')
   const lead = html.split('class="lead"')[1].split('</p>')[0]
   assert.deepEqual([...lead.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), projects.slice(0, 3))
   const toc = html.split('id="toc"')[1].split('</nav>')[0]
