@@ -17,24 +17,23 @@ Discord limits: About Me is 190 characters, custom status is 128.
 ## Bio: primary
 
 ```
-🔗 **bloodstack.dev** — 28 tools and games you can try right now.
-🩸 Games, a terminal, a photo viewer. Early builds, all free and open.
+🔗 **bloodstack.dev** — game summaries, every build playable.
+🩸 **brightwick** then **bullet** first: bloodstack.dev/brightwick · bloodstack.dev/bullet
 🧡 Swarm in or stay out.
 ```
 
 ## Bio: short
 
 ```
-🔗 **bloodstack.dev** — 28 things I made, free to try.
-🩸 Games, tools, a terminal. Early builds, open source.
-🧡 Swarm in or stay out.
+🔗 **bloodstack.dev** — 28 playable builds, each with a summary.
+🩸 Try **brightwick** and **bullet** first: bloodstack.dev/brightwick · bloodstack.dev/bullet
 ```
 
 ## Bio: builder-forward
 
 ```
-🔗 **bloodstack.dev**
-I build games and tools. 28 of them, free to try, open source.
+🔗 **bloodstack.dev** — game summaries for 28 playable builds.
+🩸 **brightwick** and **bullet** first, both straight in the browser.
 ```
 
 Move the STB Price Art invite into a server link field or a pinned message in
@@ -63,5 +62,6 @@ status emoji before the text.
 
 - Red and black theme carried by the blood drop, not by clutter.
 - Site link sits on the first line where the preview card shows it.
+- Line below names the two games to try and their exact URLs.
 - Swarm line closes the bio. Blood line opens it.
-- One link only, bloodstack.dev, matching the site that lists all 28 projects.
+- One main link, bloodstack.dev, matching the site that lists all 28 builds.
