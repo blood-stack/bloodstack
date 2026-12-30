@@ -11,6 +11,7 @@ const { chromium } = createRequire(from)('@playwright/test')
 const types = { '.html': 'text/html', '.wasm': 'application/wasm', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
 
 export async function open(options = {}) {
+  const { url, ...browserOptions } = options
   const server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url, 'http://x').pathname)
     try {
@@ -21,10 +22,10 @@ export async function open(options = {}) {
   })
   await new Promise(done => server.listen(0, '127.0.0.1', done))
   const browser = await chromium.launch({ channel: 'chrome' })
-  const page = await browser.newPage(options)
+  const page = await browser.newPage(browserOptions)
   const problems = []
   page.on('pageerror', e => problems.push(e.message))
   page.on('response', r => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`) })
-  await page.goto(`http://127.0.0.1:${server.address().port}/`)
+  await page.goto(url ?? `http://127.0.0.1:${server.address().port}/`)
   return { page, problems, close: async () => { await browser.close(); server.close() } }
 }

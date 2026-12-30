@@ -91,7 +91,7 @@ node plans/prototype-checks/wheel.mjs
 node plans/prototype-checks/waves.mjs
 ```
 
-Use the [manual checks](docs/smoke-tests.md) for touch, keyboard, screen sizes and motion. To refresh screenshots, run `node plans/prototype-checks/screenshots.mjs`. The social preview generator `node scripts/social-preview.mjs` writes the source image and its deployed copy.
+Use the [manual checks](docs/smoke-tests.md) for touch, keyboard, screen sizes and motion. To refresh screenshots, run `node plans/prototype-checks/screenshots.mjs`. The social preview generator `node scripts/social-preview.mjs` writes the source image and its deployed copy. `node scripts/profile-shots.mjs <dir>` captures the organization profile previews from the same page, including the live Blink card when network access is available.
 
 ## Credits and licence
 
