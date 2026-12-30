@@ -17,27 +17,24 @@ Discord limits: About Me is 190 characters, custom status is 128.
 ## Bio: primary
 
 ```
-⚡ **conviction** · building the Blood ecosystem in public.
-28 tools and games. Cursed energy, clean proof.
-🔗 **bloodstack.dev** — play bullet or brightwick.
+🔗 **bloodstack.dev** — 28 tools and games, all built in public.
+🩸 Blood pays every frame. Pre-alpha, no dead pixels, proof on every card.
 🧡 Swarm in or stay out.
 ```
 
 ## Bio: short
 
 ```
-⚡ **conviction** · cursed energy, shipped code.
-28 tools and games, built in public.
-🔗 bloodstack.dev
+🔗 **bloodstack.dev**
+28 tools and games, built in Blood, shipped in the open.
 🧡 Swarm in or stay out.
 ```
 
 ## Bio: builder-forward
 
 ```
-⚡ **conviction** · Blood ecosystem dev.
-Games, terminals, tools. Watch the frame rates.
-🔗 bloodstack.dev — bullet, then brightwick.
+🔗 **bloodstack.dev**
+Blood ecosystem dev. Games, terminals, tools. Frame rates do the talking.
 ```
 
 Move the STB Price Art invite into a server link field or a pinned message in
@@ -48,22 +45,23 @@ that server, so the profile does not have to carry the pitch.
 Pick one. Status text shows next to the name everywhere.
 
 ```
-⚡ SWARM THE FUCK OUT OF IT → bloodstack.dev
+🩸 bleeding edge, literally → bloodstack.dev
 ```
 
 ```
-⚡ 28 projects live · bloodstack.dev
+🩸 Blood in the stack · bloodstack.dev
 ```
 
 ```
-cursed energy deployed · bloodstack.dev
+🩸 28 projects, one bloodline · bloodstack.dev
 ```
 
-Keep `🐝` on the first option if the swarm joke should stay visible. Discord
-status emoji renders before the text.
+Keep `🐝` beside the `🩸` if the swarm joke must stay visible. Discord renders
+status emoji before the text.
 
 ## Fit check
 
-- Red and black theme carried by the lightning glyph, not by clutter.
-- Swarm line kept in the status, so the bio can carry the work.
+- Red and black theme carried by the blood drop, not by clutter.
+- Site link sits on the first line where the preview card shows it.
+- Swarm line closes the bio. Blood line opens it.
 - One link only, bloodstack.dev, matching the site that lists all 28 projects.
