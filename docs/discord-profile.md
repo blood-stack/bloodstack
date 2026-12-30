@@ -17,16 +17,16 @@ Discord limits: About Me is 190 characters, custom status is 128.
 ## Bio: primary
 
 ```
-🔗 **bloodstack.dev** — 28 tools and games, all built in public.
-🩸 Blood pays every frame. Pre-alpha, no dead pixels, proof on every card.
+🔗 **bloodstack.dev** — 28 tools and games you can try right now.
+🩸 Games, a terminal, a photo viewer. Early builds, all free and open.
 🧡 Swarm in or stay out.
 ```
 
 ## Bio: short
 
 ```
-🔗 **bloodstack.dev**
-28 tools and games, built in Blood, shipped in the open.
+🔗 **bloodstack.dev** — 28 things I made, free to try.
+🩸 Games, tools, a terminal. Early builds, open source.
 🧡 Swarm in or stay out.
 ```
 
@@ -34,7 +34,7 @@ Discord limits: About Me is 190 characters, custom status is 128.
 
 ```
 🔗 **bloodstack.dev**
-Blood ecosystem dev. Games, terminals, tools. Frame rates do the talking.
+I build games and tools. 28 of them, free to try, open source.
 ```
 
 Move the STB Price Art invite into a server link field or a pinned message in
