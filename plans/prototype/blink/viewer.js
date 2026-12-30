@@ -152,10 +152,9 @@ export function mount(root) {
     sources.append(element('li', 'Destination from page URL'))
     const link = document.createElement('a')
     link.href = url
-    // External destinations open beside the page; the example stays on this site.
-    const offsite = url.origin !== location.origin
-    link.target = offsite ? '_blank' : '_self'
-    link.rel = offsite ? 'noopener' : ''
+    // The preview is always another page, so it opens beside this one.
+    link.target = '_blank'
+    link.rel = 'noopener'
     const copy = element('div', '')
     copy.className = 'bv-copy'
     copy.append(element('small', platform === 'google' ? url.host + url.pathname : url.host),
@@ -171,9 +170,8 @@ export function mount(root) {
       img.referrerPolicy = 'no-referrer'
       img.src = artwork
       image.href = img.src
-      const offsite = artwork.origin !== location.origin
-      image.target = offsite ? '_blank' : '_self'
-      image.rel = offsite ? 'noopener' : ''
+      image.target = '_blank'
+      image.rel = 'noopener'
       link.append(img)
     }
     link.append(copy)

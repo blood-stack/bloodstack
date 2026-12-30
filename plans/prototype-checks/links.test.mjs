@@ -23,8 +23,8 @@ test('Same-page links keep the current tab', () => {
   for (const attrs of local) assert.doesNotMatch(attrs, /target="_blank"/, attrs)
 })
 
-test('The Blink card sends external destinations to a new tab', () => {
+test('The Blink card sends the preview and its image to a new tab', () => {
   const viewer = read('blink/viewer.js')
-  assert.match(viewer, /link\.target = offsite \? '_blank' : '_self'/)
-  assert.match(viewer, /image\.target = offsite \? '_blank' : '_self'/)
+  assert.match(viewer, /link\.target = '_blank'/)
+  assert.match(viewer, /image\.target = '_blank'/)
 })
