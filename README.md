@@ -55,7 +55,7 @@ WebAssembly.
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
 | [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
 | [bite](https://github.com/blood-stack/bite) | Select a sample phrase and see the X11 selection and clipboard update together. |
-| [burn](https://github.com/blood-stack/burn) | Change quota consumption halfway through a usage window. |
+| [burn](https://github.com/blood-stack/burn) | Change quota consumption halfway through a usage window, or open the [web dashboard demo](https://bloodstack.dev/burn/). |
 | [bring](https://github.com/blood-stack/bring) | Retry a blocked task, approve the merge and compare both log readers. |
 | [brash](https://github.com/blood-stack/brash) | Compare the paste repair prototype at 40 and 80 columns. |
 | [blitzcord](https://github.com/blood-stack/blitzcord) | Schedule a reminder and advance the sample clock. |
