@@ -54,3 +54,5 @@ No server handlers or new routes. Compare 19 live assets after deployment.
 Revert this change to restore the loop-only page.
 
 - [x] Publish the original MP4 beside the prompt. Resolve Git LFS pointers during the static build and verify the SHA-256. Revert this release to restore the compressed film.
+
+- [x] Ship the 5,662 contribution thumbnail for video and social previews.
