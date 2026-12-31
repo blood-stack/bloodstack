@@ -28,6 +28,11 @@
       "permanent": false
     },
     {
+      "source": "/beat",
+      "destination": "/beat/",
+      "permanent": false
+    },
+    {
       "source": "/bullet",
       "destination": "/bullet/",
       "permanent": false

@@ -1,0 +1,40 @@
+@font-face { font-family: Hack; src: url(./hack-bold.woff2) format("woff2"); font-weight: 700; font-display: swap }
+* { box-sizing: border-box }
+:root { color-scheme: dark; background: #101011; color: #f4f2ee; font: 700 16px/1.4 Hack, monospace }
+body { margin: 0 }
+main { width: min(100% - 40px, 1080px, max(760px, (100svh - 280px) * 16 / 9)); margin: auto; padding: clamp(24px,5vh,60px) 0 32px }
+header, footer, form, label, h1, #download { display: flex; align-items: center; gap: 12px }
+header, footer { justify-content: space-between }
+h1 { font-size: 32px; letter-spacing: -.06em; margin: 0 }
+header { margin-bottom: 32px }
+a { color: inherit; text-decoration: none }
+header a,footer span { color: #aaa6a3; font-size: 14px }
+header a { padding: 12px 0 }
+header a:hover { color: #ff5668 }
+button, input { font: inherit; color: inherit; background: none; border: none }
+label, button, #download { border-radius: 7px; min-height: 50px; padding: 0 18px }
+label, #download { border: 1px solid #423d3e; background: #1a191a }
+label { flex: 1; color: #ff5366; gap: 8px; min-width: 0 }
+input { min-width: 0; width: 100%; color: #f4f2ee; padding: 12px 0 }
+input::placeholder { color: #a9a4a4; opacity: 1 }
+label:focus-within, a:focus-visible, button:focus-visible { outline: 2px solid #f4f2ee; outline-offset: 3px }
+input:focus { outline: none }
+button { cursor: pointer; background: #ff4056; color: #100608; padding-inline: 24px }
+button:hover { background: #ff6375 }
+button:disabled { opacity: .6; cursor: progress }
+[role=status] { color: #ff7886; font-size: 14px; margin: 12px 0; overflow-wrap: anywhere }
+[role=status]:empty { margin: 20px 0 }
+#poster { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid #343031 }
+footer { margin-top: 20px }
+#download:hover { border-color: #ff5366 }
+#download:not([href]) { opacity: .4 }
+@media(max-width: 580px) {
+  main { width: calc(100% - 28px); padding-top: 20px }
+  form { flex-wrap: wrap; gap: 10px }
+  label { flex-basis: 100% }
+  button { width: 100% }
+  header { margin-bottom: 24px }
+  footer { flex-wrap: wrap }
+  #download { font-size: 14px; padding: 0 12px; gap: 8px }
+  footer span { font-size: 12px }
+}

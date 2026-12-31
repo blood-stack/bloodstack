@@ -10,7 +10,7 @@ export const projects = [
   'bitty', 'bmux', 'banger', 'blooddisk', 'board', 'bar',
   'bite', 'burn', 'bring',
   'brash', 'blitzcord', 'bls', 'behold',
-  'bsrc', 'bouncer', 'bssh', 'booker', 'bmoi'
+  'bsrc', 'bouncer', 'bssh', 'booker', 'bmoi', 'beat'
 ]
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) test('deep links, index and source attribution survive without JavaScript', () => {

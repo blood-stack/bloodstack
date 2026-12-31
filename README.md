@@ -1,10 +1,10 @@
 # Bloodstack
 
-Explore **28 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play Brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
+Explore **29 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play Brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
 
 ![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
 
-Kevin Mok’s independent showcase covers 28 projects with commits by Kevin Mok. Public repositories live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+Kevin Mok’s independent showcase covers 29 projects with commits by Kevin Mok. Public repositories live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
 
 [Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Click to skip the opening. Move the mouse over the game to aim. Right-click once to zoom in and again to zoom out. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics. Auto starts at Epic and tunes the render resolution every second, giving back 10% steps before it drops shadows or effects, so the game holds 60 fps. Press Escape or tap pause to change graphics, volume, sensitivity and debug displays. Sound starts muted.
 
@@ -40,6 +40,7 @@ Kevin Mok’s independent showcase covers 28 projects with commits by Kevin Mok.
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [booker](https://github.com/blood-stack/booker) | Reconnect a phone to preview a proposed offline calendar sync. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
+| [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download the 1920 × 1080 PNG. |
 
 Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choose **00 landing** to return to the hero (`#top`) or **01–28** to jump to a project. Both stay in the same tab without resetting demos. The drawer closes automatically. Back and Forward revisit selections. Other links still open in a new tab.
 
@@ -55,6 +56,7 @@ Each project has a stable fragment such as `#bond`. The numbered index opens in 
 - `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
 - On bloodstack.dev, each catalog name has a short link. For example, `/bvid` opens `/#bvid`. Blink, Brightwick and Bullet open standalone. `/boutme` opens the portfolio at kevin-mok.com. Both trailing-slash forms work.
 - [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev. Enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. The compact `#blink` catalog section keeps its own inline preview and links here.
+- Beat lives in `plans/prototype/beat/`. Run `node scripts/publish.mjs` from the sibling Beat checkout. After deployment run `node scripts/publish.mjs --verify` there to compare every release file.
 - Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish the game files and social-preview.png together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
 - Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
 
