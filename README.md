@@ -1,12 +1,37 @@
 # Bloodstack
 
-Explore **29 projects** built with and around Blood. [Play Bullet](https://bloodstack.dev/#bullet), [play Brightwick](https://bloodstack.dev/#brightwick), then [compare frame rates](https://bloodstack.dev/#bvid).
+**The showcase site for 29 projects built with and around [Blood](https://github.com/anomalyco/blood):
+two playable games, a runnable terminal and a video player, and live demos of the rest.**
 
-![Bloodstack’s project links over the ruby fluid background](assets/social-preview.png)
+[Open bloodstack.dev](https://bloodstack.dev/) · [Play Bullet](https://bloodstack.dev/#bullet) ·
+[Play Brightwick](https://bloodstack.dev/#brightwick) · [Compare frame rates](https://bloodstack.dev/#bvid) ·
+[Manual checks](docs/smoke-tests.md)
 
-Kevin Mok’s independent showcase covers 29 projects with commits by Kevin Mok. Public repositories live in the [Blood Stack GitHub organization](https://github.com/blood-stack). The [official language site](https://blood-lang.org/) belongs to the Blood project. Brightwick and Bullet run their full games. The simulated tools use sample data. They never launch shells, capture your screen, modify files or contact an agent. Benchmark figures link to project sources and describe native runs.
+![Bloodstack's project links over the ruby fluid background](assets/social-preview.png)
 
-[Play Bullet](https://bloodstack.dev/bullet) for the full-screen rooftop shooter. It opens with a slow-motion shot across a scorched valley. Click to skip the opening. Move the mouse over the game to aim. Right-click once to zoom in and again to zoom out. Use Q or the upper-right selector for Auto, Low, Medium, High and Epic graphics. Auto starts at Epic and tunes the render resolution every second, giving back 10% steps before it drops shadows or effects, so the game holds 60 fps. Press Escape or tap pause to change graphics, volume, sensitivity and debug displays. Sound starts muted.
+*The site's generated social card: the wordmark over the fluid background, written by
+`scripts/social-preview.mjs`, not a screenshot of a browser session.*
+
+Kevin Mok's independent showcase covers 29 projects with commits by Kevin Mok. Public repositories
+live in the [Blood Stack GitHub organization](https://github.com/blood-stack); the
+[official language site](https://blood-lang.org/) belongs to the Blood project. It exists because
+claiming a pre-alpha language is useful is cheap, and showing 29 working things is not: Brightwick and
+Bullet run their full games, the terminal tools run in the browser as demos, and every benchmark
+figure links to the project source and describes a native run.
+
+Two kinds of surface, stated plainly: **the simulated tools use sample data** and never launch shells,
+capture your screen, modify files or contact an agent; **the games are the real builds**, compiled to
+WebAssembly.
+
+## What you can do today
+
+| Try it | What happens |
+|---|---|
+| [Play Bullet](https://bloodstack.dev/bullet) | Full-screen rooftop shooter with a slow-motion shot across the valley. Click to skip the opening, move the mouse to aim, right-click to zoom, Q or the upper-right selector for Auto/Low/Medium/High/Epic. Auto tunes render resolution in 10% steps before dropping shadows or effects. Sound starts muted. |
+| Play Brightwick | Walk with WASD or the thumbstick, press E or tap the chat button near a companion. Select **Play brightwick** or **Play bullet** to load a game in a frame; both need WebGL2, and closing one or opening the other unloads it and discards progress. Each also opens in a new tab. |
+| Use the index | Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px, and stays a scrolling sidebar above 1920 px. **00 landing** returns to the hero (`#top`), **01–28** jump to a project, Escape returns focus to the drawer button, and Back and Forward revisit selections. |
+| Try Blink | [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev: enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. |
+| Move the background | Drag to feed Blood's `fluid.wasm` through WebGL2; native scrolling pauses the fluid until the page settles, and reduced motion stops the logo reflection and starts the video paused. |
 
 ## Projects
 
@@ -23,9 +48,9 @@ Kevin Mok’s independent showcase covers 29 projects with commits by Kevin Mok.
 | [beam](https://github.com/blood-stack/beam) | Toggle shadows and corner rounding in a compositor prototype. |
 | [bps](https://github.com/blood-stack/bps) | Switch between page load, video and idle. Pause the CPU wave to compare the simulated workloads. |
 | [bitty](https://github.com/blood-stack/bitty) | Open a terminal pane, cycle focus and close the active shell. |
-| [bmux](https://github.com/blood-stack/bmux) | Map two panes’ image IDs to separate slots in the outer terminal. |
+| [bmux](https://github.com/blood-stack/bmux) | Map two panes' image IDs to separate slots in the outer terminal. |
 | [banger](https://github.com/blood-stack/banger) | Browse a sample directory with j and k to preview pictures and code. |
-| [blooddisk](https://github.com/blood-stack/blooddisk) | Compare allocated space with the fork’s apparent-size fallback for phones. |
+| [blooddisk](https://github.com/blood-stack/blooddisk) | Compare allocated space with the fork's apparent-size fallback for phones. |
 | [board](https://github.com/blood-stack/board) | Replay a swipe, undo a whole word and compare Backspace after choosing a suggestion. |
 | [bar](https://github.com/blood-stack/bar) | Switch i3 workspaces and change the volume on three simulated panels. |
 | [bite](https://github.com/blood-stack/bite) | Select a sample phrase and see the X11 selection and clipboard update together. |
@@ -42,47 +67,31 @@ Kevin Mok’s independent showcase covers 29 projects with commits by Kevin Mok.
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
 | [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download a 1080p60 loop or PNG. |
 
-Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choose **00 landing** to return to the hero (`#top`) or **01–28** to jump to a project. Both stay in the same tab without resetting demos. The drawer closes automatically. Back and Forward revisit selections. Other links still open in a new tab.
-
 ![Phone disconnected while the PC runs a build](screenshots/phone-bssh.png)
+
+*The `#bssh` demo at phone width: a phone card waiting at line 0, a PC card holding process 459559,
+build output, and a reconnect button. It is a simulation, and this capture predates the catalog
+growing, so its header still reads 20 projects.*
 
 ## How it works
 
-- `plans/prototype/` contains the static site. HTML keeps project descriptions and source links available at load time. CSS and ES modules provide the layout, controls and demos without a framework or build step.
-- `app.js` handles the drawer and original demos. `catalog.js` handles the remaining projects. The folder preview highlights Python, JSON and Markdown locally. `blink/viewer.js` drives the compact inline `#blink` demo.
-- `blink/index.html` is the standalone viewer. It loads five cards from `/api/preview`, escaped tags from `/api/meta` and guarded images from `/api/image`; `lib/blink-viewer.mjs` holds the tag and platform rules, and `lib/blink-guard.mjs` pins every public destination.
-- Select **Play brightwick** or **Play bullet** to load that game in a frame. Both need WebGL2. Closing a game or opening the other unloads the current game and discards progress. Each game also opens in a new tab.
-- `background.js` draws Blood’s `fluid.wasm` through WebGL2. Desktop drags feed the fluid. Native scrolling pauses fluid animation until the page settles. Reduced motion stops the logo reflection and starts the video paused.
-- `vercel.json` publishes the static directory. The shared brand assets live under `assets/`.
-- On bloodstack.dev, each catalog name has a short link. For example, `/bvid` opens `/#bvid`. Blink, Brightwick and Bullet open standalone. `/boutme` opens the portfolio at kevin-mok.com. Both trailing-slash forms work.
-- [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev. Enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. The compact `#blink` catalog section keeps its own inline preview and links here.
-- Beat lives in `plans/prototype/beat/`. Run `node scripts/publish.mjs` from the sibling Beat checkout. After deployment run `node scripts/publish.mjs --verify` there to compare every release file.
-- Bullet lives in `plans/prototype/bullet/`. To refresh the release, run `node scripts/publish.mjs` in the sibling Bullet checkout, then run the site tests. Publish the game files and social-preview.png together, including the WebAssembly, compressed mesh pack and three WebP textures. The CC0 models come from [3DAssets.dev](https://3dassets.dev/assets/fps-survival-forest-outpost-weapon-marksman-rifle-e20c7bc2) and [Mint](https://mint.gg/free-3d-models). [Poly Haven](https://polyhaven.com/) provides the terrain materials and sky.
-- Vercel redirects `/brightwick` to `/brightwick/` and forwards the page and its assets to [the standalone game](https://brightwick-hp.vercel.app/). Publish the compiled game there to update both URLs without redeploying Bloodstack. The local static server redirects game requests to that standalone site.
+| Piece | Where it lives | What it does |
+|---|---|---|
+| The site | `plans/prototype/` | Static HTML keeps project descriptions and source links available at load time; CSS and ES modules give the layout, controls and demos with no framework or build step. |
+| Page behaviour | `plans/prototype/app.js`, `catalog.js` | The drawer and the original demos; `catalog.js` handles the remaining projects, and the folder preview highlights Python, JSON and Markdown locally. |
+| Blink | `blink/index.html`, `lib/blink-viewer.mjs`, `lib/blink-guard.mjs` | The standalone viewer loads five cards from `/api/preview`, escaped tags from `/api/meta` and guarded images from `/api/image`; the viewer holds the tag and platform rules and the guard pins every public destination. |
+| Background | `plans/prototype/background.js` | Draws Blood's `fluid.wasm` through WebGL2; desktop drags feed it and scrolling pauses it. |
+| Games | `plans/prototype/bullet/`, Vercel redirect for Brightwick | Bullet ships from this repository; Vercel forwards `/brightwick` to the standalone game, so publishing there updates both URLs without redeploying. |
+| Short links | `vercel.json` | Each catalog name has one, so `/bvid` opens `/#bvid`; Blink, Brightwick and Bullet open standalone and `/boutme` opens the portfolio at kevin-mok.com. |
+| Hosting | `vercel.json` and `/api/*` | Publishes the static directory and proxies link previews in the same deployment, so no second service needs keeping alive. |
 
-## Tech stack and why chosen
+## Run and verify
 
-- **Blood compiled to WebAssembly.** `fluid.wasm`, Bullet and Brightwick are compiled output, so the demos run the same compiler as the native tools. The fluid fills the page background, which makes the language claim visible instead of asserted.
-- **HTML, CSS and ES modules with no framework or build step.** `plans/prototype/` is served as-is, so a reader runs one command and sees the finished site; nothing needs bundling or installing to check the layout.
-- **WebGL2 for the background and the games.** `background.js` sends drags into Blood's fluid pass on the GPU, and native scrolling pauses it so animation never fights the page.
-- **Node 22 with `node:test` and Playwright on Chrome.** Layout, demos, sidebar, wheel and selection behaviour are checked in a real browser, so CSS-only regressions fail locally instead of in review.
-- **Vercel static hosting plus functions.** `vercel.json` publishes the files, and Blink's `/api/preview`, `/api/meta` and `/api/image` routes fetch, guard and proxy link previews in the same deployment, so no second service needs keeping alive.
-
-## Run locally
-
-Use Node 22 and pnpm. The server needs no package installation.
+Node 22 and pnpm; the server needs no package installation. It binds `0.0.0.0` and picks a free port
+starting at 3000, so with Tailscale connected the printed phone URL works over mobile data.
 
 ```sh
 pnpm start
-```
-
-The server binds to `0.0.0.0` and picks a free port starting at 3000. Open the printed local URL. With Tailscale connected, use the verified phone URL over mobile data.
-
-## Verify changes
-
-Run the Node tests from the repository root. For browser checks, install Google Chrome and set `PLAYWRIGHT_FROM` to the absolute path of a package.json that resolves `@playwright/test`. Each check starts its own temporary server.
-
-```sh
 node --test plans/prototype-checks/*.test.mjs
 node plans/prototype-checks/demos.mjs
 node plans/prototype-checks/catalog.mjs
@@ -91,22 +100,45 @@ node plans/prototype-checks/hack.mjs
 node plans/prototype-checks/selection.mjs
 node plans/prototype-checks/wheel.mjs
 node plans/prototype-checks/waves.mjs
+node --test tests/blink.test.mjs tests/blink-viewer.test.mjs
 ```
 
-Use the [manual checks](docs/smoke-tests.md) for touch, keyboard, screen sizes and motion. To refresh screenshots, run `node plans/prototype-checks/screenshots.mjs`. The social preview generator `node scripts/social-preview.mjs` writes the source image and its deployed copy. `node scripts/profile-shots.mjs <dir>` captures the organization profile previews from the same page, including the live Blink card when network access is available.
+Browser checks need Google Chrome and `PLAYWRIGHT_FROM` set to the absolute path of a package.json
+that resolves `@playwright/test`; each starts its own temporary server. Layout, demos, sidebar, wheel,
+selection and wave behaviour are checked in a real browser, so CSS-only regressions fail locally
+instead of in review. To refresh screenshots run `node plans/prototype-checks/screenshots.mjs`; the
+social preview generator is `node scripts/social-preview.mjs`, and
+`node scripts/profile-shots.mjs <dir>` captures the organization profile previews from the same page.
 
-## Credits and licence
+## Honest limits
 
-The fluid (`fluid.wasm`), its drawing code and the ink and stamp styling come from or are adapted from Blood's site, [MIT, Copyright (c) 2026 Anomaly](plans/prototype/LICENSE-blood). [Hack Regular and Bold](https://github.com/source-foundry/Hack/tree/a737c121cabb337fdfe655d8c7304729f351e30f/build/web/fonts) are self-hosted with the [upstream notices](plans/prototype/fonts/LICENSE-Hack.md). The inline logo uses Hack Bold outlines with −0.035em tracking. Its reflection follows the fluid and stays still with reduced motion.
+- The simulated tools are demos over sample data. They never launch shells, capture a screen, modify
+  files or contact an agent.
+- The standalone Blink viewer needs the Vercel functions. They read up to 512 KiB of public HTTP(S)
+  HTML on default ports, follow up to four redirects, and proxy only PNG, JPEG or WebP images up to
+  8 MiB; JavaScript-only pages and sites blocking automated requests may have incomplete previews.
+- Games need WebGL2. Closing a frame-embedded game discards its progress.
+- No licence file covers this page's own code. The fluid, its drawing code and the ink and stamp
+  styling come from Blood's site ([MIT, Copyright (c) 2026 Anomaly](plans/prototype/LICENSE-blood));
+  Hack Regular and Bold are self-hosted with [the upstream notices](plans/prototype/fonts/LICENSE-Hack.md);
+  the CC0 models and textures are credited in each project's own repo.
 
-No licence file covers this page's own code; the third-party assets keep the licences above.
+## Releasing and restoring deployments
 
-Run `node --test tests/blink.test.mjs tests/blink-viewer.test.mjs` for Blink. The standalone viewer needs the Vercel functions. They read up to 512 KiB of public HTTP(S) HTML on default ports, follow up to four redirects, and proxy only PNG, JPEG or WebP images up to 8 MiB. JavaScript-only pages and sites blocking automated requests may have incomplete or unavailable previews.
+Beat lives in `plans/prototype/beat/` and Bullet in `plans/prototype/bullet/`. From the sibling
+checkout run `node scripts/publish.mjs`, then `node scripts/publish.mjs --verify` after deployment to
+compare every release file. Publish the game files and `social-preview.png` together, including the
+WebAssembly, the compressed mesh pack and the three WebP textures.
 
-### Restore Git deployments
+The Vercel project `blood-home` tracks this repository on `main`; Blink and Bullet ship from here and
+Brightwick runs on a separate project. If the link disappears, check the
+[Vercel GitHub App](https://github.com/apps/vercel/installations/new) access, then in a checkout
+linked to `blood-home`, with Python 3.10+ and the authenticated Vercel CLI:
 
-The Vercel project `blood-home` tracks `blood-stack/bloodstack` on `main`. Blink and Bullet ship from this repository. Brightwick runs on a separate project.
-If the link disappears, check [Vercel GitHub App](https://github.com/apps/vercel/installations/new) access to this repository. In a checkout linked to `blood-home`,
-use Python 3.10+ and the authenticated Vercel CLI to run `scripts/executable_vercel-git --dry-run`.
-Run `scripts/executable_vercel-git` to connect. It never disconnects another repository.
-Check the next push using the [production smoke test](docs/smoke-tests.md#production-delivery).
+```sh
+scripts/executable_vercel-git --dry-run
+scripts/executable_vercel-git
+```
+
+It connects the repository and never disconnects another one; check the next push with the
+[production smoke test](docs/smoke-tests.md#production-delivery).
