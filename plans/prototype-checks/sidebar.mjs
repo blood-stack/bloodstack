@@ -3,6 +3,9 @@
 // column, so the projects keep the full width. Mid-size desktops keep the
 // inline directory above the first section.
 import { open } from './proto-browser.mjs'
+import { projects } from './inventory.test.mjs'
+
+const lastHash = '#' + projects.at(-1)
 
 const read = page => page.evaluate(() => {
   const toc = document.querySelector('#toc')
@@ -44,12 +47,12 @@ const check = async (name, options, expect) => {
   })
   const last = page.locator('#toc a').last()
   await last.scrollIntoViewIfNeeded()
-  const reached = await last.evaluate(a => {
+  const reached = await last.evaluate((a, hash) => {
     const box = a.getBoundingClientRect()
     const toc = a.closest('nav')
-    return a.hash === '#bmoi' && box.bottom <= innerHeight + 1 && box.top >= 0
+    return a.hash === hash && box.bottom <= innerHeight + 1 && box.top >= 0
       && (toc.scrollHeight <= toc.clientHeight || toc.scrollTop > 0)
-  })
+  }, lastHash)
   const original = await page.evaluateHandle(() => document)
   const select = async hash => {
     const selector = `#toc a[href="${hash}"]`
@@ -59,11 +62,11 @@ const check = async (name, options, expect) => {
     else await link.press('Enter')
     await page.waitForSelector(selector + '[aria-current="location"]', { state: 'attached', timeout: 3000 })
   }
-  await select('#bmoi')
-  const arrived = await page.evaluate(original => document === original && location.hash === '#bmoi'
+  await select(lastHash)
+  const arrived = await page.evaluate(({original, hash}) => document === original && location.hash === hash
     && document.querySelector('#toc [aria-current="location"]')?.hash === location.hash
     && !document.body.hasAttribute('data-toc-open')
-    && document.querySelector(':target').getBoundingClientRect().top < innerHeight, original)
+    && document.querySelector(':target').getBoundingClientRect().top < innerHeight, {original, hash:lastHash})
     && page.context().pages().length === 1
   if (expect === 'drawer') await page.locator('.toc-open').tap()
   await select('#top')

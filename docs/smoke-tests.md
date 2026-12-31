@@ -7,11 +7,11 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Action | Expected |
 |---|---|
 | Scroll rapidly with Bite, let it coast, then press Page Down and follow a project link. | The fluid holds its frame through scrolling and resumes 150 ms after both wheel input and page movement stop. Reduced motion keeps it still. |
-| At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to BMOI, back to Close, then to the opener. The page stays still behind the drawer. |
-| Change the bond zoom, tap the last drawer link, then go Back. | The drawer closes and BMOI appears in the same tab. Back restores the previous location with zoom unchanged. |
-| From BMOI, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to BMOI. Bullet stays 01 of 28. |
+| At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Beat, back to Close, then to the opener. The page stays still behind the drawer. |
+| Change the bond zoom, tap the last drawer link, then go Back. | The drawer closes and Beat appears in the same tab. Back restores the previous location with zoom unchanged. |
+| From Beat, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to Beat. Bullet stays 01 of 29. |
 | Resize an open drawer through 640 px, then back to phone width. | The landing link takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 28 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–10, 11–20 and 21–28 from top to bottom. The sidebar stays separate from the main column and BMOI is reachable. Further wheel input moves the page. |
+| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 29 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–10, 11–20 and 21–29 from top to bottom. The sidebar stays separate from the main column and Beat is reachable. Further wheel input moves the page. |
 | Glance at the top-right frame trace. Scroll through a heavy demo, then let the page settle. | The trace plots the last six seconds of frame rate beside the number. Dips pull the line down and it recovers, the widget stays in its border, and on phones it sits below the project drawer button. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 | Look at the three hero links, then hover each one. | The red icons read clearly: the GitHub octocat, a terminal prompt and a Blood droplet. A thin red underline hugs each label, and it thickens and the icon lifts on hover. |
@@ -52,6 +52,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
 | booker · Connect the phone. | Both times show 15:00. Toggle back to see the offline sample again. |
 | bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
+| Beat · Open the poster, enter a GitHub username and download the result. | The PNG matches the preview, including the requested handle and the dates. |
 
 ## Production delivery
 
@@ -65,7 +66,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 
 | Action | Expected |
 |---|---|
-| Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each catalog section has a short link. Blink, Boutme and both games keep their standalone destinations. |
+| Run `node --test tests/project-links.test.mjs` after changing the catalog. | Each catalog section has a short link. Beat, Blink, Boutme and both games keep their standalone destinations. |
 | On bloodstack.dev, open /blink, /brightwick and /bullet with and without a final slash. | Blink shows “Example” beside the Bullet link. Submit example.com to hide the label, then submit an empty field to restore it. Both games load their own Wasm and controls. |
 | Open /bvid, /burst/, /boutme and /unknown-project. | The first two scroll to their named demos. Boutme opens kevin-mok.com. The unknown path returns 404. |
 | Open /burst at 320px and desktop widths, press Tab, then select Beam. | A padded red glow follows the selected project without horizontal scrolling. The focused link keeps its own outline. |
