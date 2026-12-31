@@ -4,6 +4,8 @@ const form = document.querySelector('form')
 const input = form.querySelector('input')
 const button = form.querySelector('button')
 const status = document.querySelector('[role=status]')
+const name = new URLSearchParams(location.search).get('u')
+if (name) input.value = name
 const preview = document.querySelector('#poster')
 const download = document.querySelector('#download')
 

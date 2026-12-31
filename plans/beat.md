@@ -58,3 +58,5 @@ Revert this change to restore the loop-only page.
 - [x] Ship the 5,662 contribution thumbnail for video and social previews.
 
 - [x] Enable one-time highlight autoplay when half visible with reduced motion respected.
+
+- [x] Publish the seven-second 2× cut on both Beat pages with the 14-second LFS original available for download. Check all 22 assets after deployment.
