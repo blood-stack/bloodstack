@@ -1,6 +1,6 @@
 # Bloodstack
 
-**The showcase for 29 projects built with and around [Blood](https://github.com/anomalyco/blood):
+**The showcase for 30 projects built with and around [Blood](https://github.com/anomalyco/blood):
 two games that run in the browser, native tools you can watch as demos, and a source link for
 every project.**
 
@@ -13,7 +13,7 @@ every project.**
 *The site's generated social card: the wordmark over the fluid background, written by
 `scripts/social-preview.mjs`, not a screenshot of a browser session.*
 
-Kevin Mok's independent showcase covers 29 projects with commits by Kevin Mok. Public repositories
+Kevin Mok's independent showcase covers 30 projects with commits by Kevin Mok. Public repositories
 live in the [Blood Stack GitHub organization](https://github.com/blood-stack); the
 [official language site](https://blood-lang.org/) belongs to the Blood project. It exists so a
 pre-alpha language can be judged by working software rather than by a claim: Brightwick and Bullet
@@ -30,7 +30,7 @@ WebAssembly.
 |---|---|
 | [Play Bullet](https://bloodstack.dev/bullet) | Full-screen rooftop shooter with a slow-motion shot across the valley. Click to skip the opening, move the mouse to aim, right-click to zoom, Q or the upper-right selector for Auto/Low/Medium/High/Epic. Auto tunes render resolution in 10% steps before dropping shadows or effects. Sound starts muted. |
 | Play Brightwick | Walk with WASD or the thumbstick, press E or tap the chat button near a companion. Select **Play brightwick** or **Play bullet** to load a game in a frame; both need WebGL2, and closing one or opening the other unloads it and discards progress. Each also opens in a new tab. |
-| Use the index | Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px, and stays a scrolling sidebar above 1920 px. **00 landing** returns to the hero (`#top`), **01–28** jump to a project, Escape returns focus to the drawer button, and Back and Forward revisit selections. |
+| Use the index | Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px, and stays a scrolling sidebar above 1920 px. **00 landing** returns to the hero (`#top`), **01–30** jump to a project, Escape returns focus to the drawer button, and Back and Forward revisit selections. |
 | Try Blink | [Blink](https://bloodstack.dev/blink) starts on bloodstack.dev: enter a public URL, switch among five estimated cards with the tabs or keys 1–5, edit a field and watch it refetch, expand Audit, and copy the escaped meta tags. |
 | Move the background | Drag to feed Blood's `fluid.wasm` through WebGL2; native scrolling pauses the fluid until the page settles, and reduced motion stops the logo reflection and starts the video paused. |
 
@@ -67,6 +67,7 @@ WebAssembly.
 | [booker](https://github.com/blood-stack/booker) | Reconnect a phone to preview a proposed offline calendar sync. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
 | [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download a 1080p60 loop or PNG. |
+| [bnoti](https://github.com/blood-stack/bnoti) | Send a note, close one or close all, and pause the simulated dunst popup queue. |
 
 ![Phone disconnected while the PC runs a build](screenshots/phone-bssh.png)
 

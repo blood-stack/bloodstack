@@ -316,3 +316,52 @@ markTarget()
     output.value = 'Tea\nTerminal   15:00\nPhone      ' + (connected ? '15:00 · synced' : '14:00 · offline')
   })
 }
+
+{
+  const { root, output, buttons: [send, close, all, pause] } = lab('bnoti')
+  const notes = root.querySelector('.notes')
+  const queue = [
+    ['Backup', 'Backup complete', 'home · 1.2 GB in 40 seconds', false],
+    ['Codex', 'Build finished', 'bnoti · parity 3 of 3', false],
+    ['System', 'Battery low', '18% remaining', false],
+    ['Heroku', 'Deploy failed', 'release 42 · log attached', true],
+  ]
+  const shown = [], held = []
+  let next = 0, paused = false
+  function row([app, title, body, critical]) {
+    const note = document.createElement('div')
+    note.className = critical ? 'note critical' : 'note'
+    const head = document.createElement('b')
+    head.textContent = title
+    const text = document.createElement('span')
+    text.textContent = app + ' · ' + body
+    note.append(head, text)
+    return note
+  }
+  function plain(className, text) {
+    const box = document.createElement('div')
+    box.className = className
+    box.textContent = text
+    return box
+  }
+  function render() {
+    const rows = shown.slice(0, 4).map(row)
+    if (shown.length > 4) rows.push(plain('more', `(${shown.length - 4} more)`))
+    notes.replaceChildren(...(rows.length ? rows : [plain('empty', 'no notifications')]))
+    output.value = `${shown.length} displayed · ${held.length} waiting · ${paused ? 'paused' : 'running'}\nsample only · your notification bus is untouched`
+    pause.setAttribute('aria-pressed', paused)
+  }
+  send.onclick = () => {
+    const note = queue[next++ % queue.length]
+    ;(paused ? held : shown).unshift(note)
+    render()
+  }
+  close.onclick = () => { shown.shift(); render() }
+  all.onclick = () => { shown.length = 0; held.length = 0; render() }
+  pause.onclick = () => {
+    paused = !paused
+    if (!paused) shown.unshift(...held.splice(0))
+    render()
+  }
+  render()
+}
