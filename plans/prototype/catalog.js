@@ -365,3 +365,45 @@ markTarget()
   }
   render()
 }
+
+{
+  const { root, output, buttons: [previous, next, drop] } = lab('bdragon')
+  const popup = root.querySelector('.popup')
+  const image = root.querySelector('img')
+  const [name, count] = root.querySelector('figcaption').children
+  const target = root.querySelector('.target')
+  const files = ['brightwick.jpg', 'bullet.jpg', 'burst-preview.png']
+  let at = 0, dragging = false
+  function show(index) {
+    at = index
+    image.src = files[at]
+    image.alt = `Sample picture ${at + 1} of ${files.length}`
+    name.textContent = files[at]
+    count.textContent = `${at + 1} / ${files.length}`
+    previous.disabled = at === 0
+    next.disabled = at === files.length - 1
+  }
+  function dropped() {
+    target.textContent = files.join(' · ')
+    output.value = `${files.length} files dropped · popup would close with -x\nsample only · nothing left this page`
+  }
+  popup.ondragstart = event => {
+    dragging = true
+    event.dataTransfer.effectAllowed = 'copy'
+    event.dataTransfer.setData('text/plain', files.join('\n'))
+  }
+  popup.ondragend = () => { dragging = false; target.classList.remove('over') }
+  // Only the sample popup may land here; a visitor's own files are left alone.
+  target.ondragover = event => {
+    if (!dragging) return
+    event.preventDefault()
+    target.classList.add('over')
+  }
+  target.ondragleave = () => target.classList.remove('over')
+  target.ondrop = event => { if (dragging) { event.preventDefault(); dropped() } }
+  previous.onclick = () => show(at - 1)
+  next.onclick = () => show(at + 1)
+  drop.onclick = dropped
+  show(0)
+  output.value = 'bdragon -x ' + files.join(' ')
+}

@@ -183,3 +183,10 @@ header nav a { color: var(--ink) }
 #bnoti .note.critical { background: #4c1218; border-color: #ff6978 }
 #bnoti .more, #bnoti .empty { padding: 9px 14px; border: 1px dashed #4a4744; color: var(--body) }
 #bnoti .note + .note.critical { margin-top: 2px }
+
+#bdragon .popup { margin: 0 0 12px; border: 2px solid #650b19; background: var(--ground); cursor: grab }
+#bdragon .popup img { display: block; width: 100%; height: auto; aspect-ratio: 18 / 11; object-fit: contain }
+#bdragon figcaption { display: flex; justify-content: space-between; border-top: 2px solid var(--red); background: #1b1718; padding: 6px 10px; color: var(--ink) }
+#bdragon figcaption b { color: #ff4258 }
+#bdragon .target { margin-bottom: 16px; padding: 22px 14px; border: 1px dashed #4a4744; color: var(--body); text-align: center }
+#bdragon .target.over { border-color: var(--red); color: var(--ink) }
