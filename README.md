@@ -1,7 +1,8 @@
 # Bloodstack
 
-**The showcase site for 29 projects built with and around [Blood](https://github.com/anomalyco/blood):
-two playable games, a runnable terminal and a video player, and live demos of the rest.**
+**The showcase for 29 projects built with and around [Blood](https://github.com/anomalyco/blood):
+two games that run in the browser, native tools you can watch as demos, and a source link for
+every project.**
 
 [Open bloodstack.dev](https://bloodstack.dev/) · [Play Bullet](https://bloodstack.dev/#bullet) ·
 [Play Brightwick](https://bloodstack.dev/#brightwick) · [Compare frame rates](https://bloodstack.dev/#bvid) ·
@@ -14,10 +15,10 @@ two playable games, a runnable terminal and a video player, and live demos of th
 
 Kevin Mok's independent showcase covers 29 projects with commits by Kevin Mok. Public repositories
 live in the [Blood Stack GitHub organization](https://github.com/blood-stack); the
-[official language site](https://blood-lang.org/) belongs to the Blood project. It exists because
-claiming a pre-alpha language is useful is cheap, and showing 29 working things is not: Brightwick and
-Bullet run their full games, the terminal tools run in the browser as demos, and every benchmark
-figure links to the project source and describes a native run.
+[official language site](https://blood-lang.org/) belongs to the Blood project. It exists so a
+pre-alpha language can be judged by working software rather than by a claim: Brightwick and Bullet
+run their full games, the terminal tools run in the browser as demos, and every benchmark figure
+links to the project source and describes a native run.
 
 Two kinds of surface, stated plainly: **the simulated tools use sample data** and never launch shells,
 capture your screen, modify files or contact an agent; **the games are the real builds**, compiled to
