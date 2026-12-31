@@ -44,3 +44,11 @@ The follow-up changes only the check, this record and the manual smoke guide.
 The existing route and order remain unchanged. Verify the deployed release
 using Beat's publish --verify and Chrome scripts. Reverting this commit
 restores the original static poster release.
+
+## Film and prompt
+
+- [x] Ship Beat 607dcd1 with the 14-second example and local coding-agent prompt.
+- [x] Check 840 decoded frames and eight route, inventory and link tests.
+
+No server handlers or new routes. Compare 19 live assets after deployment.
+Revert this change to restore the loop-only page.

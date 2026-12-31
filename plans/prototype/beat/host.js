@@ -7,9 +7,40 @@ const status = document.querySelector('[role=status]')
 const preview = document.querySelector('#poster')
 const download = document.querySelector('#download')
 
-const video = document.querySelector('video')
+const video = document.querySelector('.stage video')
 const play = document.querySelector('#play')
 const movie = document.querySelector('#movie')
+const prompt = document.querySelector('textarea')
+const copy = document.querySelector('#copy')
+const feedback = document.querySelector('output')
+let template = ''
+let handle = 'YOUR-USERNAME'
+
+function personalize() {
+  prompt.value = template.replaceAll('YOUR-USERNAME', handle)
+  feedback.textContent = ''
+}
+
+fetch('./beat-film.md').then(response => {
+  if (!response.ok) throw Error()
+  return response.text()
+}).then(text => {
+  template = text
+  personalize()
+  copy.disabled = false
+}).catch(() => { feedback.textContent = 'Prompt unavailable. Reload to retry.' })
+
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(prompt.value)
+    feedback.textContent = 'Copied'
+  } catch {
+    prompt.focus()
+    prompt.select()
+    feedback.textContent = 'Copy the selected text manually.'
+  }
+}
+
 let worker
 
 function autoplay() {
@@ -67,6 +98,8 @@ form.addEventListener('submit', async event => {
   event.preventDefault()
   if (button.disabled) return
   resetVideo()
+  handle = 'YOUR-USERNAME'
+  if (template) personalize()
   button.disabled = input.disabled = true
   try {
     const module = await WebAssembly.compileStreaming(fetch('./beat.wasm'))
@@ -87,6 +120,8 @@ form.addEventListener('submit', async event => {
       preview.src = download.href = URL.createObjectURL(new Blob([bytes], {type:'image/png'}))
       preview.alt = view.alt
       download.download = view.file
+      handle = view.file.slice('beat-'.length, -'.png'.length)
+      if (template) personalize()
       animate(bytes)
     }
   } catch {
