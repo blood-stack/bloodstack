@@ -38,3 +38,17 @@ footer { margin-top: 20px }
   #download { font-size: 14px; padding: 0 12px; gap: 8px }
   footer span { font-size: 12px }
 }
+.stage { position: relative }
+video { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px }
+video:not([src]) { display: none }
+footer { flex-wrap: wrap }
+footer span { margin-right: auto }
+#play, #movie { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 16px; border-radius: 7px }
+#play { background: #1a191a; border: 1px solid #423d3e; color: inherit }
+#movie { background: #ff4056; color: #100608 }
+#movie:not([href]) { background: #292325; color: #f4f2ee }
+@media(max-width: 680px) {
+  footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  footer span { justify-self: center; margin: 0 }
+  #download, #movie, #play { justify-content: center; padding: 0 4px; font-size: 13px }
+}

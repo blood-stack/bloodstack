@@ -52,7 +52,7 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | bssh · Drop and reconnect twice. | The PC advances two lines each time. The phone stays behind until reconnect, then displays both lines. |
 | booker · Connect the phone. | Both times show 15:00. Toggle back to see the offline sample again. |
 | bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
-| Beat · Open the poster, enter a GitHub username and download the result. | The PNG matches the preview, including the requested handle and the dates. |
+| Beat · Open the poster, enter a GitHub username and download the result. | The PNG and four-second 1080p60 MP4 show the requested handle and dates. Peak days pulse over moving fluid. |
 
 ## Production delivery
 

@@ -40,7 +40,7 @@ Kevin Mok’s independent showcase covers 29 projects with commits by Kevin Mok.
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [booker](https://github.com/blood-stack/booker) | Reconnect a phone to preview a proposed offline calendar sync. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
-| [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download the 1920 × 1080 PNG. |
+| [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download a 1080p60 loop or PNG. |
 
 Each project has a stable fragment such as `#bond`. The numbered index opens in a drawer below 640 px, sits above the projects through 1920 px and stays in a scrolling sidebar above 1920 px. At either sidebar edge, scrolling continues on the page. From 900 to 1920 px, read down each column from left to right. Escape returns focus to the drawer button. Choose **00 landing** to return to the hero (`#top`) or **01–28** to jump to a project. Both stay in the same tab without resetting demos. The drawer closes automatically. Back and Forward revisit selections. Other links still open in a new tab.
 

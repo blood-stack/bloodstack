@@ -35,3 +35,12 @@ The sidebar check failed on the former last entry at all three widths.
 It now uses the inventory and verifies the final link, arrival and return.
 `node plans/prototype-checks/sidebar.mjs` passed at 320, 1440 and 2000 px.
 The follow-up changes only the check, this record and the manual smoke guide.
+
+## Animated release
+
+- [x] Copy the 17 assets from Beat c341d7a with its licenses and four-second sample.
+- [x] Confirm the source gate passed 15 tests and Chrome exported 240 frames at 60 fps.
+
+The existing route and order remain unchanged. Verify the deployed release
+using Beat's publish --verify and Chrome scripts. Reverting this commit
+restores the original static poster release.

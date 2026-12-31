@@ -22,13 +22,18 @@
     <button>Generate <span aria-hidden="true">→</span></button>
   </form>
   <div role="status" aria-live="polite"></div>
+  <div class="stage">
   <img id="poster" src="./example.png" width="1920" height="1080" alt="@Kevin-Mok · 5,662 contributions · DEC 28, 2025 - DEC 31, 2026">
+  <video muted loop playsinline preload="auto" src="./example.mp4" aria-hidden="true"></video>
+  </div>
   <footer>
-    <span>1920 × 1080</span>
+    <button type="button" id="play">Play</button>
+    <span>1080p · 60 fps</span>
     <a id="download" href="./example.png" download="beat-Kevin-Mok.png">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 1v11m-5-5 5 5 5-5M2 12v4h14v-4"/></svg>
       Download PNG
     </a>
+    <a id="movie" href="./example.mp4" download="beat-Kevin-Mok.mp4">Download MP4</a>
   </footer>
   <noscript>Enable JavaScript to load WebAssembly and generate your poster.</noscript>
 </main>
