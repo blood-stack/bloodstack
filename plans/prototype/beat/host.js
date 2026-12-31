@@ -51,6 +51,14 @@ video.onplay = () => { play.textContent = 'Pause' }
 video.onpause = () => { play.textContent = 'Play' }
 autoplay()
 
+const highlight = document.querySelector('#highlight')
+const observer = new IntersectionObserver(([entry]) => {
+  if (entry.intersectionRatio < 0.5) return
+  observer.disconnect()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) highlight.play().catch(() => {})
+}, {threshold: 0.5})
+observer.observe(highlight)
+
 function resetVideo() {
   worker?.terminate()
   video.pause()
