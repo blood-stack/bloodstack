@@ -1,0 +1,28 @@
+/* The inline Beat heatmap in the catalog's #beat section. The frame content is
+   /beat/?embed, styled by Beat's own CSS; this file only sizes and dresses it. */
+.beat-viewer { color: var(--body, #a8a5a0); font: 400 16px/1.65 Hack, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+
+.beat-viewer .beat-form { display: flex; gap: 8px; margin: 0 0 10px }
+.beat-viewer input {
+  min-width: 0; flex: 1; background: var(--surface, #131211); border: 1px solid var(--body, #a8a5a0);
+  color: var(--ink, #f4f2ee); font: inherit; padding: 10px 12px
+}
+.beat-viewer input::placeholder { color: var(--body, #a8a5a0); opacity: 1 }
+.beat-viewer .beat-form button {
+  background: var(--red, #ff4258); color: var(--ground, #0a0a0a); border: 0; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent
+}
+.beat-viewer :focus-visible { outline: 2px solid var(--ink, #f4f2ee); outline-offset: 3px }
+.beat-viewer input[aria-invalid] { border-color: var(--red, #ff4258) }
+.beat-viewer .beat-meta { margin: 0 0 10px; font-size: .88em; overflow-wrap: anywhere }
+.beat-viewer .beat-meta b { color: var(--ink, #f4f2ee) }
+.beat-viewer .beat-meta a { color: var(--red-text, #ff6173); text-underline-offset: .28em; text-decoration-thickness: 1px }
+
+.beat-viewer .beat-frame {
+  display: block; width: 100%; height: 360px; min-height: 240px;
+  border: 1px solid var(--rule, #343230); border-radius: 2px; background: #101011
+}
+@media (max-width: 700px) {
+  .beat-viewer .beat-form { flex-direction: column }
+  .beat-viewer .beat-frame { height: 420px }
+}
