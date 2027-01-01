@@ -21,9 +21,13 @@ const feedback = document.querySelector('output')
 let template = ''
 let handle = 'YOUR-USERNAME'
 
-// The first preview is the saved Kevin-Mok sample, so its dates lead the form.
+// The first preview is the saved Kevin-Mok sample rendered over the last 365
+// days, so its dates lead the form and roll forward with today.
 const iso = date => date.toISOString().slice(0, 10)
-const sample = {start: '2025-12-28', end: '2026-12-31'}
+const sampleEnd = new Date()
+const sampleStart = new Date(sampleEnd)
+sampleStart.setUTCDate(sampleStart.getUTCDate() - 364)
+const sample = {start: iso(sampleStart), end: iso(sampleEnd)}
 const SAMPLE_HANDLE = 'Kevin-Mok'
 startInput.value = sample.start
 endInput.value = sample.end

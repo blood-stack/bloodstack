@@ -111,8 +111,8 @@ function pretty(iso) {
 }
 
 const state = {
-  name: SAMPLE, days: 0, first: 0, years: [], year: null, from: 0, to: 0,
-  start: '', end: '', calendar: null, feed: null,
+  name: SAMPLE, days: 0, first: 0, years: [], year: null, mode: 'rolling',
+  from: 0, to: 0, start: '', end: '', calendar: null, feed: null,
 }
 let feedTimer = 0
 let feedAbort = null
@@ -179,7 +179,7 @@ function applyLoaded(loaded, name) {
   state.days = loaded.days
   state.first = loaded.first
   state.years = loaded.years
-  const options = []
+  const options = [new Option('Last 365 days', 'last')]
   for (const year of loaded.years) options.push(new Option(String(year.year), String(year.year)))
   yearInput.replaceChildren(...options)
 }
@@ -256,14 +256,26 @@ function fitCalendar() {
   }
 }
 
+// The calendar shows the last 365 loaded days by default, or one calendar year
+// when the year picker asks for it. The rolling window can span two years.
+function calendarRange() {
+  if (state.mode === 'year') {
+    const year = state.years.find(item => item.year === state.year)
+    return year ? {from: year.from, to: year.to} : null
+  }
+  if (!state.days) return null
+  return {from: Math.max(0, state.days - 365), to: state.days - 1}
+}
+
 function buildCalendar() {
-  const year = state.years.find(item => item.year === state.year)
-  if (!year) return
-  const cal = calendarView(year.from, year.to)
+  const range = calendarRange()
+  if (!range) return
+  const cal = calendarView(range.from, range.to)
   state.calendar = cal
   const who = state.name ? `@${state.name} · ` : ''
+  const span = state.mode === 'year' ? `in ${cal.year}` : 'in the last 365 days'
   summary.textContent = cal.message ? cal.message
-    : `${who}${number.format(cal.total)} contributions in ${cal.year} · ${number.format(cal.active)} active days`
+    : `${who}${number.format(cal.total)} contributions ${span} · ${number.format(cal.active)} active days`
       + (cal.peak > 0 ? ` · busiest ${cal.best} with ${number.format(cal.peak)}` : '')
   grid.replaceChildren()
   const labels = []
@@ -272,11 +284,11 @@ function buildCalendar() {
     label.type = 'button'
     label.className = 'month'
     label.dataset.column = String(month.column)
-    label.dataset.from = String(year.from + month.from)
-    label.dataset.to = String(year.from + month.to)
+    label.dataset.from = String(range.from + month.from)
+    label.dataset.to = String(range.from + month.to)
     label.textContent = month.label
-    label.title = `Select ${month.label} ${cal.year}`
-    label.setAttribute('aria-label', `Select ${month.label} ${cal.year}`)
+    label.title = `Select ${month.label} ${month.year}`
+    label.setAttribute('aria-label', `Select ${month.label} ${month.year}`)
     label.style.background = 'none'
     label.style.border = '0'
     label.style.color = '#aaa6a3'
@@ -352,9 +364,24 @@ function choose(from, to, mode = 'replace') {
   endInput.value = state.end
   paintSelection()
   if (mode !== 'none') syncHash(mode)
-  if (state.year !== undefined) {
+  if (state.mode === 'year' && state.year !== undefined) {
     const picked = Number(state.start.slice(0, 4))
     if (picked !== state.year && state.years.some(item => item.year === picked)) {
+      state.year = picked
+      yearInput.value = String(picked)
+      buildCalendar()
+      paintSelection()
+    }
+  } else if (state.mode === 'rolling' && state.start) {
+    // A typed or linked range outside the rolling window switches the calendar
+    // to that calendar year; dates inside the window keep the rolling grid.
+    const range = calendarRange()
+    const low = isoOf(state.first + range.from).slice(0, 4)
+    const high = isoOf(state.first + range.to).slice(0, 4)
+    const picked = Number(state.start.slice(0, 4))
+    if (picked !== Number(low) && picked !== Number(high)
+        && state.years.some(item => item.year === picked)) {
+      state.mode = 'year'
       state.year = picked
       yearInput.value = String(picked)
       buildCalendar()
@@ -545,6 +572,7 @@ function renderFeed() {
 }
 
 function setYear(year) {
+  state.mode = 'year'
   state.year = year
   yearInput.value = String(year)
   buildCalendar()
@@ -553,6 +581,14 @@ function setYear(year) {
   const high = item.to
   const low = Math.max(item.from, high - 29)
   choose(low, high, 'push')
+}
+
+function setRolling(push) {
+  if (!state.days) return
+  state.mode = 'rolling'
+  yearInput.value = 'last'
+  buildCalendar()
+  choose(Math.max(0, state.days - 30), state.days - 1, push ? 'push' : 'replace')
 }
 
 function parseHash() {
@@ -591,6 +627,35 @@ async function explore(value) {
   return true
 }
 
+// The first calendar is the rolling 365-day window unless a linked range sits
+// outside it; then that calendar year paints.
+function openCalendar(hash, push) {
+  const rolling = {from: Math.max(0, state.days - 365), to: state.days - 1}
+  if (hash) {
+    const low = hash.from - state.first
+    const high = hash.to - state.first
+    if (high >= 0 && low <= state.days - 1) {
+      const year = Number(isoOf(hash.from).slice(0, 4))
+      const inWindow = high >= rolling.from && low <= rolling.to
+      if (inWindow || !state.years.some(item => item.year === year)) {
+        state.mode = 'rolling'
+        yearInput.value = 'last'
+      } else {
+        state.mode = 'year'
+        state.year = year
+        yearInput.value = String(year)
+      }
+      buildCalendar()
+      choose(low, high, push)
+      return
+    }
+  }
+  state.mode = 'rolling'
+  yearInput.value = 'last'
+  buildCalendar()
+  choose(Math.max(0, state.days - 30), state.days - 1, push)
+}
+
 async function startSample(hash) {
   try {
     const loaded = loadFeed(await fetchText('./timeline.json'), 200)
@@ -600,23 +665,7 @@ async function startSample(hash) {
     status.textContent = 'Could not load the example activity. Reload the page.'
     return
   }
-  const latest = state.years[0]
-  state.year = latest.year
-  yearInput.value = String(latest.year)
-  if (hash) {
-    const low = hash.from - state.first
-    const high = hash.to - state.first
-    if (high >= 0 && low <= state.days - 1) {
-      state.year = Number(isoOf(hash.from).slice(0, 4))
-      if (!state.years.some(item => item.year === state.year)) state.year = latest.year
-      yearInput.value = String(state.year)
-      buildCalendar()
-      choose(low, high, 'none')
-      return
-    }
-  }
-  buildCalendar()
-  choose(Math.max(0, state.days - 30), state.days - 1, 'none')
+  openCalendar(hash, 'none')
 }
 
 async function boot() {
@@ -630,17 +679,7 @@ async function boot() {
     await startSample(null)
     return
   }
-  const low = hash.from - state.first
-  const high = hash.to - state.first
-  state.year = Number(isoOf(hash.from).slice(0, 4))
-  if (!state.years.some(item => item.year === state.year)) state.year = state.years[0].year
-  yearInput.value = String(state.year)
-  buildCalendar()
-  if (high < 0 || low > state.days - 1) {
-    choose(Math.max(0, state.days - 30), state.days - 1, 'none')
-    return
-  }
-  choose(low, high, 'none')
+  openCalendar(hash, 'none')
 }
 
 form.addEventListener('submit', async event => {
@@ -650,24 +689,22 @@ form.addEventListener('submit', async event => {
   const button = form.querySelector('button')
   button.disabled = true
   try {
-    if (await explore(value)) {
-      state.year = state.years[0].year
-      yearInput.value = String(state.year)
-      buildCalendar()
-      choose(Math.max(0, state.days - 30), state.days - 1, 'push')
-    }
+    if (await explore(value)) openCalendar(null, 'push')
   } finally {
     button.disabled = false
   }
 })
 
-yearInput.addEventListener('change', () => setYear(Number(yearInput.value)))
+yearInput.addEventListener('change', () => {
+  if (yearInput.value === 'last') setRolling(true)
+  else setYear(Number(yearInput.value))
+})
 
 day30.addEventListener('click', () => choose(Math.max(0, state.to - 29), state.to, 'push'))
 day90.addEventListener('click', () => choose(Math.max(0, state.to - 89), state.to, 'push'))
 year1.addEventListener('click', () => {
-  const year = state.years.find(item => item.year === state.year)
-  if (year) choose(year.from, year.to, 'push')
+  const range = calendarRange()
+  if (range) choose(range.from, range.to, 'push')
 })
 
 function dateChange() {
@@ -731,15 +768,7 @@ addEventListener('popstate', () => {
   const hash = parseHash()
   if (!hash) return
   if (hash.name.toLowerCase() !== state.name.toLowerCase()) {
-    void explore(hash.name).then(ok => {
-      if (ok) {
-        state.year = Number(isoOf(hash.from).slice(0, 4))
-        if (!state.years.some(item => item.year === state.year)) state.year = state.years[0].year
-        yearInput.value = String(state.year)
-        buildCalendar()
-        choose(hash.from - state.first, hash.to - state.first, 'none')
-      }
-    })
+    void explore(hash.name).then(ok => { if (ok) openCalendar(hash, 'none') })
     return
   }
   choose(hash.from - state.first, hash.to - state.first, 'none')
