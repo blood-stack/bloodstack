@@ -10,7 +10,10 @@ test('Blink previews the deployed Bullet page on five platforms', () => {
   assert.ok(viewer.includes("new URL('/bullet/', location.origin)"))
   assert.ok(viewer.includes("element('span', 'Example')"))
   assert.ok(viewer.includes('example.hidden = Boolean(value)'))
-  assert.ok(html.includes("from './viewer.js'"))
+  // The standalone page ships one inline bundle, so it loads no module and
+  // never requests a sibling file; inline.js keeps the shared viewer import.
+  assert.ok(html.includes('<script>'))
+  assert.ok(!html.includes('type="module"'))
   const game = read('bullet/index.html')
   for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:image', 'og:url']) {
     assert.ok(game.includes('="' + tag + '" content="'), tag)

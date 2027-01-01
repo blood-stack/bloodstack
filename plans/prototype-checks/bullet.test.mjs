@@ -34,7 +34,9 @@ test('Bullet keeps modules and WebAssembly under /bullet/',async()=>{
   e.step(base,1)
   e.frame(base,1,1,0)
   const state=new Float32Array(e.memory.buffer,view,32)
-  assert.deepEqual([state[7],state[10],state[11]],[2,4,4])
+  // Rounds are unlimited at 5, as the Bullet repo's replay test pins, and the
+  // one shot at tick 1 leaves 4 of the five walkers.
+  assert.deepEqual([state[7],state[10],state[11]],[2,5,4])
 })
 
 test('Bullet loads the packed landscape, rifle and walkers with textures under the game route',async()=>{

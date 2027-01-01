@@ -112,6 +112,8 @@ selection and wave behaviour are checked in a real browser, so CSS-only regressi
 instead of in review. To refresh screenshots run `node plans/prototype-checks/screenshots.mjs`; the
 social preview generator is `node scripts/social-preview.mjs`, and
 `node scripts/profile-shots.mjs <dir>` captures the organization profile previews from the same page.
+`node scripts/profile-gifs.mjs <dir>` records the looping GIFs of the featured three from their live
+demo URLs; it needs Chrome, the GPU angle flags it sets, and ffmpeg.
 
 ## Honest limits
 
