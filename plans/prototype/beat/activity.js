@@ -129,6 +129,9 @@ let feedRun = 0
 let bundle = null
 let bundlePromise = null
 const pageCache = new Map()
+// Repository creation dates, keyed by owner. Missing owners render no count.
+const createdCache = new Map()
+const CREATED_PAGES = 3
 
 async function loadBundle() {
   if (!bundlePromise) {
@@ -143,6 +146,87 @@ async function loadBundle() {
 
 function bundleFor(name) {
   return bundle && bundle.author.toLowerCase() === name.toLowerCase() ? bundle : null
+}
+
+function ownerOf(repo) {
+  return repo.slice(0, repo.indexOf('/'))
+}
+
+// Count the repositories created inside the selected dates for each owner that
+// the commit feed names. Only owners with creation dates are counted, so a
+// partial answer still reads as a true statement.
+function countCreated(rows, owners, from, to) {
+  const counts = new Map()
+  for (const row of rows) {
+    const owner = ownerOf(row.repo)
+    if (!owners.has(owner) || row.iso < from || row.iso > to) continue
+    counts.set(owner, (counts.get(owner) || 0) + 1)
+  }
+  return counts
+}
+
+// GitHub lists one owner's public repositories newest first. A 404 means the
+// name is not an organization, so ask the user endpoint instead. Failures and
+// rate limits cache as null and only drop the count.
+async function loadCreated(owner, from) {
+  if (createdCache.has(owner)) return createdCache.get(owner)
+  for (const kind of ['orgs', 'users']) {
+    const rows = []
+    for (let page = 1; page <= CREATED_PAGES; page++) {
+      const url = `https://api.github.com/${kind}/${encodeURIComponent(owner)}/repos`
+        + `?per_page=100&type=public&sort=created&direction=desc&page=${page}`
+      let response
+      try {
+        response = await fetch(url, {credentials: 'omit', signal: AbortSignal.timeout(10000)})
+      } catch {
+        createdCache.set(owner, null)
+        return null
+      }
+      if (response.status === 404) break
+      if (!response.ok) {
+        createdCache.set(owner, null)
+        return null
+      }
+      const body = await response.json()
+      for (const repo of body) {
+        if (repo?.created_at) rows.push({repo: `${repo.owner?.login || owner}/${repo.name}`,
+          iso: String(repo.created_at).slice(0, 10)})
+      }
+      // Older pages cannot add a repository created inside this range.
+      const oldest = rows.length ? rows[rows.length - 1].iso : ''
+      if (body.length < 100 || (oldest && oldest < from)) break
+    }
+    if (rows.length || kind === 'users') {
+      createdCache.set(owner, rows)
+      return rows
+    }
+  }
+  createdCache.set(owner, null)
+  return null
+}
+
+function createdSuffix(counts) {
+  const owners = [...counts.entries()].filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  if (!owners.length) return []
+  const nodes = [' · ']
+  owners.forEach(([owner, count], index) => {
+    if (index) nodes.push(', ')
+    nodes.push(`${number.format(count)} new in `)
+    const link = document.createElement('a')
+    link.href = `https://github.com/${owner}`
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = owner
+    nodes.push(link)
+  })
+  return nodes
+}
+
+function ownersIn(days) {
+  const owners = new Set()
+  for (const day of days) for (const [repo] of day.repos) owners.add(ownerOf(repo))
+  return owners
 }
 
 function hex(color) {
@@ -492,8 +576,34 @@ function paintBundle(local) {
     .map(day => ({day: day.day, commits: day.commits,
       repos: day.repos.map(item => [item.repo, item.count])}))
   const total = days.reduce((sum, day) => sum + day.commits, 0)
-  state.feed = {days, total, message: '', source: 'bundle', generated: local.generated}
+  state.feed = {days, total, message: '', source: 'bundle', generated: local.generated,
+    created: Array.isArray(local.created) ? local.created : []}
   renderFeed()
+}
+
+// Paint the range sentence, then add the created-repository count. The bundle
+// answers from its snapshot; a live feed asks GitHub once per owner and repaints
+// when the dates arrive, leaving the sentence alone when they cannot be read.
+function paintRangeSummary(feed) {
+  rangeSummary.textContent = feed.base
+  const owners = ownersIn(feed.days)
+  const from = state.start
+  const to = state.end
+  if (feed.source === 'bundle') {
+    rangeSummary.append(...createdSuffix(countCreated(feed.created, owners, from, to)))
+    return
+  }
+  if (feed.source !== 'api' || state.feed !== feed) return
+  void hydrateCreated(feed, owners, from, to)
+}
+
+async function hydrateCreated(feed, owners, from, to) {
+  const results = await Promise.allSettled(
+    [...owners].map(owner => loadCreated(owner, from)))
+  const rows = results.flatMap(result => result.value || [])
+  if (!rows.length || state.feed !== feed || state.start !== from || state.end !== to) return
+  rangeSummary.textContent = feed.base
+  rangeSummary.append(...createdSuffix(countCreated(rows, owners, from, to)))
 }
 
 function renderFeed() {
@@ -508,8 +618,9 @@ function renderFeed() {
   }
   const repositories = new Set(feed.days.flatMap(day => day.repos.map(([repo]) => repo))).size
   const shown = feed.days.reduce((sum, day) => sum + day.commits, 0)
-  rangeSummary.textContent = `${number.format(feed.total)} public commits`
+  feed.base = `${number.format(feed.total)} public commits`
     + (repositories ? ` in ${number.format(repositories)} repositories` : '')
+  paintRangeSummary(feed)
   const nodes = []
   const fills = []
   for (const day of feed.days) {
