@@ -18,6 +18,15 @@ for (const width of [320, 1920]) {
       assert.equal(await page.locator('.stamp[href="#' + id + '"]').innerText(), 'PLAY ' + id)
       assert.equal(await game.locator('h2').innerText(), id)
       const play = game.getByRole('button', { name: 'Play ' + id, exact: true })
+      if (id === 'brightwick') {
+        const poster = game.locator('.play img')
+        await poster.scrollIntoViewIfNeeded()
+        await poster.evaluate(img => img.decode())
+        assert.equal(await poster.getAttribute('src'), 'brightwick-4.0.webp')
+        const picture = await poster.boundingBox()
+        const label = await play.locator('span').boundingBox()
+        assert.ok(label.y >= picture.y + picture.height, 'Play leaves the whole drawing room visible')
+      }
       assert.equal(await game.locator('iframe[src]').count(), 0)
       await page.route(new URL('/' + id + '/', page.url()).href, route => route.fulfill({ contentType: 'text/html', body: 'Game' }))
       if (phone) await play.tap()
