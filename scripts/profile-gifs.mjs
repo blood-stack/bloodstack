@@ -61,8 +61,18 @@ const demos = {
       await page.waitForSelector('#fluid[data-ready]', { state: 'attached' })
       await page.locator('#bvid').scrollIntoViewIfNeeded()
     },
-    start: 2.4,
+    start: 3.6,
     length: 3.4,
+    act: async page => {
+      await page.waitForTimeout(900)
+      // Step the paused clip so both drops visibly jump by 100 ms.
+      const step = page.locator('#bvid button', { hasText: '+100 ms' })
+      for (let i = 0; i < 3; i++) {
+        await step.click()
+        await page.waitForTimeout(900)
+      }
+      await page.waitForTimeout(1200)
+    },
   },
 }
 
