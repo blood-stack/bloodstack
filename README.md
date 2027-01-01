@@ -39,7 +39,7 @@ WebAssembly.
 | Project | Try it |
 |---|---|
 | [Bullet](https://github.com/blood-stack/bullet) | Aim from the rooftop and follow each lethal shot in slow motion. |
-| [brightwick](https://github.com/blood-stack/brightwick) | Walk with WASD or the thumbstick. Press E or tap the chat button near a companion. |
+| [brightwick](https://github.com/blood-stack/brightwick) | In Brightwick 4.0, open Teleport and choose Drawing room. Cross the star rug to find the OVO fireplace. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack) | Adjust and reset the live fluid background. |
