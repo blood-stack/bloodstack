@@ -20,7 +20,6 @@ const status = document.querySelector('#status')
 const summary = document.querySelector('#summary')
 const yearInput = document.querySelector('#year')
 const calendar = document.querySelector('#calendar')
-const monthsBox = document.querySelector('#months')
 const weekdays = document.querySelector('#weekdays')
 const grid = document.querySelector('#grid')
 const startInput = document.querySelector('#start')
@@ -168,9 +167,12 @@ function applyLoaded(loaded, name) {
   yearInput.replaceChildren(...options)
 }
 
-// Calendar cell size: the week grid always fills the card, so a whole year fits
-// the screen width instead of scrolling sideways on phones. Cells shrink as
-// columns are added; height tracks the measured cell width so they stay square.
+// Calendar layout: the week grid always fills the card width. A whole year
+// stays on one grid while a week column keeps MIN_CELL px; below that the
+// weeks split into two stacked grids, each half the year, so phones get
+// readable cells instead of one 4 px smear. Cell height tracks the measured
+// column width, so cells stay square in either layout.
+const MIN_CELL = 10
 function fitCalendar() {
   const cal = state.calendar
   if (!cal || !cal.cells.length) return
@@ -183,20 +185,57 @@ function fitCalendar() {
   const style = getComputedStyle(calendar)
   const inner = calendar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
   const available = Math.max(52, inner - gutter - columnGap)
-  const cell = (available - gap * (weeks - 1)) / weeks
+  const single = (available - gap * (weeks - 1)) / weeks
+  const blocks = weeks > 30 && single < MIN_CELL ? 2 : 1
+  const columns = Math.ceil(weeks / blocks)
+  const cell = (available - gap * (columns - 1)) / columns
+  const spacer = blocks > 1 ? gap * 6 : 0
+  const rows = []
+  for (let block = 0; block < blocks; block++) {
+    rows.push('14px')
+    rows.push(`repeat(7, ${cell.toFixed(2)}px)`)
+    if (block < blocks - 1) rows.push(spacer + 'px')
+  }
   calendar.style.setProperty('--cell', cell.toFixed(2) + 'px')
   calendar.style.setProperty('--gap', gap + 'px')
-  grid.style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`
-  monthsBox.style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`
-  monthsBox.style.columnGap = gap + 'px'
-  weekdays.style.gridTemplateRows = `repeat(7, ${cell}px)`
+  grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`
+  grid.style.gridTemplateRows = rows.join(' ')
+  weekdays.style.gridTemplateRows = rows.join(' ')
   weekdays.style.rowGap = gap + 'px'
-  let lastLabel = -99
-  for (const label of monthsBox.children) {
+  // Weekday labels repeat once per stacked block.
+  if (weekdays.children.length !== blocks * 3) {
+    const spans = []
+    for (let block = 0; block < blocks; block++) {
+      for (const text of ['MON', 'WED', 'FRI']) {
+        const span = document.createElement('span')
+        span.textContent = text
+        spans.push(span)
+      }
+    }
+    weekdays.replaceChildren(...spans)
+  }
+  for (let block = 0; block < blocks; block++) {
+    for (let line = 0; line < 3; line++) {
+      weekdays.children[block * 3 + line].style.gridRow = String(block * 9 + 3 + line * 2)
+    }
+  }
+  for (const node of grid.querySelectorAll('.cell')) {
+    const week = Number(node.dataset.week)
+    const block = Math.floor(week / columns)
+    node.style.gridColumn = String(week % columns + 1)
+    node.style.gridRow = String(block * 9 + Number(node.dataset.day) + 2)
+  }
+  const needed = Math.ceil(34 / cell)
+  const lastByBlock = new Map()
+  for (const label of grid.querySelectorAll('.month')) {
     const column = Number(label.dataset.column)
-    const needed = Math.ceil(34 / cell)
-    label.hidden = column - lastLabel < needed
-    if (!label.hidden) lastLabel = column
+    const block = Math.min(blocks - 1, Math.floor(column / columns))
+    const relative = column - block * columns
+    const last = lastByBlock.get(block) ?? -99
+    label.hidden = relative - last < needed
+    label.style.gridColumn = String(relative + 1)
+    label.style.gridRow = String(block * 9 + 1)
+    if (!label.hidden) lastByBlock.set(block, relative)
   }
 }
 
@@ -208,26 +247,36 @@ function buildCalendar() {
   summary.textContent = cal.message ? cal.message
     : `${number.format(cal.total)} contributions in ${cal.year} · ${number.format(cal.active)} active days`
       + (cal.peak > 0 ? ` · busiest ${cal.best} with ${number.format(cal.peak)}` : '')
-  monthsBox.replaceChildren()
   grid.replaceChildren()
+  const labels = []
   for (const month of cal.months) {
     const label = document.createElement('button')
     label.type = 'button'
+    label.className = 'month'
     label.dataset.column = String(month.column)
     label.dataset.from = String(year.from + month.from)
     label.dataset.to = String(year.from + month.to)
     label.textContent = month.label
     label.title = `Select ${month.label} ${cal.year}`
     label.setAttribute('aria-label', `Select ${month.label} ${cal.year}`)
-    label.style.gridColumn = String(month.column + 1)
     label.style.background = 'none'
     label.style.border = '0'
-    label.style.color = 'inherit'
+    label.style.color = '#aaa6a3'
     label.style.font = 'inherit'
-    label.style.cursor = 'pointer'
+    label.style.fontSize = '10px'
+    label.style.letterSpacing = '.03em'
+    label.style.lineHeight = '1'
+    label.style.minWidth = '0'
+    label.style.minHeight = '0'
+    label.style.height = '14px'
+    label.style.alignSelf = 'start'
     label.style.padding = '0'
-    monthsBox.append(label)
+    label.style.whiteSpace = 'nowrap'
+    label.style.justifySelf = 'start'
+    label.style.cursor = 'pointer'
+    labels.push(label)
   }
+  grid.append(...labels)
   const nodes = []
   for (let index = 0; index < cal.cells.length; index++) {
     const item = cal.cells[index]
@@ -242,8 +291,8 @@ function buildCalendar() {
     cell.setAttribute('aria-label', item.label)
     cell.tabIndex = -1
     const at = cal.offset + index
-    cell.style.gridColumn = String(Math.floor(at / 7) + 1)
-    cell.style.gridRow = String(at % 7 + 1)
+    cell.dataset.week = String(Math.floor(at / 7))
+    cell.dataset.day = String(at % 7)
     nodes.push(cell)
   }
   if (nodes.length) nodes[0].tabIndex = 0
@@ -257,7 +306,7 @@ function paintSelection() {
   const low = state.start
   const high = state.end
   rangeLabel.textContent = low && high ? `Public commits · ${pretty(low)} to ${pretty(high)}` : ''
-  for (const cell of grid.children) {
+  for (const cell of grid.querySelectorAll('.cell')) {
     const iso = cell.dataset.iso
     cell.classList.toggle('selected', Boolean(low) && iso >= low && iso <= high)
   }
@@ -581,13 +630,12 @@ function dateChange() {
 startInput.addEventListener('change', dateChange)
 endInput.addEventListener('change', dateChange)
 
-monthsBox.addEventListener('click', event => {
-  const label = event.target.closest('button')
-  if (!label) return
-  choose(Number(label.dataset.from), Number(label.dataset.to), 'push')
-})
-
 grid.addEventListener('click', event => {
+  const label = event.target.closest('.month')
+  if (label) {
+    choose(Number(label.dataset.from), Number(label.dataset.to), 'push')
+    return
+  }
   const cell = event.target.closest('.cell')
   if (!cell) return
   const day = ordinal(cell.dataset.iso)
@@ -596,7 +644,7 @@ grid.addEventListener('click', event => {
 })
 
 function moveFocus(to) {
-  const cells = [...grid.children]
+  const cells = [...grid.querySelectorAll('.cell')]
   const index = cells.indexOf(document.activeElement)
   if (index < 0) return
   const at = Math.max(0, Math.min(cells.length - 1, index + to))

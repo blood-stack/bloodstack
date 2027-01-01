@@ -21,15 +21,8 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
 #calendar { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px;
   padding: 16px; border: 1px solid #312b2c; border-radius: 10px; background: #151213;
   overflow-x: auto; touch-action: pan-x pan-y }
-#calendar { grid-template-areas: "months months" "weekdays grid"; align-items: start }
-#months { grid-area: months; display: grid; margin-left: 40px; margin-bottom: 4px; color: #aaa6a3;
-  font-size: 10px; letter-spacing: .03em }
-#months span { white-space: nowrap; overflow: visible }
-#months button { min-height: 0; min-width: 0; line-height: 1 }
+#calendar { grid-template-areas: "weekdays grid"; align-items: start }
 #weekdays { grid-area: weekdays; display: grid; align-items: center; color: #7d7775; font-size: 10px }
-#weekdays span:nth-child(1) { grid-row: 2 } /* Monday */
-#weekdays span:nth-child(2) { grid-row: 4 } /* Wednesday */
-#weekdays span:nth-child(3) { grid-row: 6 } /* Friday */
 #grid { grid-area: grid; display: grid; grid-auto-rows: var(--cell); gap: var(--gap) }
 #grid .cell { width: 100%; height: var(--cell); min-width: 0; min-height: 0; max-height: var(--cell); padding: 0; border: 0; border-radius: 3px;
   background: #1b1718; cursor: pointer }
@@ -89,7 +82,6 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
   .topline { flex-wrap: wrap; gap: 8px }
   .topline h2 { font-size: 18px }
   #calendar { padding: 10px; grid-template-columns: 22px minmax(0, 1fr) }
-  #months { margin-left: 28px }
   #weekdays { font-size: 9px }
   #grid .cell { border-radius: 1px }
   .controls { display: grid; grid-template-columns: 1fr 1fr }
@@ -104,8 +96,6 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
 @media(max-width: 380px) {
   /* The weekday gutter would squeeze the 53-week grid on small phones. */
   #calendar { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0 }
-  #months { margin-left: 0 }
   #weekdays { display: none }
 }
 .year { flex: 0 0 auto; min-height: 40px }
-#months button:hover { color: #ff7886 }
