@@ -16,7 +16,8 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
 .year:focus-within { outline: 2px solid #f4f2ee; outline-offset: 3px }
 #summary { margin: 0 0 14px; min-height: 22px; color: #aaa6a3; font-size: 14px }
 
-/* Calendar: fixed weekday gutter, then a scrollable week grid on phones. */
+/* Calendar: fixed weekday gutter, then a week grid that fills the remaining
+   width so every week of the year stays on screen. */
 #calendar { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px;
   padding: 16px; border: 1px solid #312b2c; border-radius: 10px; background: #151213;
   overflow-x: auto; touch-action: pan-x pan-y }
@@ -30,7 +31,7 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
 #weekdays span:nth-child(2) { grid-row: 4 } /* Wednesday */
 #weekdays span:nth-child(3) { grid-row: 6 } /* Friday */
 #grid { grid-area: grid; display: grid; grid-auto-rows: var(--cell); gap: var(--gap) }
-#grid .cell { width: var(--cell); height: var(--cell); min-height: 0; max-height: var(--cell); padding: 0; border: 0; border-radius: 3px;
+#grid .cell { width: 100%; height: var(--cell); min-width: 0; min-height: 0; max-height: var(--cell); padding: 0; border: 0; border-radius: 3px;
   background: #1b1718; cursor: pointer }
 #grid .cell:hover { outline: 1px solid #ff7886; outline-offset: 1px }
 #grid .cell:focus-visible { outline: 2px solid #f4f2ee; outline-offset: 2px }
@@ -87,8 +88,10 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
   header nav { width: 100%; gap: 16px; font-size: 13px }
   .topline { flex-wrap: wrap; gap: 8px }
   .topline h2 { font-size: 18px }
-  #calendar { padding: 10px; grid-template-columns: 26px minmax(0, 1fr) }
-  #months { margin-left: 32px }
+  #calendar { padding: 10px; grid-template-columns: 22px minmax(0, 1fr) }
+  #months { margin-left: 28px }
+  #weekdays { font-size: 9px }
+  #grid .cell { border-radius: 1px }
   .controls { display: grid; grid-template-columns: 1fr 1fr }
   .controls label, .controls button { width: 100%; min-width: 0; font-size: 13px }
   .controls label { grid-column: 1 / -1 }
@@ -97,6 +100,12 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
   #activity .repo { grid-template-columns: minmax(0, 1fr) 56px; row-gap: 2px }
   #activity .repo .bar { grid-column: 2; grid-row: 1 }
   #range-label { font-size: 15px; margin-top: 22px }
+}
+@media(max-width: 380px) {
+  /* The weekday gutter would squeeze the 53-week grid on small phones. */
+  #calendar { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0 }
+  #months { margin-left: 0 }
+  #weekdays { display: none }
 }
 .year { flex: 0 0 auto; min-height: 40px }
 #months button:hover { color: #ff7886 }

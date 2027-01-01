@@ -168,29 +168,33 @@ function applyLoaded(loaded, name) {
   yearInput.replaceChildren(...options)
 }
 
-// Calendar cell size: small enough for a year, never smaller than 8 px so the
-// grid scrolls instead of turning into a smear on phones.
+// Calendar cell size: the week grid always fills the card, so a whole year fits
+// the screen width instead of scrolling sideways on phones. Cells shrink as
+// columns are added; height tracks the measured cell width so they stay square.
 function fitCalendar() {
   const cal = state.calendar
   if (!cal || !cal.cells.length) return
   const weeks = Math.ceil((cal.offset + cal.cells.length) / 7)
   const narrow = innerWidth <= 580
-  const padding = narrow ? 20 : 32
-  const gutter = narrow ? 26 : 34
-  const available = Math.max(64, calendar.clientWidth - padding - gutter - 6)
-  let cell = Math.min(16, Math.max(8, Math.floor(available / weeks)))
-  const gap = cell >= 14 ? 4 : 2
-  calendar.style.setProperty('--cell', cell + 'px')
+  const tight = innerWidth <= 380
+  const gutter = tight ? 0 : narrow ? 22 : 34
+  const columnGap = gutter ? 6 : 0
+  const gap = narrow ? 1 : 3
+  const style = getComputedStyle(calendar)
+  const inner = calendar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+  const available = Math.max(52, inner - gutter - columnGap)
+  const cell = (available - gap * (weeks - 1)) / weeks
+  calendar.style.setProperty('--cell', cell.toFixed(2) + 'px')
   calendar.style.setProperty('--gap', gap + 'px')
-  grid.style.gridTemplateColumns = `repeat(${weeks}, ${cell}px)`
-  monthsBox.style.gridTemplateColumns = `repeat(${weeks}, ${cell}px)`
+  grid.style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`
+  monthsBox.style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`
   monthsBox.style.columnGap = gap + 'px'
   weekdays.style.gridTemplateRows = `repeat(7, ${cell}px)`
   weekdays.style.rowGap = gap + 'px'
   let lastLabel = -99
   for (const label of monthsBox.children) {
     const column = Number(label.dataset.column)
-    const needed = Math.ceil(36 / cell)
+    const needed = Math.ceil(34 / cell)
     label.hidden = column - lastLabel < needed
     if (!label.hidden) lastLabel = column
   }
