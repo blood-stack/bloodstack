@@ -8,6 +8,9 @@ const name = new URLSearchParams(location.search).get('u')
 if (name) input.value = name
 const preview = document.querySelector('#poster')
 const download = document.querySelector('#download')
+const startInput = document.querySelector('#start')
+const endInput = document.querySelector('#end')
+const presets = [document.querySelector('#day30'), document.querySelector('#day90'), document.querySelector('#year1')]
 
 const video = document.querySelector('.stage video')
 const play = document.querySelector('#play')
@@ -17,6 +20,27 @@ const copy = document.querySelector('#copy')
 const feedback = document.querySelector('output')
 let template = ''
 let handle = 'YOUR-USERNAME'
+
+// The first preview is the saved Kevin-Mok sample, so its dates lead the form.
+const iso = date => date.toISOString().slice(0, 10)
+const sample = {start: '2025-12-28', end: '2026-12-31'}
+startInput.value = sample.start
+endInput.value = sample.end
+const today = iso(new Date())
+endInput.max = today
+startInput.max = today
+
+function preset(days) {
+  const end = new Date()
+  const start = new Date(end)
+  start.setUTCDate(start.getUTCDate() - (days - 1))
+  startInput.value = iso(start)
+  endInput.value = iso(end)
+}
+
+presets[0].onclick = () => preset(30)
+presets[1].onclick = () => preset(90)
+presets[2].onclick = () => preset(365)
 
 function personalize() {
   prompt.value = template.replaceAll('YOUR-USERNAME', handle)
@@ -99,7 +123,8 @@ function animate(bytes) {
 }
 
 function display(view) {
-  button.disabled = input.disabled = view.busy
+  button.disabled = input.disabled = startInput.disabled = endInput.disabled = view.busy
+  for (const element of presets) element.disabled = view.busy
   status.textContent = view.message
   if (!view.file) download.removeAttribute('href')
 }
@@ -110,10 +135,21 @@ form.addEventListener('submit', async event => {
   resetVideo()
   handle = 'YOUR-USERNAME'
   if (template) personalize()
-  button.disabled = input.disabled = true
+  button.disabled = input.disabled = startInput.disabled = endInput.disabled = true
+  for (const element of presets) element.disabled = true
+  if (!startInput.value || !endInput.value) {
+    status.textContent = 'Enter a start and end date.'
+    button.disabled = input.disabled = false
+    return
+  }
+  if (startInput.value > endInput.value) {
+    status.textContent = 'Start date must be on or before the end date.'
+    button.disabled = input.disabled = false
+    return
+  }
   try {
     const module = await WebAssembly.compileStreaming(fetch('./beat.wasm'))
-    const app = await connect(module, input.value)
+    const app = await connect(module, input.value, startInput.value, endInput.value)
     display(app.initial)
     if (!app.initial.url) return
     const font = await fetch('./hack.png').then(response => response.bytes())
@@ -136,7 +172,8 @@ form.addEventListener('submit', async event => {
     }
   } catch {
     status.textContent = 'Could not load Beat. Reload the page and try again.'
-    button.disabled = input.disabled = false
+    button.disabled = input.disabled = startInput.disabled = endInput.disabled = false
+    for (const element of presets) element.disabled = false
     download.removeAttribute('href')
   }
 })

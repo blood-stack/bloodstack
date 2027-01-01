@@ -1,0 +1,102 @@
+/* Beat contribution activity. style.css supplies the page frame and tokens;
+   activity.js supplies the calendar grid, month labels and feed rows. Nothing
+   here uses innerHTML: repository and commit text is written as text nodes. */
+
+main { width: min(100% - 40px, 1080px) }
+header nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+header a { padding-block: 12px }
+
+/* Section frame: the activity card replaces the poster section styling. */
+section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px }
+.topline h2 { margin: 0; font-size: 22px; letter-spacing: -.02em }
+.year { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+  border: 1px solid #514849; border-radius: 7px; background: #1a191a; color: #e8e2df; font-size: 14px }
+.year select { appearance: none; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; min-width: 68px }
+.year:focus-within { outline: 2px solid #f4f2ee; outline-offset: 3px }
+#summary { margin: 0 0 14px; min-height: 22px; color: #aaa6a3; font-size: 14px }
+
+/* Calendar: fixed weekday gutter, then a scrollable week grid on phones. */
+#calendar { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px;
+  padding: 16px; border: 1px solid #312b2c; border-radius: 10px; background: #151213;
+  overflow-x: auto; touch-action: pan-x pan-y }
+#calendar { grid-template-areas: "months months" "weekdays grid"; align-items: start }
+#months { grid-area: months; display: grid; margin-left: 40px; margin-bottom: 4px; color: #aaa6a3;
+  font-size: 10px; letter-spacing: .03em }
+#months span { white-space: nowrap; overflow: visible }
+#months button { min-height: 0; min-width: 0; line-height: 1 }
+#weekdays { grid-area: weekdays; display: grid; align-items: center; color: #7d7775; font-size: 10px }
+#weekdays span:nth-child(1) { grid-row: 2 } /* Monday */
+#weekdays span:nth-child(2) { grid-row: 4 } /* Wednesday */
+#weekdays span:nth-child(3) { grid-row: 6 } /* Friday */
+#grid { grid-area: grid; display: grid; grid-auto-rows: var(--cell); gap: var(--gap) }
+#grid .cell { width: var(--cell); height: var(--cell); min-height: 0; max-height: var(--cell); padding: 0; border: 0; border-radius: 3px;
+  background: #1b1718; cursor: pointer }
+#grid .cell:hover { outline: 1px solid #ff7886; outline-offset: 1px }
+#grid .cell:focus-visible { outline: 2px solid #f4f2ee; outline-offset: 2px }
+#grid .cell[data-zero="1"] { background: #1b1718 }
+#grid .cell.selected { box-shadow: 0 0 0 1px #ff7886, 0 0 0 2px #ff4056 }
+#grid .cell[data-today="1"]:not(.selected) { box-shadow: inset 0 0 0 1px #ff7886 }
+
+#legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: 8px 0 0;
+  color: #7d7775; font-size: 11px }
+#legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block }
+#legend .l1 { background: #1b1718 } #legend .l2 { background: #650b19 } #legend .l3 { background: #b51029 }
+#legend .l4 { background: #ea2a43 } #legend .l5 { background: #ff2438 }
+
+/* Range controls reuse the poster's date fields. */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0 }
+.controls label { flex: 0 1 auto; min-height: 44px; padding: 0 12px; gap: 8px; color: #f4f2ee }
+.controls input[type=date] { width: auto }
+.controls button { min-height: 44px; padding: 0 14px; border-radius: 7px; background: #1a191a;
+  border: 1px solid #423d3e; color: #f4f2ee; font-size: 14px }
+.controls button:hover { border-color: #8f8986 }
+#range-label { margin: 28px 0 2px; font-size: 17px }
+#range-summary { margin: 0 0 4px; color: #aaa6a3; font-size: 14px; min-height: 20px }
+
+/* Feed: a date heading, then one repository row per count with a red bar. */
+#activity .day { margin-top: 26px }
+#activity .day h3 { display: flex; align-items: center; gap: 14px; margin: 0 0 10px;
+  font-size: 13px; letter-spacing: .06em; color: #aaa6a3 }
+#activity .day h3::after { content: ""; flex: 1; height: 1px; background: #312b2c }
+#activity .group { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; position: relative }
+#activity .group::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 1px; background: #312b2c }
+#activity .dot { width: 28px; height: 28px; border-radius: 50%; background: #3a1218;
+  border: 1px solid #ff4056; display: grid; place-items: center; font-size: 13px; color: #ff7886; z-index: 1 }
+#activity .group .body { min-width: 0 }
+#activity .group .summary { margin: 4px 0 10px; font-size: 15px; color: #d9d3cf }
+#activity .group .summary b { color: #f4f2ee; font-weight: 700 }
+#activity .repos { list-style: none; margin: 0 0 4px; padding: 0 }
+#activity .repo { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 14px;
+  align-items: center; min-height: 40px; padding: 5px 0; border-top: 1px solid #232021 }
+#activity .repo:first-child { border-top: 0 }
+#activity .repo .name { min-width: 0; overflow-wrap: anywhere; color: #f0aaa9; font-size: 14px;
+  text-decoration: underline; text-underline-offset: 3px }
+#activity .repo .name:hover { color: #ff7886 }
+#activity .repo .kind { display: block; margin-top: 2px; color: #8f8986; font-size: 12px; text-decoration: none }
+#activity .repo .bar { height: 9px; border-radius: 5px; background: #1b1718 }
+#activity .repo .bar span { display: block; height: 100%; min-width: 4px; border-radius: 5px; background: #ff4056 }
+#activity .more { margin: 10px 0 0 40px; color: #8f8986; font-size: 13px }
+#activity-status { color: #ff7886; font-size: 14px; margin-top: 12px; min-height: 20px }
+#note { margin: 14px 0 0; color: #8f8986; font-size: 12px; line-height: 1.5 }
+#note:empty { display: none }
+
+@media(max-width: 580px) {
+  main { width: calc(100% - 20px); padding-top: 14px }
+  header { margin-bottom: 18px; flex-direction: column; align-items: flex-start; gap: 2px }
+  header nav { width: 100%; gap: 16px; font-size: 13px }
+  .topline { flex-wrap: wrap; gap: 8px }
+  .topline h2 { font-size: 18px }
+  #calendar { padding: 10px; grid-template-columns: 26px minmax(0, 1fr) }
+  #months { margin-left: 32px }
+  .controls { display: grid; grid-template-columns: 1fr 1fr }
+  .controls label, .controls button { width: 100%; min-width: 0; font-size: 13px }
+  .controls label { grid-column: 1 / -1 }
+  .controls input[type=date] { width: 100%; min-width: 0; font-size: 13px }
+  .controls #year1 { grid-column: 1 / -1 }
+  #activity .repo { grid-template-columns: minmax(0, 1fr) 56px; row-gap: 2px }
+  #activity .repo .bar { grid-column: 2; grid-row: 1 }
+  #range-label { font-size: 15px; margin-top: 22px }
+}
+.year { flex: 0 0 auto; min-height: 40px }
+#months button:hover { color: #ff7886 }

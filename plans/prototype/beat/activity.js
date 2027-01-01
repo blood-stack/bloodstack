@@ -1,0 +1,636 @@
+// The activity page: one WASM instance, host-owned buffers and DOM writes.
+// Blood supplies the calendar cells, colours, totals, labels and search URLs;
+// this file fetches, groups repository counts and paints the feed.
+const SAMPLE = 'Kevin-Mok'
+const NAME_BYTES = 256
+const VIEW_BYTES = 262144
+const DAY_SLOTS = 8036
+const EPOCH = 719163
+const PER_PAGE = 100
+const MAX_PAGES = 10
+const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
+
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+const number = new Intl.NumberFormat('en-US')
+
+const form = document.querySelector('form')
+const input = form.querySelector('input')
+const status = document.querySelector('#status')
+const summary = document.querySelector('#summary')
+const yearInput = document.querySelector('#year')
+const calendar = document.querySelector('#calendar')
+const monthsBox = document.querySelector('#months')
+const weekdays = document.querySelector('#weekdays')
+const grid = document.querySelector('#grid')
+const startInput = document.querySelector('#start')
+const endInput = document.querySelector('#end')
+const day30 = document.querySelector('#day30')
+const day90 = document.querySelector('#day90')
+const year1 = document.querySelector('#year1')
+const rangeLabel = document.querySelector('#range-label')
+const rangeSummary = document.querySelector('#range-summary')
+const activity = document.querySelector('#activity')
+const activityStatus = document.querySelector('#activity-status')
+const note = document.querySelector('#note')
+
+function connect() {
+  return WebAssembly.instantiateStreaming(fetch('./beat.wasm'))
+    .then(result => result.instance.exports)
+    .catch(async () => {
+      const bytes = await (await fetch('./beat.wasm')).arrayBuffer()
+      return (await WebAssembly.instantiate(bytes)).instance.exports
+    })
+    .then(exports => {
+      exports.__wasm_call_ctors?.()
+      return exports
+    })
+}
+
+const wasm = await connect()
+
+function allocate(size) {
+  const ptr = wasm.blood_alloc(size, 16) >>> 0
+  if (!ptr) throw Error('WebAssembly allocation failed')
+  return ptr
+}
+
+function slice(ptr, length) {
+  return new Uint8Array(wasm.memory.buffer, ptr, length)
+}
+
+function writeText(ptr, text) {
+  const data = encoder.encode(text)
+  slice(ptr, data.length).set(data)
+  return data.length
+}
+
+function readView(length) {
+  return JSON.parse(decoder.decode(slice(viewPtr, length)))
+}
+
+function withBody(bytes, call) {
+  const size = Math.max(bytes.length, 1)
+  const ptr = allocate(size)
+  try {
+    if (bytes.length) slice(ptr, bytes.length).set(bytes)
+    return call(ptr, bytes.length)
+  } finally {
+    wasm.blood_free(ptr, size)
+  }
+}
+
+const namePtr = allocate(NAME_BYTES)
+const todayPtr = allocate(16)
+const daysPtr = allocate(DAY_SLOTS * 4)
+const viewPtr = allocate(VIEW_BYTES)
+
+const now = new Date()
+const pad = value => String(value).padStart(2, '0')
+const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+writeText(todayPtr, TODAY)
+
+const isoOf = day => new Date((day - EPOCH) * 86400000).toISOString().slice(0, 10)
+
+function ordinal(iso) {
+  const parts = iso.split('-')
+  if (parts.length !== 3) return null
+  const year = Number(parts[0]), month = Number(parts[1]), day = Number(parts[2])
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) return null
+  if (!Number.isInteger(month) || month < 1 || month > 12) return null
+  if (!Number.isInteger(day) || day < 1 || day > 31) return null
+  const days = Date.UTC(year, month - 1, day) / 86400000
+  const back = new Date(days * 86400000)
+  if (back.getUTCDate() !== day || back.getUTCMonth() !== month - 1) return null
+  return days + EPOCH
+}
+
+function pretty(iso) {
+  const parts = iso.split('-')
+  if (parts.length !== 3) return iso
+  return `${MONTHS[Number(parts[1]) - 1]} ${Number(parts[2])}, ${parts[0]}`
+}
+
+const state = {
+  name: SAMPLE, days: 0, first: 0, years: [], year: null, from: 0, to: 0,
+  start: '', end: '', calendar: null, feed: null,
+}
+let feedTimer = 0
+let feedAbort = null
+let feedRun = 0
+const pageCache = new Map()
+
+function hex(color) {
+  return '#' + (color >>> 0).toString(16).padStart(6, '0')
+}
+
+function openName(value) {
+  return readView(wasm.timeline_open(namePtr, writeText(namePtr, value), viewPtr))
+}
+
+function loadFeed(text, code) {
+  const bytes = encoder.encode(text)
+  return withBody(bytes, (ptr, length) =>
+    readView(wasm.timeline_load(ptr, length, code, todayPtr, daysPtr, viewPtr)))
+}
+
+function calendarView(from, to) {
+  return readView(wasm.timeline_calendar(daysPtr, state.days, state.first, from, to, viewPtr))
+}
+
+function selectedView(from, to) {
+  return readView(wasm.timeline_select(daysPtr, state.days, state.first, from, to, viewPtr))
+}
+
+function searchUrl(page) {
+  return readView(wasm.timeline_search(namePtr, writeText(namePtr, state.name),
+    state.first + state.from, state.first + state.to, page, PER_PAGE, viewPtr)).url
+}
+
+function pageView(bytes, code, wait) {
+  return withBody(bytes, (ptr, length) =>
+    readView(wasm.timeline_commits(ptr, length, code, wait, viewPtr)))
+}
+
+async function fetchText(url) {
+  const response = await fetch(url, {credentials: 'omit'})
+  if (!response.ok) throw Error(`${url} ${response.status}`)
+  return response.text()
+}
+
+function applyLoaded(loaded, name) {
+  state.name = name
+  state.days = loaded.days
+  state.first = loaded.first
+  state.years = loaded.years
+  const options = []
+  for (const year of loaded.years) options.push(new Option(String(year.year), String(year.year)))
+  yearInput.replaceChildren(...options)
+}
+
+// Calendar cell size: small enough for a year, never smaller than 8 px so the
+// grid scrolls instead of turning into a smear on phones.
+function fitCalendar() {
+  const cal = state.calendar
+  if (!cal || !cal.cells.length) return
+  const weeks = Math.ceil((cal.offset + cal.cells.length) / 7)
+  const narrow = innerWidth <= 580
+  const padding = narrow ? 20 : 32
+  const gutter = narrow ? 26 : 34
+  const available = Math.max(64, calendar.clientWidth - padding - gutter - 6)
+  let cell = Math.min(16, Math.max(8, Math.floor(available / weeks)))
+  const gap = cell >= 14 ? 4 : 2
+  calendar.style.setProperty('--cell', cell + 'px')
+  calendar.style.setProperty('--gap', gap + 'px')
+  grid.style.gridTemplateColumns = `repeat(${weeks}, ${cell}px)`
+  monthsBox.style.gridTemplateColumns = `repeat(${weeks}, ${cell}px)`
+  monthsBox.style.columnGap = gap + 'px'
+  weekdays.style.gridTemplateRows = `repeat(7, ${cell}px)`
+  weekdays.style.rowGap = gap + 'px'
+  let lastLabel = -99
+  for (const label of monthsBox.children) {
+    const column = Number(label.dataset.column)
+    const needed = Math.ceil(36 / cell)
+    label.hidden = column - lastLabel < needed
+    if (!label.hidden) lastLabel = column
+  }
+}
+
+function buildCalendar() {
+  const year = state.years.find(item => item.year === state.year)
+  if (!year) return
+  const cal = calendarView(year.from, year.to)
+  state.calendar = cal
+  summary.textContent = cal.message ? cal.message
+    : `${number.format(cal.total)} contributions in ${cal.year} · ${number.format(cal.active)} active days`
+      + (cal.peak > 0 ? ` · busiest ${cal.best} with ${number.format(cal.peak)}` : '')
+  monthsBox.replaceChildren()
+  grid.replaceChildren()
+  for (const month of cal.months) {
+    const label = document.createElement('button')
+    label.type = 'button'
+    label.dataset.column = String(month.column)
+    label.dataset.from = String(year.from + month.from)
+    label.dataset.to = String(year.from + month.to)
+    label.textContent = month.label
+    label.title = `Select ${month.label} ${cal.year}`
+    label.setAttribute('aria-label', `Select ${month.label} ${cal.year}`)
+    label.style.gridColumn = String(month.column + 1)
+    label.style.background = 'none'
+    label.style.border = '0'
+    label.style.color = 'inherit'
+    label.style.font = 'inherit'
+    label.style.cursor = 'pointer'
+    label.style.padding = '0'
+    monthsBox.append(label)
+  }
+  const nodes = []
+  for (let index = 0; index < cal.cells.length; index++) {
+    const item = cal.cells[index]
+    const cell = document.createElement('button')
+    cell.type = 'button'
+    cell.className = 'cell'
+    cell.dataset.iso = item.iso
+    cell.dataset.zero = item.count === 0 ? '1' : '0'
+    cell.dataset.today = item.iso === TODAY ? '1' : '0'
+    cell.style.background = hex(item.color)
+    cell.title = item.label
+    cell.setAttribute('aria-label', item.label)
+    cell.tabIndex = -1
+    const at = cal.offset + index
+    cell.style.gridColumn = String(Math.floor(at / 7) + 1)
+    cell.style.gridRow = String(at % 7 + 1)
+    nodes.push(cell)
+  }
+  if (nodes.length) nodes[0].tabIndex = 0
+  grid.append(...nodes)
+  fitCalendar()
+  // Phones keep the latest weeks in view, as GitHub's mobile calendar does.
+  if (calendar.scrollWidth > calendar.clientWidth) calendar.scrollLeft = calendar.scrollWidth
+}
+
+function paintSelection() {
+  const low = state.start
+  const high = state.end
+  rangeLabel.textContent = low && high ? `Public commits · ${pretty(low)} to ${pretty(high)}` : ''
+  for (const cell of grid.children) {
+    const iso = cell.dataset.iso
+    cell.classList.toggle('selected', Boolean(low) && iso >= low && iso <= high)
+  }
+}
+
+function syncHash(mode) {
+  if (!state.start) return
+  const hash = `#${state.name}/${state.start}/${state.end}`
+  if (location.hash === hash) return
+  if (mode === 'push') history.pushState(null, '', location.pathname + location.search + hash)
+  else history.replaceState(null, '', location.pathname + location.search + hash)
+}
+
+function choose(from, to, mode = 'replace') {
+  if (!state.days) return
+  const end = state.days - 1
+  let low = Math.max(0, Math.min(end, Math.min(from, to)))
+  let high = Math.max(0, Math.min(end, Math.max(from, to)))
+  state.from = low
+  state.to = high
+  const selected = selectedView(low, high)
+  state.start = selected.start
+  state.end = selected.end
+  startInput.value = state.start
+  endInput.value = state.end
+  paintSelection()
+  if (mode !== 'none') syncHash(mode)
+  if (state.year !== undefined) {
+    const picked = Number(state.start.slice(0, 4))
+    if (picked !== state.year && state.years.some(item => item.year === picked)) {
+      state.year = picked
+      yearInput.value = String(picked)
+      buildCalendar()
+      paintSelection()
+    }
+  }
+  scheduleFeed()
+}
+
+function scheduleFeed() {
+  clearTimeout(feedTimer)
+  rangeSummary.textContent = 'Loading public commits…'
+  feedTimer = setTimeout(() => void loadFeedPage(), 500)
+}
+
+function resetWait(header) {
+  const seconds = Number(header)
+  if (!Number.isFinite(seconds) || seconds <= 0) return 1
+  return Math.max(1, Math.ceil(seconds - Date.now() / 1000))
+}
+
+async function loadFeedPage() {
+  feedAbort?.abort()
+  const controller = new AbortController()
+  feedAbort = controller
+  const run = ++feedRun
+  const items = []
+  let total = 0
+  let message = ''
+  const collected = []
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    if (!state.days) return
+    const url = searchUrl(page)
+    if (!url) return
+    let view = pageCache.get(url)
+    if (!view) {
+      let code = 0
+      let wait = 1
+      let body = new Uint8Array()
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+          credentials: 'omit',
+        })
+        code = response.status
+        wait = resetWait(response.headers.get('x-ratelimit-reset'))
+        if (response.ok) body = new Uint8Array(await response.arrayBuffer())
+      } catch {
+        // Status zero is a transport failure or a timeout; Blood words it.
+      }
+      if (controller.signal.aborted || run !== feedRun) return
+      view = pageView(body, code, wait)
+      if (code === 200 && !view.message) pageCache.set(url, view)
+    }
+    if (view.message) {
+      message = view.message
+      break
+    }
+    total = view.total
+    collected.push(...view.items)
+    if (!view.items.length || collected.length >= total || collected.length >= MAX_PAGES * PER_PAGE) break
+  }
+  if (controller.signal.aborted || run !== feedRun) return
+  items.push(...collected)
+  state.feed = {items, total, message}
+  renderFeed()
+}
+
+function groupedRepos(items) {
+  const days = []
+  const byDay = new Map()
+  for (const item of items) {
+    let group = byDay.get(item.day)
+    if (!group) {
+      group = {day: item.day, items: 0, repos: new Map()}
+      byDay.set(item.day, group)
+      days.push(group)
+    }
+    group.items += 1
+    group.repos.set(item.repo, (group.repos.get(item.repo) || 0) + 1)
+  }
+  return days
+}
+
+function renderFeed() {
+  const feed = state.feed
+  if (!feed) return
+  activityStatus.textContent = feed.message
+  if (!feed.items.length) {
+    activity.replaceChildren()
+    rangeSummary.textContent = feed.message ? '' : 'No public commits in this period'
+    note.textContent = ''
+    return
+  }
+  const days = groupedRepos(feed.items)
+  const repositories = new Set(feed.items.map(item => item.repo)).size
+  rangeSummary.textContent = `${number.format(feed.total)} public commits`
+    + (repositories ? ` in ${number.format(repositories)} repositories` : '')
+  const nodes = []
+  for (const day of days) {
+    const heading = document.createElement('h3')
+    const label = document.createElement('span')
+    label.textContent = day.day
+    heading.append(label)
+    const section = document.createElement('div')
+    section.className = 'day'
+    section.append(heading)
+    const group = document.createElement('div')
+    group.className = 'group'
+    const dot = document.createElement('span')
+    dot.className = 'dot'
+    dot.textContent = '⌁'
+    const body = document.createElement('div')
+    body.className = 'body'
+    const line = document.createElement('p')
+    line.className = 'summary'
+    line.append('Created ')
+    const commits = document.createElement('b')
+    commits.textContent = `${number.format(day.items)} ${day.items === 1 ? 'commit' : 'commits'}`
+    line.append(commits, ` in ${number.format(day.repos.size)} ${day.repos.size === 1 ? 'repository' : 'repositories'}`)
+    body.append(line)
+    const list = document.createElement('ul')
+    list.className = 'repos'
+    const ranked = [...day.repos.entries()].sort((a, b) => b[1] - a[1])
+    const peak = ranked[0][1]
+    for (const [repo, count] of ranked) {
+      const row = document.createElement('li')
+      row.className = 'repo'
+      const name = document.createElement('div')
+      const link = document.createElement('a')
+      link.className = 'name'
+      link.href = 'https://github.com/' + repo
+      link.target = '_blank'
+      link.rel = 'noopener'
+      link.textContent = repo
+      const kind = document.createElement('span')
+      kind.className = 'kind'
+      kind.textContent = `${count} ${count === 1 ? 'commit' : 'commits'}`
+      name.append(link, kind)
+      const bar = document.createElement('span')
+      bar.className = 'bar'
+      const fill = document.createElement('span')
+      fill.style.width = Math.max(4, Math.round(count / peak * 100)) + '%'
+      bar.append(fill)
+      row.append(name, bar)
+      list.append(row)
+    }
+    body.append(list)
+    group.append(dot, body)
+    section.append(group)
+    nodes.push(section)
+  }
+  activity.replaceChildren(...nodes)
+  note.textContent = feed.total > feed.items.length
+    ? `Showing the first ${number.format(feed.items.length)} of ${number.format(feed.total)} public commits. Narrow the dates for the rest; GitHub caps search at 1,000 results and about 10 requests a minute.`
+    : 'Public commits come from GitHub commit search, which covers the default branches of public repositories.'
+}
+
+function setYear(year) {
+  state.year = year
+  yearInput.value = String(year)
+  buildCalendar()
+  const item = state.years.find(entry => entry.year === year)
+  if (!item) return
+  const high = item.to
+  const low = Math.max(item.from, high - 29)
+  choose(low, high, 'push')
+}
+
+function parseHash() {
+  const raw = location.hash.slice(1)
+  const parts = raw.split('/')
+  if (parts.length !== 3) return null
+  const from = ordinal(parts[1])
+  const to = ordinal(parts[2])
+  if (from == null || to == null) return null
+  return {name: parts[0], from, to}
+}
+
+async function explore(value) {
+  const opened = openName(value)
+  if (opened.message) {
+    status.textContent = opened.message
+    return false
+  }
+  status.textContent = `Loading @${opened.name}…`
+  let code = 0
+  let body = ''
+  try {
+    const response = await fetch(opened.url, {signal: AbortSignal.timeout(15000), credentials: 'omit'})
+    code = response.status
+    body = await response.text()
+  } catch {
+    // Status zero is a transport failure or a timeout; Blood words the message.
+  }
+  const loaded = loadFeed(body, code)
+  if (loaded.message) {
+    status.textContent = loaded.message
+    return false
+  }
+  status.textContent = ''
+  applyLoaded(loaded, opened.name)
+  return true
+}
+
+async function startSample(hash) {
+  try {
+    const loaded = loadFeed(await fetchText('./timeline.json'), 200)
+    if (loaded.message) throw Error(loaded.message)
+    applyLoaded(loaded, SAMPLE)
+  } catch {
+    status.textContent = 'Could not load the example activity. Reload the page.'
+    return
+  }
+  const latest = state.years[0]
+  state.year = latest.year
+  yearInput.value = String(latest.year)
+  if (hash) {
+    const low = hash.from - state.first
+    const high = hash.to - state.first
+    if (high >= 0 && low <= state.days - 1) {
+      state.year = Number(isoOf(hash.from).slice(0, 4))
+      if (!state.years.some(item => item.year === state.year)) state.year = latest.year
+      yearInput.value = String(state.year)
+      buildCalendar()
+      choose(low, high, 'none')
+      return
+    }
+  }
+  buildCalendar()
+  choose(Math.max(0, state.days - 30), state.days - 1, 'none')
+}
+
+async function boot() {
+  const hash = parseHash()
+  if (!hash || hash.name.toLowerCase() === SAMPLE.toLowerCase()) {
+    await startSample(hash)
+    return
+  }
+  if (!await explore(hash.name)) {
+    await startSample(null)
+    return
+  }
+  const low = hash.from - state.first
+  const high = hash.to - state.first
+  state.year = Number(isoOf(hash.from).slice(0, 4))
+  if (!state.years.some(item => item.year === state.year)) state.year = state.years[0].year
+  yearInput.value = String(state.year)
+  buildCalendar()
+  if (high < 0 || low > state.days - 1) {
+    choose(Math.max(0, state.days - 30), state.days - 1, 'none')
+    return
+  }
+  choose(low, high, 'none')
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  const value = input.value.trim()
+  if (!value) return
+  const button = form.querySelector('button')
+  button.disabled = true
+  try {
+    if (await explore(value)) {
+      state.year = state.years[0].year
+      yearInput.value = String(state.year)
+      buildCalendar()
+      choose(Math.max(0, state.days - 30), state.days - 1, 'push')
+    }
+  } finally {
+    button.disabled = false
+  }
+})
+
+yearInput.addEventListener('change', () => setYear(Number(yearInput.value)))
+
+day30.addEventListener('click', () => choose(Math.max(0, state.to - 29), state.to, 'push'))
+day90.addEventListener('click', () => choose(Math.max(0, state.to - 89), state.to, 'push'))
+year1.addEventListener('click', () => {
+  const year = state.years.find(item => item.year === state.year)
+  if (year) choose(year.from, year.to, 'push')
+})
+
+function dateChange() {
+  const low = ordinal(startInput.value)
+  const high = ordinal(endInput.value)
+  if (low == null || high == null) return
+  choose(low - state.first, high - state.first, 'push')
+}
+
+startInput.addEventListener('change', dateChange)
+endInput.addEventListener('change', dateChange)
+
+monthsBox.addEventListener('click', event => {
+  const label = event.target.closest('button')
+  if (!label) return
+  choose(Number(label.dataset.from), Number(label.dataset.to), 'push')
+})
+
+grid.addEventListener('click', event => {
+  const cell = event.target.closest('.cell')
+  if (!cell) return
+  const day = ordinal(cell.dataset.iso)
+  if (day == null) return
+  choose(day - state.first, day - state.first, 'push')
+})
+
+function moveFocus(to) {
+  const cells = [...grid.children]
+  const index = cells.indexOf(document.activeElement)
+  if (index < 0) return
+  const at = Math.max(0, Math.min(cells.length - 1, index + to))
+  for (let i = 0; i < cells.length; i++) cells[i].tabIndex = i === at ? 0 : -1
+  cells[at].focus()
+}
+
+grid.addEventListener('keydown', event => {
+  const moves = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -370, End: 370}
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    document.activeElement.closest('.cell')?.click()
+    return
+  }
+  if (!(event.key in moves)) return
+  event.preventDefault()
+  moveFocus(moves[event.key])
+})
+
+addEventListener('popstate', () => {
+  const hash = parseHash()
+  if (!hash) return
+  if (hash.name.toLowerCase() !== state.name.toLowerCase()) {
+    void explore(hash.name).then(ok => {
+      if (ok) {
+        state.year = Number(isoOf(hash.from).slice(0, 4))
+        if (!state.years.some(item => item.year === state.year)) state.year = state.years[0].year
+        yearInput.value = String(state.year)
+        buildCalendar()
+        choose(hash.from - state.first, hash.to - state.first, 'none')
+      }
+    })
+    return
+  }
+  choose(hash.from - state.first, hash.to - state.first, 'none')
+})
+
+addEventListener('resize', () => fitCalendar())
+document.fonts.ready.then(() => fitCalendar())
+
+await boot()

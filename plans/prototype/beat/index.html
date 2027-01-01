@@ -2,57 +2,60 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beat · GitHub contribution poster</title>
-<meta name="description" content="Turn a year of GitHub contributions into a 1920 × 1080 heatmap. Download the PNG straight from your browser.">
+<title>Beat · Contribution activity</title>
+<meta name="description" content="Read any GitHub user's contribution activity as a black-and-red calendar, then open a day, month or year as a commit feed grouped by repository.">
 <link rel="canonical" href="https://bloodstack.dev/beat/">
-<meta property="og:title" content="Beat · GitHub contribution poster">
-<meta property="og:description" content="Turn a year of GitHub contributions into a 1920 × 1080 PNG.">
-<meta property="og:image" content="https://bloodstack.dev/beat/thumbnail.jpg">
+<meta property="og:title" content="Beat · Contribution activity">
+<meta property="og:description" content="A black and red GitHub contribution calendar with a repository commit feed for the selected dates.">
+<meta property="og:image" content="https://bloodstack.dev/beat/activity.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://bloodstack.dev/beat/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./beat.svg">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./activity.css">
 <main>
   <header>
     <h1><img src="./beat.svg" width="42" height="42" alt="">Beat</h1>
-    <a href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Source ↗</a>
+    <nav>
+      <a href="./timeline.html">Timeline</a>
+      <a href="./poster.html">Make a poster</a>
+      <a href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Source ↗</a>
+    </nav>
   </header>
-  <p>Enter a GitHub username to make a 1080p poster. Your browser fetches public activity from <a href="https://github-contributions-api.jogruber.de/">GitHub Contributions API</a> and renders the image locally.</p>
   <form>
     <label><span aria-hidden="true">@</span><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64"></label>
-    <button>Generate <span aria-hidden="true">→</span></button>
+    <button>Explore</button>
   </form>
-  <div role="status" aria-live="polite"></div>
-  <div class="stage">
-  <img id="poster" src="./example.png" width="1920" height="1080" alt="@Kevin-Mok · 5,662 contributions · DEC 28, 2025 - DEC 31, 2026">
-  <video muted loop playsinline preload="auto" src="./example.mp4" aria-hidden="true"></video>
-  </div>
-  <footer>
-    <button type="button" id="play">Play</button>
-    <span>1080p · 60 fps</span>
-    <a id="download" href="./example.png" download="beat-Kevin-Mok.png">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 1v11m-5-5 5 5 5-5M2 12v4h14v-4"/></svg>
-      Download PNG
-    </a>
-    <a id="movie" href="./example.mp4" download="beat-Kevin-Mok.mp4">Download MP4</a>
-  </footer>
-  <section aria-labelledby="film">
-    <div>
-      <h2 id="film">GitHub activity · 2× speed</h2>
-      <video id="highlight" poster="./thumbnail.jpg" aria-label="Kevin-Mok’s contribution highlights" controls muted playsinline preload="metadata" src="./highlight-2x.mp4"></video>
-      <a href="./highlight-2x.mp4" download="beat-kevin-mok-1080p60-2x.mp4">Download 2× MP4 · 7s ↓</a>
-      <br>
-      <a href="./highlight.mp4" download="beat-kevin-mok-1080p60.mp4">Download original MP4 · 14s ↓</a>
+  <div id="status" role="status" aria-live="polite"></div>
+  <section aria-labelledby="activity-title">
+    <div class="topline">
+      <h2 id="activity-title">Contribution activity</h2>
+      <label class="year">Year<select id="year" aria-label="Calendar year"></select></label>
     </div>
-    <div>
-      <h2>Make your own film</h2>
-      <p>Generate a poster above to personalize this prompt. Paste it into a coding agent with local access to Bloodshot.</p>
-      <textarea readonly aria-label="Bloodshot prompt" rows="5"></textarea>
-      <button id="copy" disabled>Copy prompt</button>
-      <output></output>
+    <p id="summary"></p>
+    <div id="calendar">
+      <div id="months"></div>
+      <div id="weekdays" aria-hidden="true"><span>MON</span><span>WED</span><span>FRI</span></div>
+      <div id="grid" role="group" aria-label="Contribution calendar"></div>
     </div>
+    <div id="legend" aria-hidden="true"><span>Less</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>More</span></div>
+    <div class="controls">
+      <label>From<input id="start" type="date" aria-label="Start date"></label>
+      <label>To<input id="end" type="date" aria-label="End date"></label>
+      <button type="button" id="day30">30 days</button>
+      <button type="button" id="day90">90 days</button>
+      <button type="button" id="year1">Whole year</button>
+    </div>
+    <h2 id="range-label"></h2>
+    <p id="range-summary"></p>
+    <div id="activity"></div>
+    <div id="activity-status" role="status" aria-live="polite"></div>
+    <p id="note"></p>
   </section>
-  <noscript>Enable JavaScript to load WebAssembly and generate your poster.</noscript>
+  <noscript>Enable JavaScript to load WebAssembly and read GitHub activity.</noscript>
+  <footer><span>Contributions come from the GitHub Contributions API · public commits come from GitHub commit search</span></footer>
 </main>
-<script type="module" src="./host.js"></script>
+<script type="module" src="./activity.js"></script>
 </html>

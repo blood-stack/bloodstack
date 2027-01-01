@@ -66,7 +66,7 @@ WebAssembly.
 | [bssh](https://github.com/blood-stack/bssh) | Disconnect the phone while the PC builds, then replay missed output. |
 | [booker](https://github.com/blood-stack/booker) | Reconnect a phone to preview a proposed offline calendar sync. |
 | [bmoi](https://github.com/blood-stack/bmoi) | Edit both dotfiles and see which copy wins and which gets backed up. |
-| [Beat](https://github.com/blood-stack/beat) | [Make a GitHub contribution poster](https://bloodstack.dev/beat/) and download a 1080p60 loop or PNG. |
+| [Beat](https://github.com/blood-stack/beat) | [Read a GitHub contribution activity calendar](https://bloodstack.dev/beat/), then make a dated contribution poster and download a 1080p60 loop or PNG. |
 | [bnoti](https://github.com/blood-stack/bnoti) | Send a note, close one or close all, and pause the simulated dunst popup queue. |
 | [bdragon](https://github.com/blood-stack/bdragon) | Browse three pictures in a popup, then drag them all onto a drop box. |
 

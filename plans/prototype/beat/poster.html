@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beat · GitHub contribution poster</title>
-<meta name="description" content="Turn a year of GitHub contributions into a 1920 × 1080 heatmap. Download the PNG straight from your browser.">
+<meta name="description" content="Turn any date range of GitHub contributions into a 1920 × 1080 heatmap. Download the PNG straight from your browser.">
 <link rel="canonical" href="https://bloodstack.dev/beat/poster.html">
 <meta property="og:title" content="Beat · GitHub contribution poster">
 <meta property="og:description" content="Turn a year of GitHub contributions into a 1920 × 1080 PNG.">
@@ -15,14 +15,24 @@
 <main>
   <header>
     <h1><img src="./beat.svg" width="42" height="42" alt="">Beat</h1>
-    <a href="./">Timeline</a>
-    <a href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Source ↗</a>
+    <nav>
+      <a href="./">Activity</a>
+      <a href="./timeline.html">Timeline</a>
+      <a href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Source ↗</a>
+    </nav>
   </header>
   <p>Enter a GitHub username to make a 1080p poster. Your browser fetches public activity from <a href="https://github-contributions-api.jogruber.de/">GitHub Contributions API</a> and renders the image locally.</p>
   <form>
     <label><span aria-hidden="true">@</span><input aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64"></label>
     <button>Generate <span aria-hidden="true">→</span></button>
   </form>
+  <div class="range" role="group" aria-label="Date range">
+    <label>From<input id="start" type="date" aria-label="Start date"></label>
+    <label>To<input id="end" type="date" aria-label="End date"></label>
+    <button type="button" id="day30">30 days</button>
+    <button type="button" id="day90">90 days</button>
+    <button type="button" id="year1">1 year</button>
+  </div>
   <div role="status" aria-live="polite"></div>
   <div class="stage">
   <img id="poster" src="./example.png" width="1920" height="1080" alt="@Kevin-Mok · 5,662 contributions · DEC 28, 2025 - DEC 31, 2026">

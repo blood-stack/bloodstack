@@ -62,3 +62,21 @@ h2 { margin: 0 0 16px; font-size: 18px }
 textarea { resize: vertical; padding: 12px; font: inherit; font-size: 13px; background: #1a191a; border: 1px solid #514849; color: inherit }
 output { color: #ff7886 }
 @media(max-width: 740px) { section { grid-template-columns: 1fr } }
+
+/* Poster date range: the same surface as the username field. */
+header nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+.range { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px }
+.range label { flex: 0 1 auto; min-height: 44px; padding: 0 12px; gap: 8px; color: #f4f2ee }
+.range input[type=date] { width: auto; min-height: 40px; padding: 0 }
+.range button { min-height: 44px; padding: 0 16px; border-radius: 7px; background: #1a191a;
+  border: 1px solid #423d3e; color: #f4f2ee; font-size: 14px }
+.range button:hover { border-color: #8f8986; background: #1a191a }
+.range button:disabled { opacity: .5; cursor: progress }
+@media(max-width: 580px) {
+  .range { display: grid; grid-template-columns: 1fr 1fr }
+  .range label, .range button { width: 100%; min-width: 0 }
+  .range label { grid-column: 1 / -1 }
+  .range input[type=date] { width: 100%; min-width: 0 }
+  .range #year1 { grid-column: 1 / -1 }
+  header nav { gap: 12px; font-size: 13px }
+}

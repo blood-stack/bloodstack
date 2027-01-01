@@ -1,0 +1,87 @@
+/* Beat timeline. style.css supplies the tokens and the page frame; this file
+   styles the timeline itself. Blood supplies every number, height, colour and
+   label; web/timeline.js writes them into the ids and classes below. */
+
+/* Header: the poster stays one click away. */
+header nav { display: flex; align-items: center; gap: 20px }
+header a { padding-block: 15px }
+
+/* Readout: fixed height so the chart never jumps when a label appears. */
+#headline { font-size: clamp(18px, 2vw, 22px); margin: 20px 0 4px }
+#detail { margin: 0 0 14px; color: #aaa6a3 }
+#readout { height: 26px; margin-bottom: 6px; color: #aaa6a3; font-size: 13px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* Focus chart: one button per bar. Heights, colours and labels come from WASM. */
+#chart { display: flex; align-items: flex-end; gap: 1px; height: 320px; border-bottom: 1px solid #423d3e }
+#chart .bar { flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; border: 0;
+  border-radius: 2px 2px 0 0; background: #ff4056; transition: height 160ms linear }
+#chart .bar:hover { filter: brightness(1.2) }
+@media(prefers-reduced-motion: reduce) { #chart .bar { transition: none } }
+
+/* Period controls sit under the focus chart and above the strip. */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 10px }
+.controls input, .controls select { width: auto; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid #423d3e; border-radius: 7px; background: #1a191a; color: #f4f2ee; font-size: 14px }
+.controls button, #more { min-height: 44px; padding: 0 16px; border-radius: 7px; background: #1a191a;
+  border: 1px solid #423d3e; color: #f4f2ee; font-size: 14px }
+.controls button:hover, #more:hover { border-color: #8f8986 }
+.controls select { cursor: pointer; font-family: inherit }
+@media(min-width: 581px) { #month { margin-inline-start: auto } }
+
+/* Context strip: all history, 88 px high, two native sliders over one window. */
+#strip { position: relative; height: 88px; margin-inline: 14px; touch-action: pan-y }
+#strip input { position: absolute; inset: 0 -14px; width: calc(100% + 28px); height: 100%; margin: 0;
+  appearance: none; background: none; pointer-events: none }
+#strip input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 28px; height: 88px;
+  cursor: ew-resize; border: 0; background: linear-gradient(#ff4056, #ff4056) center / 4px 100% no-repeat }
+#strip input:focus-visible::-webkit-slider-thumb { outline: 2px solid #f4f2ee }
+#strip input::-moz-range-thumb { appearance: none; pointer-events: auto; width: 28px; height: 88px;
+  cursor: ew-resize; border: 0; background: linear-gradient(#ff4056, #ff4056) center / 4px 100% no-repeat }
+#strip input:focus-visible::-moz-range-thumb { outline: 2px solid #f4f2ee }
+#strip input::-moz-range-track { background: none; border: 0 }
+
+/* The strip keeps the overview, the window and both thumbs inside itself; the
+   window casts the dim so unselected history sits at 35% opacity. The clip
+   reaches 14 px past each side so the end thumbs keep their full 28 px width. */
+#strip { clip-path: inset(0 -14px) }
+#strip #overview { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+#strip #overview path { fill: #ff4056 }
+/* Defaults match the sliders' static values: the last 365 days of the bundled
+   Kevin-Mok snapshot. web/timeline.js sets left and width on every selection. */
+#window { position: absolute; inset-block: 0; left: 89.9%; width: 10.1%; cursor: grab;
+  border-block: 2px solid #ff4056; touch-action: none;
+  background: rgba(255, 64, 86, .1); box-shadow: 0 0 0 100vmax rgba(16, 16, 17, .65) }
+#window:active { cursor: grabbing }
+#strip #to { z-index: 2 }
+#strip #from { z-index: 1 }
+
+/* Year ticks under the strip sit on the first day of each year. */
+#years { position: relative; height: 18px; margin: 6px 14px 0; font-size: 12px;
+  color: #aaa6a3; letter-spacing: .04em }
+#years span { position: absolute; top: 0; white-space: nowrap }
+
+/* Public commits: one group per day, then one row per commit. */
+#commits-title { margin: 32px 0 8px }
+#commits .day { margin: 18px 0 4px; font-size: 13px; color: #aaa6a3; letter-spacing: .06em }
+#commits .commit { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, auto); column-gap: 14px;
+  align-items: baseline; min-height: 44px; padding: 10px 0; border-bottom: 1px solid #262324 }
+#commits .commit time { font-size: 13px; color: #aaa6a3 }
+#commits .commit .title { min-width: 0; overflow-wrap: anywhere }
+#commits .commit .repo { min-width: 0; font-size: 13px; color: #aaa6a3; overflow-wrap: anywhere }
+#commits .commit:hover .title, #commits .commit:focus-visible .title { color: #ff7886 }
+
+/* Phones: shorter chart, wrapped controls, stacked commit rows. */
+@media(max-width: 580px) {
+  #chart { height: 220px }
+  .controls { display: grid; grid-template-columns: 1fr 1fr }
+  .controls > * { width: 100%; min-width: 0 }
+  .controls #year { grid-column: 1 / -1 }
+  #commits .commit { grid-template-columns: 44px minmax(0, 1fr); row-gap: 2px; column-gap: 12px }
+  #commits .commit .repo { grid-column: 2 }
+  #more { width: 100% }
+}
+@media(max-width: 680px) {
+  footer { display: block }
+  footer span { justify-self: auto; margin: 0; max-width: 46ch }
+}
