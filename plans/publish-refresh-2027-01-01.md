@@ -14,10 +14,22 @@ instead of looping GIFs of the featured three (`bullet`, `brightwick`, `bvid`).
 - [x] Blink audit before the change (`blink https://bloodstack.dev/ --all --audit`)
 - [x] Regenerate `assets/social-preview.png` and `plans/prototype/social-preview.png`
 - [x] Run `plans/prototype-checks/inventory.test.mjs` (pass, 2/2)
-- [ ] Refresh the org profile with looping GIFs of the featured three
-- [ ] Update `blood-stack/.github/profile/README.md` to the new GIFs and revision
-- [ ] Rebase, push `bloodstack` main, verify the live card serves the new bytes
-- [ ] Blink audit after the change; verify the profile images load
+- [x] Refresh the org profile with looping GIFs of the featured three
+- [x] Update `blood-stack/.github/profile/README.md` to the new GIFs and revision
+- [x] Rebase, push `bloodstack` main, verify the live card serves the new bytes
+- [x] Blink audit after the change; verify the profile images load
+
+## Evidence
+
+- Before: `bloodstack.dev/social-preview.png` 229011 bytes (sha `5c1f0ad`).
+  After: 226627 bytes (sha `0bdaec0`), byte-identical to `assets/social-preview.png`.
+- `plans/prototype-checks/inventory.test.mjs` 2/2 pass before and after.
+- `bullet/scripts/publish.mjs --verify`: 21/21 release files match after the
+  Bullet `main.js`/`runtime.js` refresh (`54c7bf2`, `c926387` had never shipped).
+- `bullet/scripts/check-preview.mjs`: the live Bullet head links the verified PNG.
+- GIFs pinned at `blood-stack/.github@a65b620`: bullet 4665361 B, brightwick
+  5570057 B, bvid 2667061 B; each `GIF89a`, looped, 41/51/41 frames, live
+  profile page decodes them at 880x548.
 
 ## Notes
 
