@@ -125,3 +125,21 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
   #grid .cell.selected { transform: none }
   #activity .day { animation: none }
 }
+
+/* Embed mode: /beat/?embed serves the heatmap alone for bloodstack.dev's inline
+   mount. The host page owns the username field and sizes the frame from the
+   height this page reports. */
+[data-embed] header, [data-embed] footer, [data-embed] form, [data-embed] #status,
+[data-embed] .controls, [data-embed] #range-label, [data-embed] #range-summary,
+[data-embed] #activity, [data-embed] #activity-status, [data-embed] #note { display: none }
+[data-embed] main { width: min(100% - 20px, 1080px); padding: 10px 0 16px }
+[data-embed] section { margin-top: 0 }
+[data-embed] .topline { margin-bottom: 8px }
+[data-embed] .topline h2 { font-size: 18px }
+[data-embed] #summary { margin-bottom: 10px }
+[data-embed] #calendar { padding: 12px }
+[data-embed] #legend { justify-content: flex-start; margin-top: 10px }
+@media(max-width: 580px) {
+  [data-embed] main { width: calc(100% - 16px); padding-top: 8px }
+  [data-embed] #calendar { padding: 8px }
+}

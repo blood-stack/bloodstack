@@ -39,9 +39,9 @@ function markup(root) {
   const meta = element('p', '')
   meta.className = 'beat-meta'
   const account = element('b', '')
-  const link = element('a', 'Read the full feed ↗')
+  const link = element('a', 'Open the full feed ↗')
   link.href = '/beat/'
-  meta.append(account, ' from ', link)
+  meta.append('Reading ', account, ' · ', link)
 
   const frame = document.createElement('iframe')
   frame.className = 'beat-frame'

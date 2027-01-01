@@ -12,7 +12,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://bloodstack.dev/beat/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./beat.svg">
+<link rel="icon" href="./beat.svg?v=2">
+<!-- /beat/?embed hides the page frame and reports its height, so bloodstack.dev
+     can mount this calendar inline against the same WASM and snapshot. -->
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '1'</script>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./activity.css">
 <main>

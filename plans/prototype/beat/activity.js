@@ -33,6 +33,15 @@ const activity = document.querySelector('#activity')
 const activityStatus = document.querySelector('#activity-status')
 const note = document.querySelector('#note')
 
+// Embed mode: /beat/?embed reports its own height so the host catalog can size
+// the frame to the calendar instead of guessing a fixed box.
+if (document.documentElement.dataset.embed) {
+  const frame = () => parent.postMessage(
+    {type: 'beat-embed-height', height: Math.ceil(document.querySelector('main').getBoundingClientRect().height)}, '*')
+  new ResizeObserver(frame).observe(document.querySelector('main'))
+  frame()
+}
+
 function connect() {
   return WebAssembly.instantiateStreaming(fetch('./beat.wasm'))
     .then(result => result.instance.exports)
@@ -593,7 +602,10 @@ function setRolling(push) {
 
 function parseHash() {
   const raw = location.hash.slice(1)
+  if (!raw) return null
   const parts = raw.split('/')
+  // A bare #username opens that account's rolling calendar.
+  if (parts.length === 1) return {name: parts[0], from: null, to: null}
   if (parts.length !== 3) return null
   const from = ordinal(parts[1])
   const to = ordinal(parts[2])

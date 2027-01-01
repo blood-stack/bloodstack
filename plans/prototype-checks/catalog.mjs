@@ -59,6 +59,25 @@ for (const width of [320, 1920]) {
     await audit.getByText('Title from og:title', { exact: true }).waitFor()
     await blink.getByRole('tab', { name: 'Google' }).click()
     await audit.getByText('Title from title', { exact: true }).waitFor()
+    // Beat frames its real /beat/?embed page; the frame reports its own height.
+    await page.route(/\/beat\/\?embed=1/, route => route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p id="heatmap">Heatmap</p><script>parent.postMessage({type:"beat-embed-height",height:222},"*")</script>'
+    }))
+    const beat = page.locator('#beat')
+    const submit = beat.getByRole('button', { name: 'Show heatmap' })
+    assert.ok(await submit.isVisible())
+    await beat.scrollIntoViewIfNeeded()
+    const beatFrame = beat.locator('iframe')
+    await beat.locator('iframe[src*="embed=1"]').waitFor()
+    assert.match(await beatFrame.getAttribute('src'), /\/beat\/\?embed=1#Kevin-Mok/)
+    await beatFrame.contentFrame().getByText('Heatmap').waitFor()
+    await page.waitForFunction(() => parseFloat(document.querySelector('#beat iframe').style.height) > 0)
+    assert.equal(await beatFrame.evaluate(el => el.style.height), '222px')
+    await beat.locator('input').fill('octocat')
+    await submit.click()
+    assert.match(await beatFrame.getAttribute('src'), /\/beat\/\?embed=1#octocat/)
+    assert.match(await beat.locator('.beat-meta b').innerText(), /@octocat/)
     await use('bmux', /isolate/i, /B → 2/)
     await use('bmux', /isolate/i, /B → 1/)
     await use('blooddisk', /phone/i, /Apparent.*6 GB/s)

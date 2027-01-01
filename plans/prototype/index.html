@@ -21,9 +21,11 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="catalog.css">
 <link rel="stylesheet" href="blink/viewer.css">
+<link rel="stylesheet" href="beat/inline.css">
 <script type="module" src="app.js"></script>
 <script type="module" src="catalog.js"></script>
 <script type="module" src="blink/inline.js"></script>
+<script type="module" src="beat/inline.js"></script>
 </head>
 <body>
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -492,10 +494,10 @@ No desktop running</output>
 </section>
 
 <section class="project" id="beat" tabindex="-1">
-  <div class="rail"><div class="edition">29 / Graphics / WebAssembly</div><h2><a href="#beat">Beat</a></h2><p>Read a GitHub contribution activity calendar and repository feed, or turn any date range into a red and black heatmap. Blood draws the pixels and encodes the PNG in your browser.</p><a class="source" href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Beat on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
+  <div class="rail"><div class="edition">29 / Graphics / WebAssembly</div><h2><a href="#beat">Beat</a></h2><p>Read a GitHub contribution activity calendar and repository feed, or turn any date range into a red and black heatmap. Blood draws the pixels and encodes the PNG in your browser.</p><p class="limit">The heatmap below is the live /beat/ page, not a copy.</p><a class="source" href="https://github.com/blood-stack/beat" target="_blank" rel="noopener">Beat on GitHub</a> <a class="to-index" href="#toc">↑ Index</a></div>
   <div class="body">
-    <p class="try"><a href="/beat/" target="_blank" rel="noopener">Read the activity ↗</a> <span>Pick a year, month or day, or <a href="/beat/poster.html" target="_blank" rel="noopener">make a dated poster</a>.</span></p>
-    <a href="/beat/" target="_blank" rel="noopener"><img src="beat/activity.png" width="1200" height="630" style="display:block;width:100%;height:auto" loading="lazy" alt="Open Beat. Black and red contribution calendar for Kevin-Mok with a repository commit feed."></a>
+    <p class="try">Live heatmap. <span>Type any public GitHub username, or pick a day in the calendar.</span></p>
+    <div class="beat-viewer" data-beat aria-label="GitHub contribution heatmap"></div>
   </div>
 </section>
 <section class="project" id="bnoti" tabindex="-1">
