@@ -261,8 +261,9 @@ function buildCalendar() {
   if (!year) return
   const cal = calendarView(year.from, year.to)
   state.calendar = cal
+  const who = state.name ? `@${state.name} · ` : ''
   summary.textContent = cal.message ? cal.message
-    : `${number.format(cal.total)} contributions in ${cal.year} · ${number.format(cal.active)} active days`
+    : `${who}${number.format(cal.total)} contributions in ${cal.year} · ${number.format(cal.active)} active days`
       + (cal.peak > 0 ? ` · busiest ${cal.best} with ${number.format(cal.peak)}` : '')
   grid.replaceChildren()
   const labels = []

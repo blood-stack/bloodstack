@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287.2 100" role="img" aria-label="Beat: the app icon beside the Beat wordmark">
+  <defs>
+    <linearGradient id="wordmark" gradientUnits="userSpaceOnUse" x1="125.7" y1="0" x2="285.1" y2="0">
+      <stop offset="0" stop-color="#8e0b21"/>
+      <stop offset=".2" stop-color="#c6152f"/>
+      <stop offset=".35" stop-color="#ee1d3d"/>
+      <stop offset=".5" stop-color="#fe3451"/>
+      <stop offset=".65" stop-color="#fe6379"/>
+      <stop offset=".8" stop-color="#fd8f9e"/>
+      <stop offset=".95" stop-color="#f4dedc"/>
+      <stop offset="1" stop-color="#f5efeb"/>
+    </linearGradient>
+  </defs>
+  <rect x=".39" y=".39" width="99.22" height="99.22" rx="19.1" fill="#0c0d11" stroke="#2d2f3b" stroke-width=".78"/>
+  <g shape-rendering="crispEdges">
+    <rect x="58.80" y="14.85" width="11.7" height="11.7" fill="#ff5973"/>
+    <rect x="29.50" y="29.50" width="11.7" height="11.7" fill="#fe425b"/>
+    <rect x="58.80" y="29.50" width="11.7" height="11.7" fill="#fe425b"/>
+    <rect x="14.85" y="44.15" width="11.7" height="11.7" fill="#ff2246"/>
+    <rect x="29.50" y="44.15" width="11.7" height="11.7" fill="#ff2246"/>
+    <rect x="58.80" y="44.15" width="11.7" height="11.7" fill="#ff2246"/>
+    <rect x="73.45" y="44.15" width="11.7" height="11.7" fill="#ff2246"/>
+    <rect x="14.85" y="58.80" width="11.7" height="11.7" fill="#c81228"/>
+    <rect x="29.50" y="58.80" width="11.7" height="11.7" fill="#c81228"/>
+    <rect x="44.15" y="58.80" width="11.7" height="11.7" fill="#c81228"/>
+    <rect x="58.80" y="58.80" width="11.7" height="11.7" fill="#c81228"/>
+    <rect x="73.45" y="58.80" width="11.7" height="11.7" fill="#c81228"/>
+    <rect x="14.85" y="73.45" width="11.7" height="11.7" fill="#620e1e"/>
+    <rect x="29.50" y="73.45" width="11.7" height="11.7" fill="#620e1e"/>
+    <rect x="44.15" y="73.45" width="11.7" height="11.7" fill="#620e1e"/>
+    <rect x="58.80" y="73.45" width="11.7" height="11.7" fill="#620e1e"/>
+    <rect x="73.45" y="73.45" width="11.7" height="11.7" fill="#620e1e"/>
+  </g>
+  <g fill="url(#wordmark)">
+  <path fill-rule="evenodd" d="M225.1,38.4 217.6,45.9 217.4,51.2 226.7,51.2 226.9,48.9 229.7,46.4 240.0,46.4 242.7,48.9 242.7,53.9 223.8,54.1 216.8,61.2 216.8,70.1 224.1,77.3 237.8,77.3 243.0,72.2 243.4,72.3 243.5,77.3 252.3,77.3 252.3,46.3 244.4,38.4Z M226.5,67.3 226.5,63.7 229.0,61.2 242.4,61.3 242.4,64.2 237.2,69.4 228.7,69.5Z M182.2,38.4 174.2,46.4 174.2,69.3 182.2,77.3 202.4,77.3 210.2,69.5 210.2,64.5 200.7,64.5 200.5,66.6 197.9,69.1 186.7,69.1 183.9,66.4 183.9,61.4 210.4,61.2 210.4,46.4 202.4,38.4Z M183.9,49.3 186.8,46.5 197.6,46.5 200.5,49.2 200.5,53.9 184.0,54.0Z M263.8,25.8 263.7,38.3 257.3,38.6 257.3,46.7 263.7,46.8 263.7,69.8 271.1,77.3 285.1,77.3 285.1,68.8 276.6,68.8 273.5,65.7 273.5,46.8 285.1,46.7 285.1,38.6 273.7,38.4 273.5,25.9Z M125.7,23.0 125.7,77.1 159.4,77.1 167.8,68.9 167.8,54.8 162.4,49.3 165.8,45.5 165.7,30.5 158.0,22.9Z M135.8,54.3 154.1,54.1 157.4,57.4 157.3,65.7 154.4,68.5 135.9,68.5Z M135.8,31.8 152.7,31.6 155.6,34.6 155.6,42.8 152.8,45.6 135.9,45.6Z"/>
+  </g>
+</svg>

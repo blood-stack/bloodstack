@@ -1,3 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="#ff344d">
-  <path d="M0 18h6v6H0zM9 10h6v6H9zm0 8h6v6H9zm0 8h6v6H9zM18 2h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zM27 10h6v6h-6zm0 8h6v6h-6zm0 8h6v6h-6zM36 18h6v6h-6z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beat equalizer mark: five columns of square blocks, bar heights 3, 4, 2, 5, 3, fading from pink at the top to deep red">
+  <rect x="2" y="2" width="508" height="508" rx="100" fill="#0c0d11" stroke="#2d2f3b" stroke-width="4"/>
+  <g shape-rendering="crispEdges">
+    <rect x="376" y="76" width="60" height="60" fill="#ff5973"/>
+    <rect x="151" y="151" width="60" height="60" fill="#fe425b"/>
+    <rect x="301" y="151" width="60" height="60" fill="#fe425b"/>
+    <rect x="76" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="151" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="301" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="376" y="226" width="60" height="60" fill="#ff2246"/>
+    <rect x="76" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="151" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="226" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="301" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="376" y="301" width="60" height="60" fill="#c81228"/>
+    <rect x="76" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="151" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="226" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="301" y="376" width="60" height="60" fill="#620e1e"/>
+    <rect x="376" y="376" width="60" height="60" fill="#620e1e"/>
+  </g>
 </svg>
