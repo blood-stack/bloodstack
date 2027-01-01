@@ -29,7 +29,7 @@ async function start() {
   ])
   const controls = bindControls(canvas,()=>game.reset())
   let draw = createRenderer(canvas,maps)
-  let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), gate = null, quality = 0, scale = 1
+  let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), gate = null, quality = 0
   let raf, previous, started, drawn, clock
   function frame(now) {
     try {
@@ -49,10 +49,8 @@ async function start() {
         const {ticks,alpha} = step(now)
         const gap = drawn === undefined ? raw : now-drawn
         drawn = now
-        const tuned = adapt(raw,controls.quality)
-        quality = tuned.level
-        scale = tuned.scale
-        const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality,scale)
+        quality = adapt(raw,controls.quality)
+        const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
         const begin = performance.now()
         if (ticks) {
           const input = controls.read()
@@ -92,7 +90,7 @@ async function start() {
       step = scheduler(ready)
       gate = null
       clock = undefined
-      if (!keepQuality) { adapt = qualityControl(); quality = 0; scale = 1 }
+      if (!keepQuality) { adapt = qualityControl(); quality = 0 }
       if (!keepQuality) previous = undefined
       started = metrics.impact = metrics.handoff = undefined
     }
@@ -100,10 +98,8 @@ async function start() {
       metrics.paused = true
       metrics.reset()
       game.step(input,ticks)
-      const tuned = adapt(0,controls.quality)
-      quality = tuned.level
-      scale = tuned.scale
-      const [w,h] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality,scale)
+      quality = adapt(0,controls.quality)
+      const [w,h] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
       const data = game.frame(1,w/h,quality)
       draw(data,w,h,quality)
       controls.update(data)

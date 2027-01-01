@@ -67,54 +67,39 @@ export function scheduler(ready=0) {
 const levels = {epic:0,high:1,medium:2,low:4}
 
 // Auto samples frame delivery in one-second windows and keeps the highest
-// level that still holds 60 Hz. Lateness is judged against the refresh
-// interval actually measured from the smallest stable callback delta, so
-// ordinary jitter on a 60 Hz page does not block upscaling. A single long
-// stall (tab switch, GPU setup) is clamped so it cannot drag the level down.
-// When the top level holds clean windows, a render-scale probe spends the
-// spare budget in 10% steps; a miss gives resolution back before it gives
-// up a whole level.
+// level that still holds 60 Hz. A missed refresh is any callback over one
+// 16.7 ms frame; a single long stall (tab switch, GPU setup) is clamped so it
+// cannot drag the level down.
 const POLL = 1000
 const FRAME = 1000/60
+const LATE = FRAME + .55
 const STALL = 100
 const FLOOR = 55
 const LOSS = .1
 const CLEAN = .06
 const BACKOFF = 60000
-const STEP = .1
-const MAX_SCALE = 1.5
 
 export function qualityControl() {
-  let level = 0, scale = 1, refresh = FRAME
-  let elapsed = 0, frames = 0, late = 0, shortest = Infinity
+  let level = 0, elapsed = 0, frames = 0, late = 0
   let good = 0, wait = POLL, probed = false, fixed = false
-  const state = () => ({level,scale})
   return (ms,mode) => {
-    if (Object.hasOwn(levels,mode)) { fixed = true; return {level:levels[mode],scale:1} }
+    if (Object.hasOwn(levels,mode)) { fixed = true; return levels[mode] }
     if (fixed) {
       fixed = false
       level = elapsed = frames = late = good = 0
-      scale = 1
-      refresh = FRAME
-      shortest = Infinity
       wait = POLL
       probed = false
     }
-    if (!ms) return state()
+    if (!ms) return level
     ms = Math.min(ms,STALL)
     elapsed += ms
     frames += 1
-    if (ms < shortest) shortest = ms
-    if (ms > refresh*1.35) late += 1
-    if (elapsed < POLL || frames < 8) return state()
+    if (ms > LATE) late += 1
+    if (elapsed < POLL || frames < 8) return level
     const fps = frames*1000/elapsed
-    // Only trust a sub-frame interval when the average proves the display
-    // really refreshes faster; a gated 60 Hz cadence must not lower the bar.
-    if (fps > 70) refresh = Math.min(refresh,Math.max(8,shortest))
     const missed = late/frames
     if (fps < FLOOR || missed > LOSS) {
-      if (scale > 1) scale = Math.max(1,Math.round((scale-(fps<30 ? .3 : STEP))*10)/10)
-      else level = Math.min(4,level+(fps<30 ? 2 : 1))
+      level = Math.min(4,level+(fps<30 ? 2 : 1))
       good = 0
       wait = probed ? Math.min(BACKOFF,wait*2) : POLL
       probed = false
@@ -122,14 +107,14 @@ export function qualityControl() {
       if (probed) { wait = POLL; probed = false }
       good += elapsed
       if (good >= wait) {
+        const before = level
+        level = Math.max(0,level-1)
         good = 0
-        if (scale < MAX_SCALE) { scale = Math.round((scale+STEP)*10)/10; probed = true }
-        else if (level > 0) { level -= 1; scale = 1; probed = true }
+        probed = level < before
       }
-    } else good = 0
+    }
     elapsed = frames = late = 0
-    shortest = Infinity
-    return state()
+    return level
   }
 }
 
@@ -145,10 +130,9 @@ export function pacer(target=1000/60) {
   }
 }
 
-export function bufferSize(w,h,dpr,level,mode,scale=1) {
+export function bufferSize(w,h,dpr,level,mode) {
   const budget = [8294400,4147200,2350000,2100000,1800000][level]
   const native = mode==='epic' ? Math.max(1.25,dpr) : dpr
-  const ratio = Math.min(native,2,Math.sqrt(budget/(w*h)) * [1,1,0.86,0.74,0.62][level]) * scale
-  const capped = Math.min(ratio,2,Math.sqrt(8294400/(w*h)))
-  return [Math.max(1,Math.round(w*capped)),Math.max(1,Math.round(h*capped))]
+  const ratio = Math.min(native,2,Math.sqrt(budget/(w*h))) * [1,1,0.86,0.74,0.62][level]
+  return [Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio))]
 }
