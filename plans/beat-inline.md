@@ -30,16 +30,24 @@ the catalog. Keep `/beat/` unchanged as the full experience.
       `<div class="beat-viewer" data-beat>`.
 - [x] Extend `plans/prototype-checks/catalog.mjs` with the frame, username and
       height assertions.
-- [ ] Copy the release with Beat's `scripts/publish.mjs`, commit, push and
+- [x] Copy the release with Beat's `scripts/publish.mjs`, commit, push and
       verify the live section.
 
-## Verification
+## Verification evidence
 
-- `node plans/prototype-checks/catalog.mjs` → passes at 320 and 1920 px.
-- Chrome screenshots at 375 and 1280 px show the frame, the calendar and no
-  horizontal overflow.
-- Live: `https://bloodstack.dev/#beat` frames `/beat/?embed=1#Kevin-Mok`, and a
-  typed handle reloads that account.
+- `node plans/prototype-checks/catalog.mjs` → `320 ✓`, `1920 ✓`, `✓ WebGL
+  fallback`; the check stubs `/beat/?embed`, asserts the lazy frame, the 222 px
+  height message and the account swap to `#octocat`.
+- `node --test plans/prototype-checks/*.test.mjs tests/*.test.mjs` → 49 of 50
+  pass; the one failure is `tests/project-links.test.mjs` (the `burn` entry
+  missing from the `vercel.json` project regex), untouched by this change.
+- Chrome against a local static server: frame height 568 px at 1280 and 423 px
+  at 390, 365 cells, no horizontal overflow, no page errors; `octocat` reloads
+  the framed account.
+- Live after deploy: `https://bloodstack.dev/#beat` frames
+  `/beat/?embed=1#Kevin-Mok` at 568 px (1280) and 423 px (390); typing `octocat`
+  swaps the account. `node scripts/publish.mjs --verify` reports all 32 release
+  files byte-identical live.
 
 ## Risks and rollback
 
