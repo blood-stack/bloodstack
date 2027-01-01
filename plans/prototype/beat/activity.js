@@ -117,7 +117,24 @@ const state = {
 let feedTimer = 0
 let feedAbort = null
 let feedRun = 0
+let bundle = null
+let bundlePromise = null
 const pageCache = new Map()
+
+async function loadBundle() {
+  if (!bundlePromise) {
+    bundlePromise = fetch('./activity.json', {signal: AbortSignal.timeout(5000)})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => data && data.author && Array.isArray(data.days) ? data : null)
+      .catch(() => null)
+  }
+  bundle = await bundlePromise
+  return bundle
+}
+
+function bundleFor(name) {
+  return bundle && bundle.author.toLowerCase() === name.toLowerCase() ? bundle : null
+}
 
 function hex(color) {
   return '#' + (color >>> 0).toString(16).padStart(6, '0')
@@ -348,6 +365,13 @@ function choose(from, to, mode = 'replace') {
 
 function scheduleFeed() {
   clearTimeout(feedTimer)
+  const local = bundleFor(state.name)
+  if (local) {
+    feedAbort?.abort()
+    feedRun++
+    paintBundle(local)
+    return
+  }
   rangeSummary.textContent = 'Loading public commits…'
   feedTimer = setTimeout(() => void loadFeedPage(), 500)
 }
@@ -363,7 +387,6 @@ async function loadFeedPage() {
   const controller = new AbortController()
   feedAbort = controller
   const run = ++feedRun
-  const items = []
   let total = 0
   let message = ''
   const collected = []
@@ -400,8 +423,7 @@ async function loadFeedPage() {
     if (!view.items.length || collected.length >= total || collected.length >= MAX_PAGES * PER_PAGE) break
   }
   if (controller.signal.aborted || run !== feedRun) return
-  items.push(...collected)
-  state.feed = {items, total, message}
+  state.feed = {days: groupedRepos(collected), total, message, source: 'api'}
   renderFeed()
 }
 
@@ -411,38 +433,55 @@ function groupedRepos(items) {
   for (const item of items) {
     let group = byDay.get(item.day)
     if (!group) {
-      group = {day: item.day, items: 0, repos: new Map()}
+      group = {day: item.day, commits: 0, repos: new Map()}
       byDay.set(item.day, group)
       days.push(group)
     }
-    group.items += 1
+    group.commits += 1
     group.repos.set(item.repo, (group.repos.get(item.repo) || 0) + 1)
   }
-  return days
+  return days.map(group => ({
+    day: group.day,
+    commits: group.commits,
+    repos: [...group.repos.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+  }))
+}
+
+// The saved snapshot carries already grouped days, so this path paints without
+// any request to GitHub commit search.
+function paintBundle(local) {
+  const days = local.days
+    .filter(day => day.iso >= state.start && day.iso <= state.end)
+    .map(day => ({day: day.day, commits: day.commits,
+      repos: day.repos.map(item => [item.repo, item.count])}))
+  const total = days.reduce((sum, day) => sum + day.commits, 0)
+  state.feed = {days, total, message: '', source: 'bundle', generated: local.generated}
+  renderFeed()
 }
 
 function renderFeed() {
   const feed = state.feed
   if (!feed) return
   activityStatus.textContent = feed.message
-  if (!feed.items.length) {
+  if (!feed.days.length) {
     activity.replaceChildren()
     rangeSummary.textContent = feed.message ? '' : 'No public commits in this period'
     note.textContent = ''
     return
   }
-  const days = groupedRepos(feed.items)
-  const repositories = new Set(feed.items.map(item => item.repo)).size
+  const repositories = new Set(feed.days.flatMap(day => day.repos.map(([repo]) => repo))).size
+  const shown = feed.days.reduce((sum, day) => sum + day.commits, 0)
   rangeSummary.textContent = `${number.format(feed.total)} public commits`
     + (repositories ? ` in ${number.format(repositories)} repositories` : '')
   const nodes = []
-  for (const day of days) {
+  const fills = []
+  for (const day of feed.days) {
+    const section = document.createElement('div')
+    section.className = 'day'
     const heading = document.createElement('h3')
     const label = document.createElement('span')
     label.textContent = day.day
     heading.append(label)
-    const section = document.createElement('div')
-    section.className = 'day'
     section.append(heading)
     const group = document.createElement('div')
     group.className = 'group'
@@ -455,14 +494,13 @@ function renderFeed() {
     line.className = 'summary'
     line.append('Created ')
     const commits = document.createElement('b')
-    commits.textContent = `${number.format(day.items)} ${day.items === 1 ? 'commit' : 'commits'}`
-    line.append(commits, ` in ${number.format(day.repos.size)} ${day.repos.size === 1 ? 'repository' : 'repositories'}`)
+    commits.textContent = `${number.format(day.commits)} ${day.commits === 1 ? 'commit' : 'commits'}`
+    line.append(commits, ` in ${number.format(day.repos.length)} ${day.repos.length === 1 ? 'repository' : 'repositories'}`)
     body.append(line)
     const list = document.createElement('ul')
     list.className = 'repos'
-    const ranked = [...day.repos.entries()].sort((a, b) => b[1] - a[1])
-    const peak = ranked[0][1]
-    for (const [repo, count] of ranked) {
+    const peak = day.repos[0][1]
+    for (const [repo, count] of day.repos) {
       const row = document.createElement('li')
       row.className = 'repo'
       const name = document.createElement('div')
@@ -479,7 +517,9 @@ function renderFeed() {
       const bar = document.createElement('span')
       bar.className = 'bar'
       const fill = document.createElement('span')
-      fill.style.width = Math.max(4, Math.round(count / peak * 100)) + '%'
+      fill.dataset.width = Math.max(4, Math.round(count / peak * 100)) + '%'
+      fill.style.width = '0%'
+      fills.push(fill)
       bar.append(fill)
       row.append(name, bar)
       list.append(row)
@@ -490,9 +530,17 @@ function renderFeed() {
     nodes.push(section)
   }
   activity.replaceChildren(...nodes)
-  note.textContent = feed.total > feed.items.length
-    ? `Showing the first ${number.format(feed.items.length)} of ${number.format(feed.total)} public commits. Narrow the dates for the rest; GitHub caps search at 1,000 results and about 10 requests a minute.`
-    : 'Public commits come from GitHub commit search, which covers the default branches of public repositories.'
+  requestAnimationFrame(() => {
+    for (const fill of fills) fill.style.width = fill.dataset.width
+  })
+  if (feed.source === 'bundle') {
+    const date = String(feed.generated || '').slice(0, 10)
+    note.textContent = `Read from the saved public commit snapshot${date ? ` of ${date}` : ''}. No commit search request is sent.`
+  } else {
+    note.textContent = feed.total > shown
+      ? `Showing the first ${number.format(shown)} of ${number.format(feed.total)} public commits. Narrow the dates for the rest; GitHub caps search at 1,000 results and about 10 requests a minute.`
+      : 'Public commits come from GitHub commit search, which covers the default branches of public repositories.'
+  }
 }
 
 function setYear(year) {
@@ -571,6 +619,7 @@ async function startSample(hash) {
 }
 
 async function boot() {
+  await loadBundle()
   const hash = parseHash()
   if (!hash || hash.name.toLowerCase() === SAMPLE.toLowerCase()) {
     await startSample(hash)
@@ -629,6 +678,19 @@ function dateChange() {
 
 startInput.addEventListener('change', dateChange)
 endInput.addEventListener('change', dateChange)
+
+// Typing a date updates the snapshot feed on the next frame, matching the
+// seamless click and month transitions.
+let dateFrame = 0
+function liveDates() {
+  if (dateFrame) cancelAnimationFrame(dateFrame)
+  dateFrame = requestAnimationFrame(() => {
+    dateFrame = 0
+    dateChange()
+  })
+}
+startInput.addEventListener('input', liveDates)
+endInput.addEventListener('input', liveDates)
 
 grid.addEventListener('click', event => {
   const label = event.target.closest('.month')

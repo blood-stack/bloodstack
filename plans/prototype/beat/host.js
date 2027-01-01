@@ -24,6 +24,7 @@ let handle = 'YOUR-USERNAME'
 // The first preview is the saved Kevin-Mok sample, so its dates lead the form.
 const iso = date => date.toISOString().slice(0, 10)
 const sample = {start: '2025-12-28', end: '2026-12-31'}
+const SAMPLE_HANDLE = 'Kevin-Mok'
 startInput.value = sample.start
 endInput.value = sample.end
 const today = iso(new Date())
@@ -154,8 +155,12 @@ form.addEventListener('submit', async event => {
     if (!app.initial.url) return
     const font = await fetch('./hack.png').then(response => response.bytes())
     let code = 0, body = new Uint8Array()
+    // The bundled Kevin-Mok contribution feed is the saved sample, so a
+    // selected range never waits on the network for that account.
+    const asked = input.value.trim().replace(/^@/, '')
+    const source = asked.toLowerCase() === SAMPLE_HANDLE.toLowerCase() ? './timeline.json' : app.initial.url
     try {
-      const response = await fetch(app.initial.url, {signal: AbortSignal.timeout(15000), credentials: 'omit'})
+      const response = await fetch(source, {signal: AbortSignal.timeout(15000), credentials: 'omit'})
       body = await response.bytes()
       code = response.status
     } catch { /* Blood handles transport failures as status zero. */ }

@@ -99,3 +99,19 @@ section { display: block; margin-top: 8px; padding-top: 0; border-top: 0 }
   #weekdays { display: none }
 }
 .year { flex: 0 0 auto; min-height: 40px }
+
+/* Date changes paint the saved snapshot synchronously; these transitions make
+   the change feel continuous rather than a page swap. */
+#grid .cell { transition: box-shadow 140ms ease, background-color 140ms ease, transform 140ms ease }
+#grid .cell.selected { transform: scale(1.04) }
+#activity .day { animation: day-in 180ms ease both }
+#activity .repo .bar span { transition: width 220ms ease }
+@keyframes day-in {
+  from { opacity: 0; transform: translateY(5px) }
+  to { opacity: 1; transform: none }
+}
+@media(prefers-reduced-motion: reduce) {
+  #grid .cell, #activity .repo .bar span { transition: none }
+  #grid .cell.selected { transform: none }
+  #activity .day { animation: none }
+}
