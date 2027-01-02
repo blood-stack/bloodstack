@@ -52,6 +52,18 @@ for (const width of [320, 1920]) {
     assert.equal(await page.locator('iframe[src]').count(), 1)
     assert.ok(await page.locator('#brightwick .play').isVisible())
     await page.locator('#bullet .controls button').click()
+    // blunge ships as one offline page, so its card opens the hosted copy.
+    const blunge = page.locator('#blunge')
+    const blungeUrl = new URL('/blunge/', page.url()).href
+    await page.route(blungeUrl, route => route.fulfill({ contentType: 'text/html', body: 'Arena' }))
+    const arena = blunge.getByRole('button', { name: 'Play blunge', exact: true })
+    if (phone) await arena.tap()
+    else await arena.press('Enter')
+    const arenaFrame = blunge.locator('iframe')
+    assert.equal(await arenaFrame.getAttribute('src'), blungeUrl)
+    await arenaFrame.contentFrame().getByText('Arena').waitFor()
+    await blunge.getByRole('button', { name: 'Close game' }).click()
+    assert.equal(await blunge.locator('iframe[src]').count(), 0)
     const use = async (id, name, result) => {
       const demo = page.locator('#' + id)
       const button = demo.getByRole('button', { name })
@@ -61,6 +73,25 @@ for (const width of [320, 1920]) {
     }
     await use('boutme', /split/i, /3 windows/)
     await use('boutme', /split/i, /2 windows/)
+    // bpdf walks its merged core cards; the last one names what is missing.
+    await use('bpdf', /glyph cache/i, /core\/paint\.blood/)
+    await use('bpdf', /outlines/i, /core\/cff\.blood/)
+    await use('bpdf', /not started/i, /waves 4 to 7/)
+    assert.match(await page.textContent('#bpdf output'), /PASS core passed=129/)
+    // bskills cites a real file per skill.
+    await use('bskills', /blood-web/i, /bullet\/scripts\/build\.mjs/)
+    await use('bskills', /blood-taste/i, /official\/blood-code\/docs\/style\.md/)
+    assert.match(await page.textContent('#bskills output'), /PASS all 9 skills/)
+    // bspotify counts only the seconds spent playing, and a replayed play is free.
+    const spotify = page.locator('#bspotify')
+    for (const act of ['play', 'seek', 'pause', 'resume', 'stop']) {
+      const button = spotify.locator(`[data-act=${act}]`)
+      if (phone) await button.tap()
+      else await button.press('Enter')
+    }
+    assert.match(await spotify.locator('output').innerText(), /17 s on the wall · 7 s heard/)
+    await spotify.locator('[data-act=replay]').click()
+    assert.match(await spotify.locator('output').innerText(), /unchanged at 7 s/)
     const blink = page.locator('#blink')
     await blink.locator('.bv-card strong').filter({ hasText: 'Bullet' }).waitFor({ timeout: 3000 })
     const audit = blink.locator('.bv-audit')

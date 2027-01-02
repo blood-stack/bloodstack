@@ -9,9 +9,9 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | Scroll rapidly with Bite, let it coast, then press Page Down and follow a project link. | The fluid holds its frame through scrolling and resumes 150 ms after both wheel input and page movement stop. Reduced motion keeps it still. |
 | At 320 px, open the project drawer. Press Shift+Tab, Tab, then Escape. Repeat with reduced motion. | Focus moves from Close to Beat, back to Close, then to the opener. The page stays still behind the drawer. |
 | Change the bond zoom, tap the last drawer link, then go Back. | The drawer closes and Beat appears in the same tab. Back restores the previous location with zoom unchanged. |
-| From Beat, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to Beat. Bullet stays 01 of 31. |
+| From Beat, choose **00 landing** in the drawer, inline index or sidebar. Go Back. | The drawer closes and the hero at `#top` receives focus in the same tab. Back returns to Beat. Bullet stays 01 of 36. |
 | Resize an open drawer through 640 px, then back to phone width. | The landing link takes focus, then the drawer button. The page remains scrollable. |
-| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 31 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–11, 12–22 and 23–31 from top to bottom. The sidebar stays separate from the main column and Beat is reachable. Further wheel input moves the page. |
+| At 768 and 1440 px, choose a numbered project and open a source link. Only the source opens a new tab. Check the index at 1913 px. Above 1920 px, keep scrolling past the last sidebar entry. | All 36 entries stay readable, starting with Bullet and Brightwick. At 1440 and 1913 px, the columns run 01–12, 13–24 and 25–36 from top to bottom. The sidebar stays separate from the main column and Beat is reachable. Further wheel input moves the page. |
 | Glance at the top-right frame trace. Scroll through a heavy demo, then let the page settle. | The trace plots the last six seconds of frame rate beside the number. Dips pull the line down and it recovers, the widget stays in its border, and on phones it sits below the project drawer button. |
 | Drag the desktop background, then try text selection and vertical scrolling on a phone. Enable reduced motion and reload. | Fluid responds where WebGL2 is available. Normal phone selection and scrolling work. The logo reflection stays still and bvid starts paused. |
 | Look at the three hero links, then hover each one. | The red icons read clearly: the GitHub octocat, a terminal prompt and a Blood droplet. A thin red underline hugs each label, and it thickens and the icon lifts on hover. |
@@ -55,6 +55,10 @@ Start the site with `pnpm start` from the repository root. Open the printed URL 
 | booker · Connect the phone. | Both times show 15:00. Toggle back to see the offline sample again. |
 | bmoi · Edit each side separately. Edit both, then sync. | Single edits propagate either way. Simultaneous edits keep the live value and report the repo backup. |
 | Beat · Open the poster, enter a GitHub username and download the result. | The PNG and four-second 1080p60 MP4 show the requested handle and dates. Peak days pulse over moving fluid. |
+| bpdf · Pick Operators, Outlines, Glyph cache and Not started. | Each card names its file; the last says no window opens a PDF yet and the report line stays `PASS core passed=129`. |
+| bskills · Pick blood-web, then blood-taste. | Each shows its remit and one cited path (`bullet/scripts/build.mjs`, then `official/blood-code/docs/style.md`), under `PASS all 9 skills`. |
+| bspotify · Press Play, Seek ahead, Pause, Resume, Stop, then Phone sends the same play. | The clock reads 17 s on the wall and 7 s heard; the replay leaves the total at 7 s. |
+| blunge · Open Play blunge from `#blunge` and from `/blunge`. | The arena loads inside the card and focuses, the card closes back to the poster, and the standalone page plays with no network request beyond the page itself. |
 
 ## Production delivery
 

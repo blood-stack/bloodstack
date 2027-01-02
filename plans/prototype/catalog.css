@@ -82,10 +82,10 @@ header nav a { color: var(--ink) }
 [data-game] .play:is(:hover, :focus-visible) span { background: var(--red-text); color: var(--ground) }
 [data-game] iframe { height: clamp(390px, 65svh, 560px) }
 
-#bullet .touch { display: none }
+[data-game] .touch { display: none }
 @media (any-pointer: coarse), (hover: none) {
-  #bullet .mouse { display: none }
-  #bullet .touch { display: block }
+  [data-game] .mouse { display: none }
+  [data-game] .touch { display: block }
 }
 @media (max-width: 639px) {
   #bullet iframe { scroll-margin-top: 112px }
@@ -191,3 +191,12 @@ header nav a { color: var(--ink) }
 #bdragon figcaption b { color: #ff4258 }
 #bdragon .target { margin-bottom: 16px; padding: 22px 14px; border: 1px dashed #4a4744; color: var(--body); text-align: center }
 #bdragon .target.over { border-color: var(--red); color: var(--ink) }
+
+#bspotify .spotify-clock { display: grid; gap: 6px; margin-top: 16px }
+#bspotify .spotify-clock span { display: block; height: 14px; background: #2a2426; position: relative }
+#bspotify .spotify-clock i { display: block; height: 100%; width: var(--part, 0%); background: #4a3f42 }
+#bspotify .clock-heard i { background: var(--red) }
+#bspotify output { font-variant-numeric: tabular-nums }
+#bskills .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13ch, 1fr)); gap: 6px }
+#bskills .controls button { min-width: 0; padding-inline: 6px; overflow-wrap: anywhere }
+#bpdf .controls, #bspotify .controls { gap: 6px }

@@ -18,7 +18,7 @@
       "permanent": true
     },
     {
-      "source": "/:project(banger|bar|bdragon|beam|behold|bite|bitty|blitzcord|blooddisk|bloodstack|bls|bmoi|bmux|bnoti|board|bond|booker|bouncer|bps|brash|bring|bsrc|bssh|burst|bvid)(/?)",
+      "source": "/:project(banger|bar|bdragon|beam|behold|bite|bitty|blitzcord|blooddisk|bloodstack|bls|bmoi|bmux|bnoti|board|bond|booker|bouncer|bpdf|bps|brash|bring|bskills|bspotify|bsrc|bssh|burst|bvid)(/?)",
       "destination": "/#:project",
       "permanent": false
     },
@@ -40,6 +40,11 @@
     {
       "source": "/bslosh",
       "destination": "/bslosh/",
+      "permanent": false
+    },
+    {
+      "source": "/blunge",
+      "destination": "/blunge/",
       "permanent": false
     },
     {

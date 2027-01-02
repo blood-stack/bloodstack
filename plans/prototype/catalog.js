@@ -407,3 +407,88 @@ markTarget()
   show(0)
   output.value = 'bdragon -x ' + files.join(' ')
 }
+
+{
+  const { buttons, output } = lab('bpdf')
+  const cards = [
+    ['Stream filters', 'core/filters.blood', 'Flate, ASCIIHex, LZW, ASCII85, RunLength, predictors and picture codecs, decoded into one byte pool.'],
+    ['Operators', 'core/tokens.blood', 'Names and strings land in the pool; dictionaries and inline images keep ranges; unknown bytes are skipped so a damaged page still yields its later operators.'],
+    ['Outlines', 'core/cff.blood · core/truetype.blood', 'Type 2 charstrings, glyf tables, CMaps and ToUnicode pairs, each table read once so a lookup halves.'],
+    ['Glyph cache', 'core/paint.blood', 'Coverage is cached per glyph, so a page becomes one flat list of byte copies instead of a coloured redraw.'],
+    ['Not started', 'the plan’s waves 4 to 7', 'Interpreter, renderer, bpdf text and the window. No window opens a PDF yet.'],
+  ]
+  buttons.forEach((button, i) => {
+    button.onclick = () => {
+      buttons.forEach(other => other.setAttribute('aria-pressed', other === button))
+      const [label, file, note] = cards[i]
+      output.value = `$ scripts/test\nPASS core passed=129\n\n${label} · ${file}\n${note}`
+    }
+  })
+  buttons[0].onclick()
+}
+
+{
+  const { buttons, output } = lab('bskills')
+  const skills = [
+    ['blood-cli', 'One entry point, one flag contract: flags, help text, exit codes and stdout.', 'bsrc/app/main.blood'],
+    ['blood-gui', 'Native X11 and desktop windows on the first-party pkg/ui stack.', 'bond/workspace.blood'],
+    ['blood-heroui', 'Typed controls, charts and icons through BloodHeroUI (PoraUI).', 'bond/patches/ui/README.md'],
+    ['blood-publish', 'Origin, Blink audit, OG card, inventory, changelog and live check.', 'bloodstack/README.md'],
+    ['blood-shot', 'Launch trailers, demo films and README hero video.', 'official/blood-code/pkg/motion/README.md'],
+    ['blood-taste', 'b-names, one-sentence comments, terse help and status text.', 'official/blood-code/docs/style.md'],
+    ['blood-tui', 'Full-screen frame-drawing terminal apps.', 'banger/workspace.blood'],
+    ['blood-ux', 'Fixed identity tokens and the cross-cutting UX floor.', 'skills/blood-ux/references/tokens.md'],
+    ['blood-web', 'WebAssembly builds, previews, OG cards and accessibility.', 'bullet/scripts/build.mjs'],
+  ]
+  buttons.forEach((button, i) => {
+    button.onclick = () => {
+      buttons.forEach(other => other.setAttribute('aria-pressed', other === button))
+      const [name, remit, cite] = skills[i]
+      output.value = `$ scripts/lint-skill --all\nPASS all 9 skills\n\n${name}\n${remit}\ncites ${cite}`
+    }
+  })
+  buttons[0].onclick()
+}
+
+{
+  const { root, buttons, output } = lab('bspotify')
+  const bars = {
+    wall: root.querySelector('.spotify-clock .clock-wall i'),
+    heard: root.querySelector('.spotify-clock .clock-heard i'),
+  }
+  // The README table: play 2 s, seek ahead 2 s, pause, 10 s offline, resume,
+  // then 3 more seconds before Stop. Only the seconds actually heard count.
+  let wall = 0, heard = 0, playing = false, replayed = false, note = ''
+  function render() {
+    const scale = Math.max(17, wall)
+    bars.wall.style.setProperty('--part', (wall / scale) * 100 + '%')
+    bars.heard.style.setProperty('--part', (heard / scale) * 100 + '%')
+    output.value = `${wall} s on the wall · ${heard} s heard · ${playing ? 'playing' : 'stopped'}\n${note || 'the clock only runs while the track plays'}`
+  }
+  const seconds = { play: 2, seek: 2, pause: 0, resume: 10, stop: 3, replay: 0 }
+  for (const button of buttons) {
+    button.onclick = () => {
+      const act = button.dataset.act
+      if (act === 'replay') {
+        replayed = true
+        note = `phone sent the same play again · total unchanged at ${heard} s`
+        return render()
+      }
+      wall += seconds[act]
+      // Play, the seek that follows it and the last three seconds of the
+      // sample are the only seconds the listener actually heard.
+      if (act === 'play' || act === 'seek' || act === 'stop') heard += seconds[act]
+      if (act === 'play') {
+        playing = true
+        note = replayed ? 'still one play on record' : ''
+      }
+      if (act === 'seek') note = 'the position jumps, the clock does not'
+      if (act === 'pause') { playing = false; note = 'paused · the clock stops' }
+      if (act === 'resume') { playing = false; note = '10 s offline · nothing counted' }
+      if (act === 'stop') { playing = false; note = 'stopped' }
+      render()
+    }
+  }
+  render()
+}
+
