@@ -344,6 +344,81 @@ void main() {
   fragColor = vec4(toneMap(color), 1.0);
 }
 `;
+/**
+ * Water mode (card `water-renderer`): one heightfield mesh draw. The vertex shader transforms the
+ * pond surface (world `x`,`z` fixed by the mesh, `y` the stepped height, normals from the height
+ * gradient); the fragment shader refracts a procedural pale tiled floor by the surface normal and
+ * adds the Fresnel sky rim and one sharp specular. No bloom, no render targets, no textures.
+ */
+export const WATER_VERTEX = `${VERSION}precision highp float;
+
+layout(location = 0) in vec3 aPosition;   // world x, y (surface height), z
+layout(location = 1) in vec3 aNormal;     // height-gradient normal
+
+uniform mat4 uViewProjection;
+
+out vec3 vWorld;
+out vec3 vNormal;
+
+void main() {
+  vWorld = aPosition;
+  vNormal = aNormal;
+  gl_Position = uViewProjection * vec4(aPosition, 1.0);
+}
+`;
+/**
+ * Water fragment: `pale tile floor, thin grout, refracted by the surface normal`.
+ *
+ * Colours are written in the same display space the page clears to, so no tone map is needed:
+ * tile `(0.84, 0.88, 0.90)`, grout `(0.52, 0.60, 0.66)`, sky `(0.90, 0.95, 1.0)`,
+ * light `(0.35, 0.92, 0.28)` (docs/render-spec.md "Water mode").
+ */
+export const WATER_FRAGMENT = `${VERSION}precision highp float;
+
+in vec3 vWorld;
+in vec3 vNormal;
+
+uniform vec3 uCamera;
+uniform vec3 uLightDir;
+uniform vec3 uTile;
+uniform vec3 uGrout;
+uniform vec3 uSky;
+uniform float uTileSize;    // world units per tile square
+uniform float uRefract;     // world-unit refraction scale of n.xz
+uniform float uSpecGain;
+uniform float uCool;        // 0..1 strength of the cool water tint
+uniform float uSpecPower;
+
+out vec4 fragColor;
+
+/// Pale tile floor with thin grout seams, sampled at world xz.
+vec3 floorAt(vec2 p) {
+  vec2 q = p / uTileSize;
+  // Distance to the nearest seam in tile units: 0 at a tile centre, 0.5 on the seam.
+  vec2 f = abs(fract(q + 0.5) - 0.5);
+  float seam = max(f.x, f.y);
+  // A thin line: the last 3% of the half-tile on each side of the seam.
+  float grout = smoothstep(0.47, 0.497, seam);
+  return mix(uTile, uGrout, grout);
+}
+
+void main() {
+  vec3 n = normalize(vNormal);
+  vec3 toCamera = normalize(uCamera - vWorld);
+  // Shallow refraction: displace the floor lookup by the surface slope, in world units.
+  vec3 floorColor = floorAt(vWorld.xz - n.xz * uRefract);
+  // A slight cool tint over the submerged floor.
+  floorColor *= mix(vec3(1.0), vec3(0.84, 0.94, 1.0), uCool);
+
+  float ndv = clamp(dot(n, toCamera), 0.0, 1.0);
+  float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+  vec3 halfDir = normalize(uLightDir + toCamera);
+  float specular = pow(max(dot(n, halfDir), 0.0), uSpecPower) * uSpecGain;
+
+  vec3 color = mix(floorColor, uSky, fresnel) + vec3(1.0) * specular;
+  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}
+`;
 /** Pass 6: one-draw bloom of the composite result, straight to the canvas. */
 export const BLOOM_FRAGMENT = `${VERSION}precision highp float;
 

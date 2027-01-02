@@ -10,7 +10,7 @@
  * result arrives through the constructor (`floatTargets`), and shader compilation is the only place
  * a failure can surface, once, at mount.
  */
-import { BLOOM_FRAGMENT, COMPOSITE_FRAGMENT, DEPTH_FRAGMENT, FILTER_FRAGMENT, FULLSCREEN_VERTEX, SPLAT_VERTEX, THICKNESS_FRAGMENT, } from './shaders.js';
+import { BLOOM_FRAGMENT, COMPOSITE_FRAGMENT, DEPTH_FRAGMENT, FILTER_FRAGMENT, FULLSCREEN_VERTEX, SPLAT_VERTEX, THICKNESS_FRAGMENT, WATER_FRAGMENT, WATER_VERTEX, } from './shaders.js';
 const PALETTE_HEX = {
     iridescent_c4d: {
         ground: '#05060c',
@@ -632,6 +632,360 @@ export class SsfrRenderer {
 }
 function mixColour(a, b, t) {
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+/* -------------------------------------------------------------------------------------------------
+ * Water mode (card `water-renderer`, docs/render-spec.md "Water mode")
+ *
+ * The pond arena is 48×48 heights at `spacing = 1/48`, stepped by `bslosh_pond_step` at
+ * `dt = 1/60`: `c * dt / spacing = 0.2 * (1/60) / (1/48) = 0.16 <= 0.45` (the card's `0.078`
+ * is the same step read with `c = 0.1`; `core/ripples.blood` ships `POND_WAVE_C = 0.2`).
+ * One heightfield mesh is drawn once; the fragment refracts a procedural pale tiled floor.
+ * ----------------------------------------------------------------------------------------------- */
+/** Pond cells per side. `48 * 48 = 2304` cells, `3 * cells` f32 in one arena block. */
+export const POND_CELLS = 48;
+/** Cell pitch in world units; the pond spans one world unit, `x,z` in `[-0.5, 0.5]`. */
+export const POND_SPACING = 1 / POND_CELLS;
+/** Fixed pond step, so the wavetable does not change speed with the display refresh. */
+export const POND_STEP_DT = 1 / 60;
+/** `core/ripples.blood::POND_WAVE_C`, restated here only to print the CFL number. */
+const POND_WAVE_C = 0.2;
+/** `c * dt / spacing`; must stay at or below `0.45` (plan §6.6). */
+export const POND_CFL = POND_WAVE_C * POND_STEP_DT / POND_SPACING;
+/** Surface height gain: a `0.03` ripple reads, and the slope clamp keeps every slope <= 45°. */
+export const WATER_HEIGHT_SCALE = 0.7;
+/** World extent of the pond mesh: `x,z` in `[-0.5, 0.5]`, one world unit across. */
+const WATER_HALF = 0.5;
+/** Camera: low, close, looking down the pond. Elevation `atan(0.24 / 0.67)` ≈ 19.7°. */
+const WATER_CAMERA = [0, 0.24, 0.62];
+const WATER_TARGET = [0, 0, -0.05];
+/** Fixed *horizontal* field of view, so a wide viewport narrows the vertical cone instead of
+ * showing the pond's side edges. `52°` keeps the far corners (x = ±0.49 at z = -0.5) inside the
+ * frame; `43°` and `46°` lenses pushed them out (`|ndc.x| 1.104` and `1.025`) and showed the mesh
+ * edge as a side cut. Measured: `|ndc.x| = 0.892` at both 1440×900 and 844×390. */
+const WATER_FOV_X_DEG = 52;
+const WATER_NEAR = 0.01;
+const WATER_FAR = 10;
+const WATER_TILE_SIZE = 0.25;
+const WATER_REFRACT = 0.055;
+const WATER_SPEC_POWER = 120;
+const WATER_SPEC_GAIN = 0.85;
+const WATER_COOL = 0.45;
+/** `docs/render-spec.md` "Water mode": the fishbowl-free working set. */
+export const WATER_TILE = [0.84, 0.88, 0.9];
+export const WATER_GROUT = [0.52, 0.6, 0.66];
+const WATER_SKY = [0.9, 0.95, 1.0];
+const WATER_LIGHT = [0.35, 0.92, 0.28];
+const WATER_LIGHT_UNIT = unitVector(WATER_LIGHT);
+const WATER_TAN_HALF_X = Math.tan((WATER_FOV_X_DEG * Math.PI) / 360);
+/** Scratch matrices so the frame loop allocates nothing (single-threaded, one mount). */
+const PROJECTION_SCRATCH = new Float32Array(16);
+const VIEW_SCRATCH = new Float32Array(16);
+/** Camera basis, computed once: `forward`, `right`, `up`, all unit length. */
+const CAMERA_FORWARD = unitVector([
+    WATER_TARGET[0] - WATER_CAMERA[0],
+    WATER_TARGET[1] - WATER_CAMERA[1],
+    WATER_TARGET[2] - WATER_CAMERA[2],
+]);
+const CAMERA_RIGHT = unitVector(cross(CAMERA_FORWARD, [0, 1, 0]));
+const CAMERA_UP = unitVector(cross(CAMERA_RIGHT, CAMERA_FORWARD));
+function unitVector(v) {
+    const length = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / length, v[1] / length, v[2] / length];
+}
+function cross(a, b) {
+    return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ];
+}
+/**
+ * Analytic camera ray to the pond plane: no matrices, no inversion (the card forbids matrix
+ * inversion for the pointer path). `aspect` is drawing-buffer width / height. Returns `null`
+ * when the ray points at or above the horizon.
+ */
+export function waterCameraRay(ndcX, ndcY, aspect) {
+    if (!Number.isFinite(ndcX) || !Number.isFinite(ndcY) || !Number.isFinite(aspect) || aspect <= 0) {
+        return null;
+    }
+    const tanHalfY = WATER_TAN_HALF_X / aspect;
+    const dirX = CAMERA_FORWARD[0] + CAMERA_RIGHT[0] * ndcX * WATER_TAN_HALF_X + CAMERA_UP[0] * ndcY * tanHalfY;
+    const dirY = CAMERA_FORWARD[1] + CAMERA_RIGHT[1] * ndcX * WATER_TAN_HALF_X + CAMERA_UP[1] * ndcY * tanHalfY;
+    const dirZ = CAMERA_FORWARD[2] + CAMERA_RIGHT[2] * ndcX * WATER_TAN_HALF_X + CAMERA_UP[2] * ndcY * tanHalfY;
+    if (!(dirY < -1e-6)) {
+        return null;
+    }
+    // Plane `y = 0`: solve `cameraY + dirY * t = 0`.
+    const t = -WATER_CAMERA[1] / dirY;
+    if (!(t > 0)) {
+        return null;
+    }
+    const hitX = WATER_CAMERA[0] + dirX * t;
+    const hitZ = WATER_CAMERA[2] + dirZ * t;
+    // World `x,z` in `[-0.5, 0.5]` is pond coordinate `[-1, 1]`; the mesh spans one world unit.
+    const pondX = hitX / WATER_HALF;
+    const pondZ = hitZ / WATER_HALF;
+    return {
+        x: pondX,
+        z: pondZ,
+        inside: Math.abs(pondX) <= 1 && Math.abs(pondZ) <= 1,
+    };
+}
+/** `pond [-1, 1]` to world `x`/`z` on the mesh (`[-0.5, 0.5]`), and back. */
+export function pondToWorld(pond) {
+    return pond * WATER_HALF;
+}
+export function worldToPond(world) {
+    return world / WATER_HALF;
+}
+/** Column-major `view * projection` for this fixed camera and the given viewport aspect. */
+export function waterViewProjection(aspect, out) {
+    const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+    const proj = PROJECTION_SCRATCH;
+    const view = VIEW_SCRATCH;
+    proj.fill(0);
+    view.fill(0);
+    const fovY = 2 * Math.atan(WATER_TAN_HALF_X / safeAspect);
+    const f = 1 / Math.tan(fovY / 2);
+    proj[0] = f / safeAspect;
+    proj[5] = f;
+    proj[10] = (WATER_FAR + WATER_NEAR) / (WATER_NEAR - WATER_FAR);
+    proj[11] = -1;
+    proj[14] = (2 * WATER_FAR * WATER_NEAR) / (WATER_NEAR - WATER_FAR);
+    const zAxis = unitVector([
+        WATER_CAMERA[0] - WATER_TARGET[0],
+        WATER_CAMERA[1] - WATER_TARGET[1],
+        WATER_CAMERA[2] - WATER_TARGET[2],
+    ]);
+    const xAxis = unitVector(cross([0, 1, 0], zAxis));
+    const yAxis = cross(zAxis, xAxis);
+    view[0] = xAxis[0];
+    view[1] = yAxis[0];
+    view[2] = zAxis[0];
+    view[4] = xAxis[1];
+    view[5] = yAxis[1];
+    view[6] = zAxis[1];
+    view[8] = xAxis[2];
+    view[9] = yAxis[2];
+    view[10] = zAxis[2];
+    view[12] = -(xAxis[0] * WATER_CAMERA[0] + xAxis[1] * WATER_CAMERA[1] + xAxis[2] * WATER_CAMERA[2]);
+    view[13] = -(yAxis[0] * WATER_CAMERA[0] + yAxis[1] * WATER_CAMERA[1] + yAxis[2] * WATER_CAMERA[2]);
+    view[14] = -(zAxis[0] * WATER_CAMERA[0] + zAxis[1] * WATER_CAMERA[1] + zAxis[2] * WATER_CAMERA[2]);
+    view[15] = 1;
+    for (let column = 0; column < 4; column += 1) {
+        for (let row = 0; row < 4; row += 1) {
+            // Column-major `projection * view`: `out[c][r] = sum_i proj[i][r] * view[c][i]`.
+            out[column * 4 + row] =
+                proj[row] * view[column * 4] +
+                    proj[4 + row] * view[column * 4 + 1] +
+                    proj[8 + row] * view[column * 4 + 2] +
+                    proj[12 + row] * view[column * 4 + 3];
+        }
+    }
+    return out;
+}
+/**
+ * One heightfield mesh over the pond (48×48 vertices, 47×47 quads = 4,418 triangles) drawn with a
+ * single `drawElements`. Heights and normals are rewritten in place into one persistent vertex
+ * array each frame and uploaded with one `bufferSubData`; nothing is allocated per frame.
+ */
+export class WaterRenderer {
+    gl;
+    sink;
+    cells;
+    program;
+    vertexBuffer;
+    indexBuffer;
+    vao;
+    vertices;
+    indexCount;
+    viewProjection = new Float32Array(16);
+    locations = new Map();
+    scale = 1;
+    disposed = false;
+    constructor(gl, sink, cells = POND_CELLS) {
+        this.gl = gl;
+        this.sink = sink;
+        this.cells = Math.max(2, Math.round(cells));
+        const { program } = link(gl, WATER_VERTEX, WATER_FRAGMENT, 'water');
+        this.program = program;
+        const side = this.cells;
+        this.vertices = new Float32Array(side * side * 6);
+        // Static x/z at the cell centres: 48 cells at spacing 1/48 span one world unit.
+        for (let iz = 0; iz < side; iz += 1) {
+            for (let ix = 0; ix < side; ix += 1) {
+                const slot = (iz * side + ix) * 6;
+                this.vertices[slot] = (ix + 0.5) * POND_SPACING - WATER_HALF;
+                this.vertices[slot + 1] = 0;
+                this.vertices[slot + 2] = (iz + 0.5) * POND_SPACING - WATER_HALF;
+                this.vertices[slot + 3] = 0;
+                this.vertices[slot + 4] = 1;
+                this.vertices[slot + 5] = 0;
+            }
+        }
+        const quads = (side - 1) * (side - 1);
+        const indices = new Uint16Array(quads * 6);
+        let cursor = 0;
+        for (let iz = 0; iz < side - 1; iz += 1) {
+            for (let ix = 0; ix < side - 1; ix += 1) {
+                const a = iz * side + ix;
+                const b = a + 1;
+                const c = a + side;
+                const d = c + 1;
+                indices[cursor] = a;
+                indices[cursor + 1] = b;
+                indices[cursor + 2] = c;
+                indices[cursor + 3] = b;
+                indices[cursor + 4] = d;
+                indices[cursor + 5] = c;
+                cursor += 6;
+            }
+        }
+        this.indexCount = indices.length;
+        const vertexBuffer = gl.createBuffer();
+        const indexBuffer = gl.createBuffer();
+        const vao = gl.createVertexArray();
+        if (!vertexBuffer || !indexBuffer || !vao) {
+            throw new Error('bslosh: could not create the water mesh buffers');
+        }
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        this.vertexBuffer = vertexBuffer;
+        this.indexBuffer = indexBuffer;
+        this.vao = vao;
+    }
+    /** True when a full `cells * cells` height plane is present. */
+    get expectsCells() {
+        return this.cells * this.cells;
+    }
+    resolutionScale() {
+        return this.scale;
+    }
+    setResolutionScale(scale) {
+        this.scale = Math.min(1, Math.max(0.5, scale));
+    }
+    /**
+     * Rewrites `y = h * k` and the height-gradient normal for every vertex, then uploads the one
+     * interleaved array. The slope is clamped to 45° so a spike cannot make the surface vertical.
+     */
+    uploadHeights(heights) {
+        if (this.disposed) {
+            return;
+        }
+        const side = this.cells;
+        if (heights.length < side * side) {
+            return;
+        }
+        const vertices = this.vertices;
+        const k = WATER_HEIGHT_SCALE;
+        const spacing = POND_SPACING;
+        for (let iz = 0; iz < side; iz += 1) {
+            for (let ix = 0; ix < side; ix += 1) {
+                const cell = iz * side + ix;
+                const slot = cell * 6;
+                const h = heights[cell];
+                const hLeft = ix > 0 ? heights[cell - 1] : h;
+                const hRight = ix + 1 < side ? heights[cell + 1] : h;
+                const hUp = iz > 0 ? heights[cell - side] : h;
+                const hDown = iz + 1 < side ? heights[cell + side] : h;
+                // Central difference inside, one-sided at the rim so an edge cell keeps its own slope.
+                const stepX = ix > 0 && ix + 1 < side ? 2 * spacing : spacing;
+                const stepZ = iz > 0 && iz + 1 < side ? 2 * spacing : spacing;
+                let slopeX = k * (hRight - hLeft) / stepX;
+                let slopeZ = k * (hDown - hUp) / stepZ;
+                const slope = Math.hypot(slopeX, slopeZ);
+                if (slope > 1) {
+                    slopeX /= slope;
+                    slopeZ /= slope;
+                }
+                const normalLength = Math.hypot(slopeX, 1, slopeZ);
+                vertices[slot + 1] = h * k;
+                vertices[slot + 3] = -slopeX / normalLength;
+                vertices[slot + 4] = 1 / normalLength;
+                vertices[slot + 5] = -slopeZ / normalLength;
+            }
+        }
+        const gl = this.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+    }
+    location(name) {
+        if (this.locations.has(name)) {
+            return this.locations.get(name) ?? null;
+        }
+        const location = this.gl.getUniformLocation(this.program, name);
+        this.locations.set(name, location);
+        return location;
+    }
+    u1f(name, value) {
+        const location = this.location(name);
+        if (location) {
+            this.gl.uniform1f(location, value);
+        }
+    }
+    u3f(name, colour) {
+        const location = this.location(name);
+        if (location) {
+            this.gl.uniform3f(location, colour[0], colour[1], colour[2]);
+        }
+    }
+    /** One draw call: clear to the sky colour, then the whole heightfield mesh. */
+    draw() {
+        if (this.disposed) {
+            return;
+        }
+        const gl = this.gl;
+        const width = Math.max(1, this.gl.drawingBufferWidth);
+        const height = Math.max(1, this.gl.drawingBufferHeight);
+        this.sink.beginFrame();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, width, height);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.depthMask(false);
+        gl.clearColor(WATER_SKY[0], WATER_SKY[1], WATER_SKY[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(this.program);
+        waterViewProjection(width / height, this.viewProjection);
+        const matrix = this.location('uViewProjection');
+        if (matrix) {
+            gl.uniformMatrix4fv(matrix, false, this.viewProjection);
+        }
+        this.u3f('uCamera', WATER_CAMERA);
+        this.u3f('uLightDir', WATER_LIGHT_UNIT);
+        this.u3f('uTile', WATER_TILE);
+        this.u3f('uGrout', WATER_GROUT);
+        this.u3f('uSky', WATER_SKY);
+        this.u1f('uTileSize', WATER_TILE_SIZE);
+        this.u1f('uRefract', WATER_REFRACT);
+        this.u1f('uSpecGain', WATER_SPEC_GAIN);
+        this.u1f('uCool', WATER_COOL);
+        this.u1f('uSpecPower', WATER_SPEC_POWER);
+        gl.bindVertexArray(this.vao);
+        this.sink.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+        this.sink.endFrame();
+        gl.bindVertexArray(null);
+    }
+    dispose() {
+        if (this.disposed) {
+            return;
+        }
+        this.disposed = true;
+        const gl = this.gl;
+        gl.deleteVertexArray(this.vao);
+        gl.deleteBuffer(this.vertexBuffer);
+        gl.deleteBuffer(this.indexBuffer);
+        gl.deleteProgram(this.program);
+        this.locations.clear();
+    }
 }
 const SCROLL_DEBOUNCE_MS = 120;
 const MOBILE_BUDGET_MS = 14;

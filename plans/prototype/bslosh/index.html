@@ -3,26 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>bslosh · fluid physics in Blood</title>
-<meta name="description" content="Blood-native fluid physics: up to 8,192 drops interacting and an iridescent WebGL2 plume drawn in six draw calls.">
+<meta name="description" content="Blood-native fluid physics: a clear-water pond you ripple by tap and drag, drawn in one heightfield pass, plus an iridescent WebGL2 plume in six draw calls.">
 <link rel="canonical" href="https://bloodstack.dev/bslosh/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="bslosh · fluid physics in Blood">
-<meta property="og:description" content="Blood-native fluid physics: up to 8,192 drops interacting and an iridescent WebGL2 plume drawn in six draw calls.">
+<meta property="og:description" content="Blood-native fluid physics: a clear-water pond you ripple by tap and drag, drawn in one heightfield pass, plus an iridescent WebGL2 plume in six draw calls.">
 <meta property="og:url" content="https://bloodstack.dev/bslosh/">
 <meta property="og:image" content="https://bloodstack.dev/bslosh/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bloodstack.dev/bslosh/social-preview.png">
 <style>
 html, body { margin: 0; height: 100%; background: #05060c; overflow: hidden; }
-canvas { display: block; width: 100vw; height: 100vh; }
+/* A tap is a ripple, never a page pan or a double-tap zoom. */
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+#bslosh-error {
+  position: fixed; inset: 0; margin: 0; padding: 24px; display: grid; place-items: center;
+  background: #05060c; color: #c9d1d9; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center; white-space: pre-wrap;
+}
+#bslosh-error[hidden] { display: none; }
 </style>
 </head>
 <body>
 <canvas id="bslosh-canvas"></canvas>
+<p id="bslosh-error" role="alert" hidden></p>
 <script type="module">
 import { mount } from './js/wasm.js';
 const canvas = document.getElementById('bslosh-canvas');
-window.bslosh = mount(canvas);
+const errorBox = document.getElementById('bslosh-error');
+// A missing module, a failed fetch or no WebGL2 must read as a message, never a black screen.
+const showError = (error) => {
+  errorBox.hidden = false;
+  errorBox.textContent = `bslosh could not start: ${error && error.message ? error.message : String(error)}`;
+};
+try {
+  window.bslosh = mount(canvas);
+  window.bslosh.ready.catch(showError);
+} catch (error) {
+  showError(error);
+}
 // The tuning bar self-registers (card `tuner-embed`): `?tune=1` opens it, `T` toggles it, and
 // `?tune=0` keeps this module out of the page entirely.
 if (new URLSearchParams(window.location.search).get('tune') !== '0') {

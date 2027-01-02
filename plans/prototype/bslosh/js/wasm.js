@@ -8,7 +8,7 @@
  *
  * The renderer itself lives in `web/src/ssfr.ts`; the GLSL in `web/src/shaders.ts`.
  */
-import { DEFAULT_PALETTE, SsfrRenderer, paletteNames, startLoop } from './ssfr.js';
+import { DEFAULT_PALETTE, POND_CELLS, POND_SPACING, POND_STEP_DT, SsfrRenderer, WaterRenderer, paletteNames, startLoop, waterCameraRay, } from './ssfr.js';
 const ABI_VERSION = 1;
 const RENDER_STRIDE_FLOATS = 8;
 const RENDER_STRIDE_BYTES = RENDER_STRIDE_FLOATS * 4;
@@ -16,6 +16,10 @@ const DEFAULT_COUNT = 864;
 const MAX_COUNT = 2048;
 const SEED = 12345;
 const DPR_CAP = 1.75;
+/** Splash geometry the card fixes: radius `0.1`; strength `0.02` on a tap, `0.008` on a drag. */
+const TAP_RADIUS = 0.1;
+const TAP_STRENGTH = 0.02;
+const DRAG_STRENGTH = 0.008;
 /** Presets that stand on the floor AABB: `hand_sandbox` and `pour_stream` (§6.7). */
 const FLOOR_PRESETS = new Set([1, 2]);
 /** The 18 §6.3 params, in the order `bslosh_apply_preset` writes them. */
@@ -24,7 +28,6 @@ const PARAM_NAMES = [
     'max_disp', 'max_speed', 'gravity_y', 'spine_ax', 'spine_ay', 'spine_bx',
     'spine_by', 'flank_ax', 'flank_ay',
 ];
-const EMPTY_PARAMS = new Float32Array(0);
 /** Clamp one live param write so the engine never traps on a bar value. */
 function clampParam(name, value, live) {
     const index = PARAM_NAMES.indexOf(name);
@@ -65,6 +68,22 @@ function queryInt(search, name, fallback) {
     const value = Number.parseInt(raw, 10);
     return Number.isFinite(value) ? value : fallback;
 }
+/**
+ * Water is the default view. `?preset=…` (named or numeric), `?mode=plume` or an explicit
+ * `options.preset` keep the six-pass SSFR plume exactly as it shipped.
+ */
+function resolveMode(options, search) {
+    if (options.mode !== undefined) {
+        return options.mode === 'plume' ? 'plume' : 'water';
+    }
+    if (options.preset !== undefined) {
+        return 'plume';
+    }
+    if (search.get('mode') === 'plume') {
+        return 'plume';
+    }
+    return search.has('preset') ? 'plume' : 'water';
+}
 function resolveOptions(options) {
     let search;
     try {
@@ -73,12 +92,13 @@ function resolveOptions(options) {
     catch {
         search = new URLSearchParams();
     }
+    const mode = resolveMode(options, search);
     const preset = Math.max(0, Math.min(3, options.preset ?? queryInt(search, 'preset', 0)));
     const count = Math.max(1, Math.min(MAX_COUNT, options.count ?? queryInt(search, 'count', DEFAULT_COUNT)));
     const requested = options.palette ?? search.get('palette') ?? DEFAULT_PALETTE;
     const palette = paletteNames().includes(requested) ? requested : DEFAULT_PALETTE;
     const packed = options.packed ?? search.get('packed') === '1';
-    return { preset, count, palette, quietLeft: options.quietLeft, bloom: options.bloom, packed };
+    return { preset, count, palette, quietLeft: options.quietLeft, bloom: options.bloom, packed, mode };
 }
 /** Structural counter: only draws made between `beginFrame` and `endFrame` are counted. */
 function createSink(gl) {
@@ -106,8 +126,67 @@ function createSink(gl) {
             }
             gl.drawArraysInstanced(mode, first, count, instances);
         },
+        drawElements(mode, count, type, offset) {
+            if (open) {
+                frameCalls += 1;
+            }
+            gl.drawElements(mode, count, type, offset);
+        },
     };
     return { sink, count: () => lastFrame };
+}
+/**
+ * Winds the §6.6 pond arena: two `3 * cells` f32 blocks in one `memory.grow`, so
+ * `bslosh_pond_step` can write the next surface while it reads the current one and the host
+ * swaps pointers each frame. `h` is the first `cells` floats of the block (`POND_H = 0`).
+ */
+function windPond(exports, side, spacing) {
+    const reset = exports.bslosh_pond_reset;
+    const step = exports.bslosh_pond_step;
+    if (typeof reset !== 'function' || typeof step !== 'function') {
+        throw new Error('bslosh: this module exports no pond arena (bslosh_pond_reset / bslosh_pond_step); run "node scripts/build.mjs"');
+    }
+    const memory = exports.memory;
+    // §6.3 pond exports take the *total* cell count; the wave reads `sqrt_cells(cells)` columns.
+    const cells = side * side;
+    const len = 3 * cells;
+    const base = memory.buffer.byteLength;
+    const pages = Math.ceil((len * 2 * 4) / 65536);
+    memory.grow(pages);
+    const first = new Float32Array(memory.buffer, base, len);
+    const second = new Float32Array(memory.buffer, base + len * 4, len);
+    const arena = {
+        cells,
+        side,
+        spacing,
+        len,
+        blocks: [first, second],
+        ptrs: [base, base + len * 4],
+        heights: [first.subarray(0, cells), second.subarray(0, cells)],
+        index: 0,
+    };
+    reset(arena.ptrs[0], len, cells, spacing);
+    return arena;
+}
+/** Biggest `|h|` and where it is, in the `[-1, 1]` pond domain `bslosh_pond_splash` takes. */
+function peakOf(arena) {
+    const heights = arena.heights[arena.index];
+    let max = 0;
+    let bestX = 0;
+    let bestZ = 0;
+    for (let i = 0; i < heights.length; i += 1) {
+        const magnitude = Math.abs(heights[i]);
+        if (magnitude > max) {
+            max = magnitude;
+            bestX = i % arena.side;
+            bestZ = Math.floor(i / arena.side);
+        }
+    }
+    return {
+        max,
+        x: ((bestX + 0.5) / arena.side) * 2 - 1,
+        z: ((bestZ + 0.5) / arena.side) * 2 - 1,
+    };
 }
 /**
  * Wraps the §6.3 arena. One `memory.grow`, then every view is re-read from the grown
@@ -165,7 +244,13 @@ function windArena(exports, n, preset) {
 }
 async function boot(canvas, options, stats) {
     const host = resolveOptions(options);
-    const response = await fetch('./bslosh.wasm');
+    let response;
+    try {
+        response = await fetch('./bslosh.wasm');
+    }
+    catch (error) {
+        throw new Error(`bslosh: could not fetch ./bslosh.wasm (${error.message}); run "node scripts/build.mjs"`);
+    }
     if (!response.ok) {
         throw new Error(`bslosh: ./bslosh.wasm answered ${response.status}; run "node scripts/build.mjs"`);
     }
@@ -179,6 +264,163 @@ async function boot(canvas, options, stats) {
     if (u32(exports.bslosh_stride()) !== RENDER_STRIDE_BYTES) {
         throw new Error(`bslosh: render stride ${u32(exports.bslosh_stride())}, expected ${RENDER_STRIDE_BYTES}`);
     }
+    const gl = canvas.getContext('webgl2', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'high-performance',
+    });
+    if (!gl) {
+        throw new Error('bslosh: WebGL2 is unavailable in this browser');
+    }
+    const { sink, count: drawCount } = createSink(gl);
+    stats.lastDrawCalls = drawCount;
+    stats.mode = host.mode;
+    if (host.mode === 'water') {
+        startWater(canvas, gl, exports, sink, stats, host);
+        return;
+    }
+    startPlume(canvas, gl, exports, sink, stats, host);
+}
+/** DPR cap 1.75, then the dynamic resolution scale the loop may step down. */
+function createResize(canvas, scale) {
+    return () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+        const factor = scale();
+        const cssWidth = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+        const cssHeight = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+        const width = Math.max(1, Math.round(cssWidth * dpr * factor));
+        const height = Math.max(1, Math.round(cssHeight * dpr * factor));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+    };
+}
+/** Per-canvas water teardown, so a context restore replaces listeners instead of stacking them. */
+const waterTeardown = new WeakMap();
+/** The default view: the §6.6 pond stepped once per frame and drawn as one heightfield mesh. */
+function startWater(canvas, gl, exports, sink, stats, host) {
+    waterTeardown.get(canvas)?.();
+    const pond = windPond(exports, POND_CELLS, POND_SPACING);
+    const renderer = new WaterRenderer(gl, sink, POND_CELLS);
+    renderer.uploadHeights(pond.heights[pond.index]);
+    const resize = createResize(canvas, () => renderer.resolutionScale());
+    window.addEventListener('resize', resize);
+    resize();
+    let splashes = 0;
+    let lastSplash = null;
+    const splashAvailable = () => typeof exports.bslosh_pond_splash === 'function';
+    stats.splashCount = () => splashes;
+    stats.splashAvailable = splashAvailable;
+    stats.lastSplash = () => lastSplash;
+    const runFrame = () => {
+        resize();
+        const current = pond.index;
+        const next = current === 0 ? 1 : 0;
+        // §6.6: `pond_step` writes the next surface (and carries `prev` with it) into `next`.
+        exports.bslosh_pond_step(pond.ptrs[current], pond.len, pond.ptrs[next], pond.len, pond.cells, pond.spacing, POND_STEP_DT);
+        pond.index = next;
+        renderer.uploadHeights(pond.heights[pond.index]);
+        renderer.draw();
+        stats.frames += 1;
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mobile = window.matchMedia('(pointer: coarse)').matches;
+    /** One splash goes to the engine; a module without the export gets none (no JS height writes). */
+    const splashAt = (point, strength) => {
+        if (point === null) {
+            return;
+        }
+        const x = Math.min(1, Math.max(-1, point.x));
+        const z = Math.min(1, Math.max(-1, point.z));
+        const sent = splashAvailable();
+        lastSplash = { x, z, radius: TAP_RADIUS, strength, sent };
+        if (!sent) {
+            return;
+        }
+        exports.bslosh_pond_splash(pond.ptrs[pond.index], pond.len, pond.cells, pond.spacing, x, z, TAP_RADIUS, strength);
+        splashes += 1;
+        if (reducedMotion) {
+            runFrame();
+        }
+    };
+    const pondAt = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+            return null;
+        }
+        const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+        const aspect = (canvas.clientWidth || rect.width) / (canvas.clientHeight || rect.height);
+        return waterCameraRay(ndcX, ndcY, aspect);
+    };
+    stats.pointToPond = pondAt;
+    stats.peak = () => peakOf(pond);
+    // One splash per active pointer: touch and mouse both drive the same path, multi-touch safe.
+    const pointers = new Set();
+    const onDown = (event) => {
+        if (pointers.has(event.pointerId)) {
+            return;
+        }
+        pointers.add(event.pointerId);
+        event.preventDefault();
+        splashAt(pondAt(event.clientX, event.clientY), TAP_STRENGTH);
+    };
+    const onMove = (event) => {
+        if (!pointers.has(event.pointerId)) {
+            return;
+        }
+        event.preventDefault();
+        splashAt(pondAt(event.clientX, event.clientY), DRAG_STRENGTH);
+    };
+    const onUp = (event) => {
+        pointers.delete(event.pointerId);
+    };
+    const onContextMenu = (event) => {
+        event.preventDefault();
+    };
+    canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('contextmenu', onContextMenu);
+    waterTeardown.set(canvas, () => {
+        canvas.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        canvas.removeEventListener('contextmenu', onContextMenu);
+        window.removeEventListener('resize', resize);
+        // The renderer's GL objects belong to the context that is being replaced; deleting them on the
+        // restored context logs `INVALID_OPERATION: object does not belong to this context`, so the
+        // dead renderer is left to the GC like the plume's.
+    });
+    stats.look = () => ({ ok: false, reason: 'water mode exposes no plume look knobs' });
+    // First frame before `ready` resolves, so a capture never races the loop.
+    runFrame();
+    if (!reducedMotion) {
+        stats.handle = startLoop(canvas, {
+            frame: runFrame,
+            setResolutionScale: (scale) => {
+                renderer.setResolutionScale(scale);
+                resize();
+            },
+            rebuild: () => {
+                // `webglcontextrestored` invalidates every GL object on the old context; `startWater`
+                // disposes the dead renderer and replaces this canvas's listeners.
+                stats.handle?.stop();
+                stats.handle = null;
+                startWater(canvas, gl, exports, sink, stats, host);
+            },
+        }, { mobile });
+    }
+}
+/** The §6.3 drop arena and the six-pass SSFR plume. Unchanged by water mode. */
+function startPlume(canvas, gl, exports, sink, stats, host) {
     const n = host.count;
     const arena = windArena(exports, n, host.preset);
     stats.arena = arena;
@@ -193,23 +435,9 @@ async function boot(canvas, options, stats) {
     if (seeded !== n) {
         throw new Error(`bslosh: bslosh_reset seeded ${seeded} of ${n} drops`);
     }
-    const gl = canvas.getContext('webgl2', {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        premultipliedAlpha: false,
-        preserveDrawingBuffer: false,
-        powerPreference: 'high-performance',
-    });
-    if (!gl) {
-        throw new Error('bslosh: WebGL2 is unavailable in this browser');
-    }
     // G3: float targets when `EXT_color_buffer_float` is present, packed RGBA8 otherwise.
     // `?packed=1` forces the fallback so it stays exercised.
     const floatTargets = !host.packed && gl.getExtension('EXT_color_buffer_float') !== null;
-    const { sink, count: drawCount } = createSink(gl);
-    stats.lastDrawCalls = drawCount;
     const rendererOptions = {
         count: n,
         floatTargets,
@@ -289,19 +517,35 @@ export function mount(canvas, options = {}) {
         arena: null,
         live: 0,
         look: null,
+        mode: options.mode ?? 'water',
+        splashCount: () => 0,
+        splashAvailable: () => false,
+        lastSplash: () => null,
+        peak: () => null,
+        pointToPond: () => null,
     };
     const ready = boot(canvas, options, stats);
     return {
         ready,
         drawCalls: () => stats.lastDrawCalls(),
         frames: () => stats.frames,
+        mode: () => stats.mode,
         get params() {
-            return stats.arena?.params ?? EMPTY_PARAMS;
+            return stats.arena?.params;
         },
+        pondPeak() {
+            return stats.peak();
+        },
+        pointToPond(clientX, clientY) {
+            return stats.pointToPond(clientX, clientY);
+        },
+        splashCount: () => stats.splashCount(),
+        splashAvailable: () => stats.splashAvailable(),
+        lastSplash: () => stats.lastSplash(),
         setParams(name, value) {
             const arena = stats.arena;
             if (arena === null) {
-                return { ok: false, reason: 'the arena is not ready' };
+                return { ok: false, reason: 'water mode draws the pond and holds no drop params' };
             }
             const clamped = clampParam(name, value, stats.live);
             if (!clamped.ok) {
