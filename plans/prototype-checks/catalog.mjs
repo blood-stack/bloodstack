@@ -22,10 +22,11 @@ for (const width of [320, 1920]) {
         const poster = game.locator('.play img')
         await poster.scrollIntoViewIfNeeded()
         await poster.evaluate(img => img.decode())
-        assert.equal(await poster.getAttribute('src'), 'brightwick-4.0.webp')
+        assert.equal(await poster.getAttribute('src'), 'brightwick-4.2.webp')
+        assert.equal(await game.locator('iframe').getAttribute('title'), 'Brightwick 4.2 winter village game')
         const picture = await poster.boundingBox()
         const label = await play.locator('span').boundingBox()
-        assert.ok(label.y >= picture.y + picture.height, 'Play leaves the whole drawing room visible')
+        assert.ok(label.y >= picture.y + picture.height, 'Play leaves all four dancers visible')
       }
       assert.equal(await game.locator('iframe[src]').count(), 0)
       await page.route(new URL('/' + id + '/', page.url()).href, route => route.fulfill({ contentType: 'text/html', body: 'Game' }))
