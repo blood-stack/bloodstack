@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bslosh · fluid physics in Blood</title>
+<meta name="description" content="Blood-native fluid physics: up to 8,192 drops interacting and an iridescent WebGL2 plume drawn in six draw calls.">
+<link rel="canonical" href="https://bloodstack.dev/bslosh/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="bslosh · fluid physics in Blood">
+<meta property="og:description" content="Blood-native fluid physics: up to 8,192 drops interacting and an iridescent WebGL2 plume drawn in six draw calls.">
+<meta property="og:url" content="https://bloodstack.dev/bslosh/">
+<meta property="og:image" content="https://bloodstack.dev/bslosh/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bloodstack.dev/bslosh/social-preview.png">
+<style>
+html, body { margin: 0; height: 100%; background: #05060c; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="bslosh-canvas"></canvas>
+<script type="module">
+import { mount } from './js/wasm.js';
+const canvas = document.getElementById('bslosh-canvas');
+window.bslosh = mount(canvas);
+// The tuning bar self-registers (card `tuner-embed`): `?tune=1` opens it, `T` toggles it, and
+// `?tune=0` keeps this module out of the page entirely.
+if (new URLSearchParams(window.location.search).get('tune') !== '0') {
+  void import('./js/tuner.js');
+}
+</script>
+</body>
+</html>

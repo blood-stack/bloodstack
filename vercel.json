@@ -38,6 +38,11 @@
       "permanent": false
     },
     {
+      "source": "/bslosh",
+      "destination": "/bslosh/",
+      "permanent": false
+    },
+    {
       "source": "/bullet",
       "destination": "/bullet/",
       "permanent": false
