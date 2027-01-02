@@ -419,6 +419,93 @@ void main() {
   fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
 `;
+/**
+ * Dye mode (card `dye-renderer`): the whole canvas is the top-down pond, so the vertex shader maps
+ * world `x`,`z` straight to clip space (no camera matrices) and the fragment paints eight
+ * immiscible liquids by nearest normalized blob distance. The ripple bends the dye boundary through
+ * `n.xz`, the seam between two liquids is a thin dark line, and Fresnel plus one sharp specular put
+ * water sheen over the dye. Colours are the card's palette written in display space, so there is no
+ * tone map.
+ */
+export const DYE_VERTEX = `${VERSION}precision highp float;
+
+layout(location = 0) in vec3 aPosition;   // world x, y (surface height), z
+layout(location = 1) in vec3 aNormal;     // height-gradient normal
+
+uniform float uHalfX;   // world half width; the canvas rectangle is x ∈ [-uHalfX, uHalfX]
+uniform float uHalfZ;   // world half height; z ∈ [-uHalfZ, uHalfZ]
+
+out vec3 vPos;
+out vec3 vNor;
+
+void main() {
+  vPos = aPosition;
+  vNor = aNormal;
+  // Top-down: world x/z are clip x/y, so the pond fills the canvas with no horizon.
+  gl_Position = vec4(aPosition.x / uHalfX, aPosition.z / uHalfZ, 0.0, 1.0);
+}
+`;
+export const DYE_FRAGMENT = `${VERSION}precision highp float;
+
+in vec3 vPos;
+in vec3 vNor;
+
+uniform vec3 uEye;          // the fixed view point above the pool
+uniform float uHalfX;
+uniform float uHalfZ;
+uniform vec3 uBlob[8];      // world x, z, radius per liquid
+uniform vec3 uCol[8];       // display-space palette colour per liquid
+
+out vec4 fragColor;
+
+vec3 dyeAt(vec2 p) {
+  float d1 = 1e9;
+  float d2 = 1e9;
+  int i1 = 0;
+  for (int i = 0; i < 8; i += 1) {
+    vec2 d = p - uBlob[i].xy;
+    float q = length(d) / uBlob[i].z;
+    if (q < d1) {
+      d1 = q;
+      i1 = i;
+    }
+  }
+  for (int i = 0; i < 8; i += 1) {
+    if (i == i1) {
+      continue;
+    }
+    vec2 d = p - uBlob[i].xy;
+    float q = length(d) / uBlob[i].z;
+    if (q < d2) {
+      d2 = q;
+    }
+  }
+  vec3 base = uCol[i1];
+  // Each liquid keeps its colour, darker toward its own edge.
+  vec3 col = base * (0.80 + 0.26 * clamp(d1, 0.0, 1.0));
+  // The seam where two liquids meet: no blending, just a thin dark line.
+  float seam = smoothstep(0.0, 0.05, d2 - d1);
+  return col * mix(0.38, 1.0, seam);
+}
+
+void main() {
+  vec3 n = normalize(vNor);
+  vec3 V = normalize(uEye - vPos);
+  // The ripple bends the dye boundaries, so the colours slide alongside each other.
+  vec3 dye = dyeAt(vPos.xz + n.xz * 0.055);
+
+  float ndv = clamp(dot(n, V), 0.0, 1.0);
+  float fres = 0.02 + 0.98 * pow(1.0 - ndv, 4.0);
+  vec3 L = normalize(vec3(0.32, 0.90, 0.24));
+  float spec = pow(max(dot(reflect(-L, n), V), 0.0), 90.0) * 0.5;
+
+  vec3 col = mix(dye, vec3(0.92, 0.96, 1.0), fres * 0.5) + vec3(spec);
+  // Vignette so the edges read as a deep pool.
+  float vig = clamp(1.0 - length(vec2(vPos.x / uHalfX, vPos.z / uHalfZ)) * 0.45, 0.0, 1.0);
+  col *= 0.82 + 0.18 * vig;
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`;
 /** Pass 6: one-draw bloom of the composite result, straight to the canvas. */
 export const BLOOM_FRAGMENT = `${VERSION}precision highp float;
 

@@ -3,12 +3,13 @@
  *
  * `mount(canvas, options)` fetches `./bslosh.wasm`, winds the arena with exactly one
  * `memory.grow`, drives the §6.3 sequence per frame (`bslosh_step` -> optional `bslosh_project` ->
- * `bslosh_render` -> one `bufferSubData` -> six render passes), and exposes the structural
- * `drawCalls` counter the capture and the done-check read.
+ * `bslosh_render` -> one `bufferSubData` -> six render passes) for the plume, or the §6.6 pond
+ * (`bslosh_pond_step` -> one mesh) for the dye and clear-water views, and exposes the structural
+ * `drawCalls` counter the capture and the done-check read. The default view is the dyed pool.
  *
  * The renderer itself lives in `web/src/ssfr.ts`; the GLSL in `web/src/shaders.ts`.
  */
-import { DEFAULT_PALETTE, POND_CELLS, POND_SPACING, POND_STEP_DT, SsfrRenderer, WaterRenderer, paletteNames, startLoop, waterCameraRay, } from './ssfr.js';
+import { DEFAULT_PALETTE, DYE_CELLS, DYE_Z_SPACING, DyePool, DyeRenderer, POND_CELLS, POND_SPACING, POND_STEP_DT, SsfrRenderer, WaterRenderer, dyeSpacing, paletteNames, pondToWorld, startLoop, waterCameraRay, } from './ssfr.js';
 const ABI_VERSION = 1;
 const RENDER_STRIDE_FLOATS = 8;
 const RENDER_STRIDE_BYTES = RENDER_STRIDE_FLOATS * 4;
@@ -16,10 +17,29 @@ const DEFAULT_COUNT = 864;
 const MAX_COUNT = 2048;
 const SEED = 12345;
 const DPR_CAP = 1.75;
-/** Splash geometry the card fixes: radius `0.1`; strength `0.02` on a tap, `0.008` on a drag. */
+/** A tap is one splash: `radius 0.1`. The card asks `0.006`, but this core turns any splash into a
+ * ring ~8× its strength (`docs/render-spec.md`, "Level and wake"), so `0.006` measures a `0.049` peak
+ * at 400 ms, outside the card's own `[0.003, 0.02]` band; `0.0018` measures `0.015` inside it, with
+ * headroom for the frame count the 400 ms sample lands on. */
 const TAP_RADIUS = 0.1;
-const TAP_STRENGTH = 0.02;
-const DRAG_STRENGTH = 0.008;
+const TAP_STRENGTH = 0.0018;
+/** A drag splashes `radius 0.06`. `0.0084` accumulated along a 3.2-unit stroke and measured `1.75`
+ * (a wall across a ±1 pond); `0.0045` keeps one splash a small ring, and `DRAG_PEAK_CAP` with the
+ * headroom taper stops the committed wave from piling up (measured `0.24` for the same stroke). */
+const DRAG_RADIUS = 0.06;
+const DRAG_STRENGTH = 0.0045;
+/** The drag's live cap: above it a stroke opens no splash at all, and below it the splash strength
+ * fades linearly to zero as the peak arrives (`strength * (1 - peak / cap)`). The fade is what
+ * keeps the stroke continuous and stops the wave already committed from carrying it past the cap:
+ * measured on the core, `0.0045` with a `0.22` hard skip alone still peaked `0.65`, because the
+ * splashes sent while the gate was open amplify about `0.3 s` later, and a `0.14` cap measured
+ * `0.30` on a slower run. `0.11` leaves room under the product limit of `0.30`. A tap is never
+ * limited. */
+const DRAG_PEAK_CAP = 0.11;
+/** Consecutive drag splashes sit no further apart than this many world units (`0.02`). */
+const DRAG_SPACING_WORLD = 0.02;
+/** Ceiling on the splashes one pointer event may send, so a flick cannot flood the pond. */
+const DRAG_MAX_SPLASHES = 8;
 /** Presets that stand on the floor AABB: `hand_sandbox` and `pour_stream` (§6.7). */
 const FLOOR_PRESETS = new Set([1, 2]);
 /** The 18 §6.3 params, in the order `bslosh_apply_preset` writes them. */
@@ -69,20 +89,28 @@ function queryInt(search, name, fallback) {
     return Number.isFinite(value) ? value : fallback;
 }
 /**
- * Water is the default view. `?preset=…` (named or numeric), `?mode=plume` or an explicit
- * `options.preset` keep the six-pass SSFR plume exactly as it shipped.
+ * The dyed pool is the default view. `?mode=water` keeps the clear tiled pond, `?mode=plume`
+ * (or any `?preset=…`, numeric or named) keeps the six-pass SSFR plume exactly as it shipped, and
+ * an explicit `options.mode` / `options.preset` chooses the same ways.
  */
 function resolveMode(options, search) {
     if (options.mode !== undefined) {
-        return options.mode === 'plume' ? 'plume' : 'water';
+        return options.mode;
     }
     if (options.preset !== undefined) {
         return 'plume';
     }
-    if (search.get('mode') === 'plume') {
+    const requested = search.get('mode');
+    if (requested === 'plume') {
         return 'plume';
     }
-    return search.has('preset') ? 'plume' : 'water';
+    if (requested === 'water') {
+        return 'water';
+    }
+    if (requested === 'dye') {
+        return 'dye';
+    }
+    return search.has('preset') ? 'plume' : 'dye';
 }
 function resolveOptions(options) {
     let search;
@@ -188,6 +216,37 @@ function peakOf(arena) {
         z: ((bestZ + 0.5) / arena.side) * 2 - 1,
     };
 }
+/** Mean `h` over the live pond: the level a splash must return, read-only. */
+function levelOf(arena) {
+    const heights = arena.heights[arena.index];
+    let sum = 0;
+    for (let i = 0; i < heights.length; i += 1) {
+        sum += heights[i];
+    }
+    return sum / heights.length;
+}
+/** Bilinear `h` at a pond coordinate `(x, z)` in `[-1, 1]`, so a capture can sample the wake. */
+function heightAt(arena, x, z) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) {
+        return 0;
+    }
+    const heights = arena.heights[arena.index];
+    const cols = arena.side;
+    const clampIndex = (v) => Math.min(cols - 1, Math.max(0, v));
+    const cx = clampIndex(((x + 1) * 0.5) * cols - 0.5);
+    const cz = clampIndex(((z + 1) * 0.5) * cols - 0.5);
+    const x0 = Math.floor(cx);
+    const z0 = Math.floor(cz);
+    const x1 = Math.min(cols - 1, x0 + 1);
+    const z1 = Math.min(cols - 1, z0 + 1);
+    const fx = cx - x0;
+    const fz = cz - z0;
+    const h00 = heights[z0 * cols + x0];
+    const h10 = heights[z0 * cols + x1];
+    const h01 = heights[z1 * cols + x0];
+    const h11 = heights[z1 * cols + x1];
+    return (h00 * (1 - fx) + h10 * fx) * (1 - fz) + (h01 * (1 - fx) + h11 * fx) * fz;
+}
 /**
  * Wraps the §6.3 arena. One `memory.grow`, then every view is re-read from the grown
  * `memory.buffer`, offsets are 4-byte element offsets, and every `u32` result goes through `>>> 0`.
@@ -279,8 +338,8 @@ async function boot(canvas, options, stats) {
     const { sink, count: drawCount } = createSink(gl);
     stats.lastDrawCalls = drawCount;
     stats.mode = host.mode;
-    if (host.mode === 'water') {
-        startWater(canvas, gl, exports, sink, stats, host);
+    if (host.mode !== 'plume') {
+        startPond(canvas, gl, exports, sink, stats, host);
         return;
     }
     startPlume(canvas, gl, exports, sink, stats, host);
@@ -302,51 +361,172 @@ function createResize(canvas, scale) {
 }
 /** Per-canvas water teardown, so a context restore replaces listeners instead of stacking them. */
 const waterTeardown = new WeakMap();
-/** The default view: the §6.6 pond stepped once per frame and drawn as one heightfield mesh. */
-function startWater(canvas, gl, exports, sink, stats, host) {
+/**
+ * The pond host. `dye` (the default) draws the eight immiscible liquids over a canvas-filling
+ * 96×96 pond; `water` keeps the 48×48 clear tiled pond behind `?mode=water`. Both step the wasm
+ * arena once per frame and draw one mesh; the pointer path, splash strengths and level hooks are
+ * shared, so the calibrated tap/drag numbers stay the same in both modes.
+ */
+function startPond(canvas, gl, exports, sink, stats, host) {
     waterTeardown.get(canvas)?.();
-    const pond = windPond(exports, POND_CELLS, POND_SPACING);
-    const renderer = new WaterRenderer(gl, sink, POND_CELLS);
-    renderer.uploadHeights(pond.heights[pond.index]);
-    const resize = createResize(canvas, () => renderer.resolutionScale());
+    const dye = host.mode === 'dye';
+    const pond = windPond(exports, dye ? DYE_CELLS : POND_CELLS, dye ? DYE_Z_SPACING : POND_SPACING);
+    let water = null;
+    let dyeRenderer = null;
+    let pool = null;
+    if (dye) {
+        dyeRenderer = new DyeRenderer(gl, sink, DYE_CELLS);
+    }
+    else {
+        water = new WaterRenderer(gl, sink, POND_CELLS);
+    }
+    const resize = createResize(canvas, () => (dyeRenderer ?? water).resolutionScale());
     window.addEventListener('resize', resize);
     resize();
+    /** Drawing-buffer aspect, i.e. the pond's world half width in dye mode. */
+    const aspectX = () => {
+        const width = Math.max(1, canvas.width || 1);
+        const height = Math.max(1, canvas.height || 1);
+        return width / height;
+    };
+    /** Dye pond half width in world units; the liquid sim and the mesh share it. */
+    const halfXAt = () => Math.max(0.05, aspectX());
+    if (dyeRenderer !== null) {
+        pool = new DyePool(aspectX());
+        const halfX = aspectX();
+        dyeRenderer.setExtent(halfX, 1);
+        pool.setBounds(halfX, 1);
+    }
+    const firstHeights = pond.heights[pond.index];
+    if (dyeRenderer !== null) {
+        dyeRenderer.uploadHeights(firstHeights);
+    }
+    else {
+        water.uploadHeights(firstHeights);
+    }
     let splashes = 0;
     let lastSplash = null;
     const splashAvailable = () => typeof exports.bslosh_pond_splash === 'function';
     stats.splashCount = () => splashes;
     stats.splashAvailable = splashAvailable;
     stats.lastSplash = () => lastSplash;
-    const runFrame = () => {
+    const runFrame = (dt = POND_STEP_DT) => {
         resize();
         const current = pond.index;
         const next = current === 0 ? 1 : 0;
         // §6.6: `pond_step` writes the next surface (and carries `prev` with it) into `next`.
-        exports.bslosh_pond_step(pond.ptrs[current], pond.len, pond.ptrs[next], pond.len, pond.cells, pond.spacing, POND_STEP_DT);
+        const spacing = dye ? dyeSpacing(aspectX()) : pond.spacing;
+        exports.bslosh_pond_step(pond.ptrs[current], pond.len, pond.ptrs[next], pond.len, pond.cells, spacing, POND_STEP_DT);
         pond.index = next;
-        renderer.uploadHeights(pond.heights[pond.index]);
-        renderer.draw();
+        const heights = pond.heights[pond.index];
+        if (dyeRenderer !== null && pool !== null) {
+            const halfX = halfXAt();
+            pool.setBounds(halfX, 1);
+            pool.step(dt);
+            dyeRenderer.setExtent(halfX, 1);
+            dyeRenderer.uploadHeights(heights);
+            dyeRenderer.draw(pool.blobs);
+        }
+        else {
+            water.uploadHeights(heights);
+            water.draw();
+        }
         stats.frames += 1;
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mobile = window.matchMedia('(pointer: coarse)').matches;
     /** One splash goes to the engine; a module without the export gets none (no JS height writes). */
-    const splashAt = (point, strength) => {
-        if (point === null) {
+    const splashAt = (point, radius, strength) => {
+        // A pointer off the pond sends nothing: clamping would stack a fast drag's splashes on the rim.
+        if (point === null || !point.inside) {
             return;
         }
         const x = Math.min(1, Math.max(-1, point.x));
         const z = Math.min(1, Math.max(-1, point.z));
         const sent = splashAvailable();
-        lastSplash = { x, z, radius: TAP_RADIUS, strength, sent };
+        lastSplash = { x, z, radius, strength, sent };
         if (!sent) {
             return;
         }
-        exports.bslosh_pond_splash(pond.ptrs[pond.index], pond.len, pond.cells, pond.spacing, x, z, TAP_RADIUS, strength);
+        exports.bslosh_pond_splash(pond.ptrs[pond.index], pond.len, pond.cells, pond.spacing, x, z, radius, strength);
         splashes += 1;
         if (reducedMotion) {
             runFrame();
         }
+    };
+    /** A pond `x` in `[-1, 1]` as the world coordinate the liquid sim uses (half width = aspect). */
+    const worldX = (pondX) => pondX * halfXAt();
+    /** Tap: a `1.6` radial push where the finger landed, so the nearest liquids part. */
+    const stirTap = (point) => {
+        if (pool === null || point === null) {
+            return;
+        }
+        pool.stir(worldX(point.x), point.z, 0, 0, 1.6, POND_STEP_DT);
+    };
+    /** Drag: `60×` the world delta per event along the finger, with a `0.35` radial falloff. */
+    const stirDrag = (from, to) => {
+        if (pool === null) {
+            return;
+        }
+        const halfX = halfXAt();
+        pool.stir(to.x * halfX, to.z, (to.x - from.x) * halfX * 60, (to.z - from.z) * 60, 0.35, POND_STEP_DT);
+    };
+    /**
+     * The drag's per-splash strength at the live peak: full well below `DRAG_PEAK_CAP`, fading
+     * linearly to zero as it arrives. The fade keeps the stroke continuous while the wave already
+     * committed by earlier splashes cannot push the peak past the cap.
+     */
+    const dragStrengthNow = () => {
+        const peak = peakOf(pond).max;
+        if (!(peak < DRAG_PEAK_CAP)) {
+            return 0;
+        }
+        return DRAG_STRENGTH * (1 - peak / DRAG_PEAK_CAP);
+    };
+    /**
+     * A drag splashes along the segment from the pointer's last plane point to the current one,
+     * spaced by `DRAG_SPACING_WORLD` world units and capped at `DRAG_MAX_SPLASHES`, so a fast flick
+     * still trails one continuous wake instead of a dotted line; the liquids are stirred along it.
+     * Above `DRAG_PEAK_CAP` the stroke opens no splash (a long stroke would pile up a wall), and
+     * below it the splash strength fades with the headroom; the next event resumes the stroke from
+     * the last plane point, because that point was already recorded.
+     */
+    const dragTo = (pointerId, point) => {
+        if (point === null || !point.inside) {
+            lastPoints.set(pointerId, null);
+            return;
+        }
+        const from = lastPoints.get(pointerId) ?? null;
+        lastPoints.set(pointerId, point);
+        if (from === null) {
+            const strength = dragStrengthNow();
+            if (strength > 0) {
+                splashAt(point, DRAG_RADIUS, strength);
+            }
+            stirDrag(point, point);
+            return;
+        }
+        const span = dye
+            ? Math.hypot((point.x - from.x) * halfXAt(), point.z - from.z)
+            : Math.hypot(pondToWorld(point.x - from.x), pondToWorld(point.z - from.z));
+        if (!(span > 0)) {
+            const strength = dragStrengthNow();
+            if (strength > 0) {
+                splashAt(point, DRAG_RADIUS, strength);
+            }
+            stirDrag(from, point);
+            return;
+        }
+        const count = Math.min(DRAG_MAX_SPLASHES, Math.max(1, Math.ceil(span / DRAG_SPACING_WORLD)));
+        for (let i = 1; i <= count; i += 1) {
+            const strength = dragStrengthNow();
+            if (!(strength > 0)) {
+                break;
+            }
+            const t = i / count;
+            splashAt({ x: from.x + (point.x - from.x) * t, z: from.z + (point.z - from.z) * t, inside: point.inside }, DRAG_RADIUS, strength);
+        }
+        stirDrag(from, point);
     };
     const pondAt = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
@@ -355,30 +535,49 @@ function startWater(canvas, gl, exports, sink, stats, host) {
         }
         const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
         const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+        if (dye) {
+            // Top-down with no camera: the canvas rectangle is the pond, so screen `x,y` is pond `x,z`.
+            return { x: ndcX, z: ndcY, inside: Math.abs(ndcX) <= 1 && Math.abs(ndcY) <= 1 };
+        }
         const aspect = (canvas.clientWidth || rect.width) / (canvas.clientHeight || rect.height);
         return waterCameraRay(ndcX, ndcY, aspect);
     };
     stats.pointToPond = pondAt;
     stats.peak = () => peakOf(pond);
-    // One splash per active pointer: touch and mouse both drive the same path, multi-touch safe.
+    stats.level = () => levelOf(pond);
+    stats.height = (x, z) => heightAt(pond, x, z);
+    stats.blobs = () => (pool === null ? null : pool.snapshot());
+    // One splash stream per active pointer id: touch and mouse both drive the same path, so two
+    // fingers splash two wakes. `lastPoints` holds the plane point each pointer reported last.
     const pointers = new Set();
+    const lastPoints = new Map();
     const onDown = (event) => {
         if (pointers.has(event.pointerId)) {
             return;
         }
         pointers.add(event.pointerId);
         event.preventDefault();
-        splashAt(pondAt(event.clientX, event.clientY), TAP_STRENGTH);
+        const point = pondAt(event.clientX, event.clientY);
+        lastPoints.set(event.pointerId, point);
+        splashAt(point, TAP_RADIUS, TAP_STRENGTH);
+        stirTap(point);
     };
     const onMove = (event) => {
         if (!pointers.has(event.pointerId)) {
             return;
         }
+        // A mouse that released outside the window still reports moves; without a button it is up.
+        if (event.pointerType === 'mouse' && event.buttons === 0) {
+            pointers.delete(event.pointerId);
+            lastPoints.delete(event.pointerId);
+            return;
+        }
         event.preventDefault();
-        splashAt(pondAt(event.clientX, event.clientY), DRAG_STRENGTH);
+        dragTo(event.pointerId, pondAt(event.clientX, event.clientY));
     };
     const onUp = (event) => {
         pointers.delete(event.pointerId);
+        lastPoints.delete(event.pointerId);
     };
     const onContextMenu = (event) => {
         event.preventDefault();
@@ -399,22 +598,22 @@ function startWater(canvas, gl, exports, sink, stats, host) {
         // restored context logs `INVALID_OPERATION: object does not belong to this context`, so the
         // dead renderer is left to the GC like the plume's.
     });
-    stats.look = () => ({ ok: false, reason: 'water mode exposes no plume look knobs' });
+    stats.look = () => ({ ok: false, reason: 'the pond modes expose no plume look knobs' });
     // First frame before `ready` resolves, so a capture never races the loop.
     runFrame();
     if (!reducedMotion) {
         stats.handle = startLoop(canvas, {
             frame: runFrame,
             setResolutionScale: (scale) => {
-                renderer.setResolutionScale(scale);
+                (dyeRenderer ?? water).setResolutionScale(scale);
                 resize();
             },
             rebuild: () => {
-                // `webglcontextrestored` invalidates every GL object on the old context; `startWater`
+                // `webglcontextrestored` invalidates every GL object on the old context; `startPond`
                 // disposes the dead renderer and replaces this canvas's listeners.
                 stats.handle?.stop();
                 stats.handle = null;
-                startWater(canvas, gl, exports, sink, stats, host);
+                startPond(canvas, gl, exports, sink, stats, host);
             },
         }, { mobile });
     }
@@ -517,11 +716,14 @@ export function mount(canvas, options = {}) {
         arena: null,
         live: 0,
         look: null,
-        mode: options.mode ?? 'water',
+        mode: options.mode ?? 'dye',
         splashCount: () => 0,
         splashAvailable: () => false,
         lastSplash: () => null,
         peak: () => null,
+        level: () => null,
+        height: () => null,
+        blobs: () => null,
         pointToPond: () => null,
     };
     const ready = boot(canvas, options, stats);
@@ -535,6 +737,15 @@ export function mount(canvas, options = {}) {
         },
         pondPeak() {
             return stats.peak();
+        },
+        pondLevel() {
+            return stats.level();
+        },
+        pondHeight(x, z) {
+            return stats.height(x, z);
+        },
+        dyeBlobs() {
+            return stats.blobs();
         },
         pointToPond(clientX, clientY) {
             return stats.pointToPond(clientX, clientY);

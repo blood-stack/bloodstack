@@ -10,7 +10,7 @@
  * result arrives through the constructor (`floatTargets`), and shader compilation is the only place
  * a failure can surface, once, at mount.
  */
-import { BLOOM_FRAGMENT, COMPOSITE_FRAGMENT, DEPTH_FRAGMENT, FILTER_FRAGMENT, FULLSCREEN_VERTEX, SPLAT_VERTEX, THICKNESS_FRAGMENT, WATER_FRAGMENT, WATER_VERTEX, } from './shaders.js';
+import { BLOOM_FRAGMENT, COMPOSITE_FRAGMENT, DEPTH_FRAGMENT, DYE_FRAGMENT, DYE_VERTEX, FILTER_FRAGMENT, FULLSCREEN_VERTEX, SPLAT_VERTEX, THICKNESS_FRAGMENT, WATER_FRAGMENT, WATER_VERTEX, } from './shaders.js';
 const PALETTE_HEX = {
     iridescent_c4d: {
         ground: '#05060c',
@@ -969,6 +969,414 @@ export class WaterRenderer {
         this.u1f('uSpecGain', WATER_SPEC_GAIN);
         this.u1f('uCool', WATER_COOL);
         this.u1f('uSpecPower', WATER_SPEC_POWER);
+        gl.bindVertexArray(this.vao);
+        this.sink.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+        this.sink.endFrame();
+        gl.bindVertexArray(null);
+    }
+    dispose() {
+        if (this.disposed) {
+            return;
+        }
+        this.disposed = true;
+        const gl = this.gl;
+        gl.deleteVertexArray(this.vao);
+        gl.deleteBuffer(this.vertexBuffer);
+        gl.deleteBuffer(this.indexBuffer);
+        gl.deleteProgram(this.program);
+        this.locations.clear();
+    }
+}
+/* -------------------------------------------------------------------------------------------------
+ * Dye mode (card `dye-renderer`, docs/render-spec.md "Dye mode")
+ *
+ * The whole canvas is one top-down pond of eight immiscible dyed liquids. The wasm pond is the same
+ * `bslosh_pond_reset` / `bslosh_pond_step` arena as water mode at 96×96 cells; the mesh spans the
+ * canvas rectangle (`x ∈ [-aspect, aspect]`, `z ∈ [-1, 1]`) and `gl_Position` maps world `x/z`
+ * straight to clip space, so there is no camera and no horizon. One `drawElements` paints it all.
+ *
+ * The core takes one pitch for both axes, so the page passes `dyeSpacing(aspect)` — the finer of
+ * the two world pitches — which keeps `c * dt / spacing` under the §6.6 `0.45` bound in portrait
+ * and landscape alike.
+ * ----------------------------------------------------------------------------------------------- */
+/** Dye pond cells per side: `96 × 96 = 9,216` cells, `3 * cells` f32 per arena block. */
+export const DYE_CELLS = 96;
+/** Cell pitch in `z`; the pond spans `z ∈ [-1, 1]` over `95` gaps. */
+export const DYE_Z_SPACING = 2 / (DYE_CELLS - 1);
+/** `c * dt / spacing` at the finest pitch: `0.1583` in landscape, `0.343` at a 390×844 phone. */
+export const DYE_CFL = POND_WAVE_C * POND_STEP_DT / DYE_Z_SPACING;
+/** Surface height gain; a `0.03` ripple reads as `0.0096` world units. */
+export const DYE_HEIGHT_SCALE = 0.32;
+/** The fixed view point above the pool, for Fresnel and the specular. */
+export const DYE_EYE = [0, 2.2, 0];
+/** Every liquid's radius, in world units. */
+export const DYE_BLOB_RADIUS = 0.46;
+/** Initial ring radius of the eight liquids around the pool centre, in world `z` units. */
+export const DYE_BLOB_RING = 0.62;
+/** Soft repulsion and stir falloff radius, in world units; a tap parts the whole pool. */
+export const DYE_STIR_RADIUS = 2.0;
+/** Velocity kept per frame (`v *= 0.94`). */
+const DYE_DECAY = 0.94;
+/**
+ * The card's eight immiscible liquids, in display space: navy, teal, emerald, amber, crimson,
+ * magenta, violet, cream. Written straight to the fragment output, so no tone map touches them.
+ */
+export const DYE_COLORS = [
+    [0.10, 0.22, 0.55],
+    [0.04, 0.56, 0.55],
+    [0.06, 0.72, 0.50],
+    [0.97, 0.62, 0.04],
+    [0.90, 0.10, 0.29],
+    [0.85, 0.28, 0.94],
+    [0.47, 0.22, 0.94],
+    [0.99, 0.89, 0.62],
+];
+/** World pitch along `x`: `(2 * aspect) / (cells - 1)`, the card's aspect-fitted spacing. */
+export function dyeXSpacing(aspect) {
+    const safe = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+    return (2 * safe) / (DYE_CELLS - 1);
+}
+/**
+ * The one pitch handed to `bslosh_pond_step`: the finer of the two world pitches, so the CFL
+ * number the core checks covers both axes.
+ */
+export function dyeSpacing(aspect) {
+    return Math.min(DYE_Z_SPACING, dyeXSpacing(aspect));
+}
+/**
+ * The eight liquids. They start on a ring around the centre, never overlap (`min = (r_a + r_b) *
+ * 0.9`), bounce off the pond edges and are stirred by the same pointer events that splash the
+ * surface: a tap pushes radially, a drag pushes along the drag direction.
+ */
+export class DyePool {
+    liquids;
+    halfX;
+    halfZ = 1;
+    constructor(aspect = 1.6) {
+        this.halfX = Math.max(0.05, Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
+        const count = DYE_COLORS.length;
+        this.liquids = DYE_COLORS.map((color, index) => {
+            const angle = (index / count) * Math.PI * 2;
+            return {
+                x: Math.cos(angle) * DYE_BLOB_RING * this.halfX,
+                z: Math.sin(angle) * DYE_BLOB_RING,
+                vx: 0,
+                vz: 0,
+                r: DYE_BLOB_RADIUS,
+                color,
+            };
+        });
+    }
+    /** The live liquids; the renderer reads them, nothing else should write them. */
+    get blobs() {
+        return this.liquids;
+    }
+    /** Current pond extents: `x ∈ [-halfX, halfX]`, `z ∈ [-halfZ, halfZ]`, in world units. */
+    setBounds(halfX, halfZ) {
+        if (Number.isFinite(halfX) && halfX > 0) {
+            this.halfX = halfX;
+        }
+        if (Number.isFinite(halfZ) && halfZ > 0) {
+            this.halfZ = halfZ;
+        }
+    }
+    /**
+     * One push at a world point. A tap passes `dirX = dirZ = 0` and `push = 1.6` (radial); a drag
+     * passes its world segment scaled by `60` and `push = 0.35`, so the liquids follow the finger.
+     */
+    stir(x, z, dirX, dirZ, push, dt) {
+        const step = timeStep(dt);
+        for (const blob of this.liquids) {
+            const dx = blob.x - x;
+            const dz = blob.z - z;
+            const distance = Math.hypot(dx, dz);
+            const fall = Math.max(0, 1 - distance / DYE_STIR_RADIUS);
+            if (!(fall > 0)) {
+                continue;
+            }
+            const ux = distance > 1e-6 ? dx / distance : 0;
+            const uz = distance > 1e-6 ? dz / distance : 0;
+            blob.vx += (dirX * 0.9 + ux * push) * fall * step * 30;
+            blob.vz += (dirZ * 0.9 + uz * push) * fall * step * 30;
+        }
+    }
+    /** `x += vx * dt`, `v *= 0.94`, a half-speed bounce at the pond edges, then pairwise separation. */
+    step(dt) {
+        const step = timeStep(dt);
+        const halfX = this.halfX;
+        const halfZ = this.halfZ;
+        for (const blob of this.liquids) {
+            blob.x += blob.vx * step;
+            blob.z += blob.vz * step;
+            blob.vx *= DYE_DECAY;
+            blob.vz *= DYE_DECAY;
+            // The centre bounces at the pond rectangle, so a rim liquid hangs half over the edge. The
+            // inset form (`half - r`) cannot hold eight liquids at `min = (ra + rb) * 0.9` (the centre
+            // rectangle is 2.28 × 1.08 and eight of them need 2.48 × 0.83), so the pool would be jammed:
+            // the liquids would stop overlapping but could never respond to a tap. The full rectangle
+            // holds them with slack, and the measured settled state has zero overlap.
+            const limitX = Math.max(0, halfX);
+            const limitZ = Math.max(0, halfZ);
+            if (blob.x < -limitX) {
+                blob.x = -limitX;
+                blob.vx = Math.abs(blob.vx) * 0.5;
+            }
+            else if (blob.x > limitX) {
+                blob.x = limitX;
+                blob.vx = -Math.abs(blob.vx) * 0.5;
+            }
+            if (blob.z < -limitZ) {
+                blob.z = -limitZ;
+                blob.vz = Math.abs(blob.vz) * 0.5;
+            }
+            else if (blob.z > limitZ) {
+                blob.z = limitZ;
+                blob.vz = -Math.abs(blob.vz) * 0.5;
+            }
+        }
+        // Soft repulsion: two liquids never overlap, and every pair is pushed apart half each.
+        for (let i = 0; i < this.liquids.length; i += 1) {
+            for (let j = i + 1; j < this.liquids.length; j += 1) {
+                const a = this.liquids[i];
+                const b = this.liquids[j];
+                const dx = b.x - a.x;
+                const dz = b.z - a.z;
+                const distance = Math.hypot(dx, dz);
+                const min = (a.r + b.r) * 0.9;
+                if (distance < min && distance > 1e-6) {
+                    const push = (min - distance) * 0.5;
+                    const ux = dx / distance;
+                    const uz = dz / distance;
+                    a.x -= ux * push;
+                    a.z -= uz * push;
+                    b.x += ux * push;
+                    b.z += uz * push;
+                }
+            }
+        }
+    }
+    /** Copies the eight positions for `bslosh.dyeBlobs()`; a caller can read but never move them. */
+    snapshot() {
+        return this.liquids.map((blob) => ({ x: blob.x, z: blob.z, r: blob.r, color: blob.color }));
+    }
+}
+/** Clamp a frame delta into the range the sim was calibrated at (`1/240 .. 1/20`). */
+function timeStep(dt) {
+    if (!Number.isFinite(dt) || dt <= 0) {
+        return 1 / 60;
+    }
+    return Math.min(1 / 20, Math.max(1 / 240, dt));
+}
+/**
+ * One heightfield mesh over the whole canvas, drawn once. `x,z` follow the canvas aspect (so the
+ * mesh exactly fills the rectangle), `y` is the stepped pond height, and the normal is the height
+ * gradient. Everything is rewritten into one persistent interleaved array and uploaded with one
+ * `bufferSubData` per frame.
+ */
+export class DyeRenderer {
+    gl;
+    sink;
+    cells;
+    program;
+    vertexBuffer;
+    indexBuffer;
+    vao;
+    vertices;
+    indexCount;
+    blobData = new Float32Array(DYE_COLORS.length * 3);
+    colData = new Float32Array(DYE_COLORS.length * 3);
+    locations = new Map();
+    halfX = 1;
+    halfZ = 1;
+    scale = 1;
+    disposed = false;
+    constructor(gl, sink, cells = DYE_CELLS) {
+        this.gl = gl;
+        this.sink = sink;
+        this.cells = Math.max(2, Math.round(cells));
+        const { program } = link(gl, DYE_VERTEX, DYE_FRAGMENT, 'dye');
+        this.program = program;
+        const side = this.cells;
+        this.vertices = new Float32Array(side * side * 6);
+        const quads = (side - 1) * (side - 1);
+        const indices = new Uint16Array(quads * 6);
+        let cursor = 0;
+        for (let iz = 0; iz < side - 1; iz += 1) {
+            for (let ix = 0; ix < side - 1; ix += 1) {
+                const a = iz * side + ix;
+                const b = a + 1;
+                const c = a + side;
+                const d = c + 1;
+                indices[cursor] = a;
+                indices[cursor + 1] = b;
+                indices[cursor + 2] = c;
+                indices[cursor + 3] = b;
+                indices[cursor + 4] = d;
+                indices[cursor + 5] = c;
+                cursor += 6;
+            }
+        }
+        this.indexCount = indices.length;
+        const vertexBuffer = gl.createBuffer();
+        const indexBuffer = gl.createBuffer();
+        const vao = gl.createVertexArray();
+        if (!vertexBuffer || !indexBuffer || !vao) {
+            throw new Error('bslosh: could not create the dye mesh buffers');
+        }
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        this.vertexBuffer = vertexBuffer;
+        this.indexBuffer = indexBuffer;
+        this.vao = vao;
+    }
+    resolutionScale() {
+        return this.scale;
+    }
+    setResolutionScale(scale) {
+        this.scale = Math.min(1, Math.max(0.5, scale));
+    }
+    /** World half extents of the canvas rectangle; the pond fills it exactly. */
+    setExtent(halfX, halfZ) {
+        if (Number.isFinite(halfX) && halfX > 0) {
+            this.halfX = halfX;
+        }
+        if (Number.isFinite(halfZ) && halfZ > 0) {
+            this.halfZ = halfZ;
+        }
+    }
+    /**
+     * Rewrites `x,z` to fill the rectangle, `y = h * 0.32` and the height-gradient normal, then
+     * uploads the whole interleaved array once. The slope is clamped to 45°, like water mode.
+     */
+    uploadHeights(heights) {
+        if (this.disposed) {
+            return;
+        }
+        const side = this.cells;
+        if (heights.length < side * side) {
+            return;
+        }
+        const vertices = this.vertices;
+        const k = DYE_HEIGHT_SCALE;
+        const halfX = this.halfX;
+        const halfZ = this.halfZ;
+        const pitchX = (2 * halfX) / (side - 1);
+        const pitchZ = (2 * halfZ) / (side - 1);
+        for (let iz = 0; iz < side; iz += 1) {
+            for (let ix = 0; ix < side; ix += 1) {
+                const cell = iz * side + ix;
+                const slot = cell * 6;
+                const h = heights[cell];
+                const hLeft = ix > 0 ? heights[cell - 1] : h;
+                const hRight = ix + 1 < side ? heights[cell + 1] : h;
+                const hUp = iz > 0 ? heights[cell - side] : h;
+                const hDown = iz + 1 < side ? heights[cell + side] : h;
+                const stepX = ix > 0 && ix + 1 < side ? 2 * pitchX : pitchX;
+                const stepZ = iz > 0 && iz + 1 < side ? 2 * pitchZ : pitchZ;
+                let slopeX = (k * (hRight - hLeft)) / stepX;
+                let slopeZ = (k * (hDown - hUp)) / stepZ;
+                const slope = Math.hypot(slopeX, slopeZ);
+                if (slope > 1) {
+                    slopeX /= slope;
+                    slopeZ /= slope;
+                }
+                const normalLength = Math.hypot(slopeX, 1, slopeZ);
+                vertices[slot] = ix * pitchX - halfX;
+                vertices[slot + 1] = h * k;
+                vertices[slot + 2] = iz * pitchZ - halfZ;
+                vertices[slot + 3] = -slopeX / normalLength;
+                vertices[slot + 4] = 1 / normalLength;
+                vertices[slot + 5] = -slopeZ / normalLength;
+            }
+        }
+        const gl = this.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+    }
+    location(name) {
+        if (this.locations.has(name)) {
+            return this.locations.get(name) ?? null;
+        }
+        const location = this.gl.getUniformLocation(this.program, name);
+        this.locations.set(name, location);
+        return location;
+    }
+    u1f(name, value) {
+        const location = this.location(name);
+        if (location) {
+            this.gl.uniform1f(location, value);
+        }
+    }
+    u3f(name, colour) {
+        const location = this.location(name);
+        if (location) {
+            this.gl.uniform3f(location, colour[0], colour[1], colour[2]);
+        }
+    }
+    u3v(name, data) {
+        const location = this.location(name);
+        if (location) {
+            this.gl.uniform3fv(location, data);
+        }
+    }
+    /** Packs the eight liquids into `uBlob` (x, z, r) and `uCol` (the fixed palette). */
+    packBlobs(blobs) {
+        const blobData = this.blobData;
+        const colData = this.colData;
+        const slots = DYE_COLORS.length;
+        const count = Math.min(slots, blobs.length);
+        for (let i = 0; i < slots; i += 1) {
+            if (i < count) {
+                const blob = blobs[i];
+                blobData[i * 3] = blob.x;
+                blobData[i * 3 + 1] = blob.z;
+                blobData[i * 3 + 2] = blob.r;
+                colData[i * 3] = blob.color[0];
+                colData[i * 3 + 1] = blob.color[1];
+                colData[i * 3 + 2] = blob.color[2];
+            }
+            else {
+                // A short list never wins the nearest-blob search: far away, unit radius, black.
+                blobData[i * 3] = -99;
+                blobData[i * 3 + 1] = -99;
+                blobData[i * 3 + 2] = 1;
+                colData[i * 3] = 0;
+                colData[i * 3 + 1] = 0;
+                colData[i * 3 + 2] = 0;
+            }
+        }
+    }
+    /** One draw call: clear the canvas to the pool depth, then the whole dyed surface. */
+    draw(blobs) {
+        if (this.disposed) {
+            return;
+        }
+        const gl = this.gl;
+        const width = Math.max(1, gl.drawingBufferWidth);
+        const height = Math.max(1, gl.drawingBufferHeight);
+        this.sink.beginFrame();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, width, height);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.depthMask(false);
+        gl.clearColor(0.04, 0.06, 0.1, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(this.program);
+        this.u1f('uHalfX', this.halfX);
+        this.u1f('uHalfZ', this.halfZ);
+        this.u3f('uEye', DYE_EYE);
+        this.packBlobs(blobs);
+        this.u3v('uBlob', this.blobData);
+        this.u3v('uCol', this.colData);
         gl.bindVertexArray(this.vao);
         this.sink.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
         this.sink.endFrame();
