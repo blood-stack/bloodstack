@@ -1,6 +1,6 @@
 # Add the four unlisted public Blood projects
 
-The showlist lists 32 projects. The `blood-stack` organisation has 40
+The showcase lists 32 projects. The `blood-stack` organisation has 40
 repositories: 39 projects plus `.github`. Four public projects are missing
 from the showcase: `bpdf`, `bskills`, `bspotify` and `blunge`. Private
 `b2fa`, `bespoke` and `bxyt` stay off the public page by decision.
