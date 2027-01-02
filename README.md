@@ -39,7 +39,7 @@ WebAssembly.
 | Project | Try it |
 |---|---|
 | [Bullet](https://github.com/blood-stack/bullet) | Aim from the rooftop and follow each lethal shot in slow motion. |
-| [brightwick](https://github.com/blood-stack/brightwick) | In Brightwick 4.2, press B then 7 or choose Menu → Dance → Break to lead the family in the plaza. |
+| [brightwick](https://github.com/blood-stack/brightwick) | In Brightwick 4.3, press T and choose Living room to hear Whisper My Name. Press B then 7 to dance with the family. |
 | [bvid](https://github.com/blood-stack/bvid) | Pause the video simulation and advance 100 ms to compare the two frame counts. |
 | [bond](https://github.com/blood-stack/bond) | Zoom the photo wall, then fit all 24 tiles. |
 | [Bloodstack](https://github.com/blood-stack/bloodstack) | Adjust and reset the live fluid background. |
