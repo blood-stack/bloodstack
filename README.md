@@ -137,7 +137,9 @@ demo URLs; it needs Chrome, the GPU angle flags it sets, and ffmpeg.
 
 Beat lives in `plans/prototype/beat/`, Bullet in `plans/prototype/bullet/`, bslosh in
 `plans/prototype/bslosh/`, and blunge in `plans/prototype/blunge/`. Bullet and bslosh ship from
-their sibling checkouts; blunge's page is the 97,631-byte `dist/index.html` copied unchanged. From
+their sibling checkouts. Blunge's 97,631-byte `dist/index.html` is copied by
+`node scripts/blunge-page.mjs`, which adds only the link-preview tags and the 1280x640 card; run it
+with `--check` to prove the copy still matches the game page. From
 the sibling
 checkout run `node scripts/publish.mjs`, then `node scripts/publish.mjs --verify` after deployment to
 compare every release file. Publish the game files and `social-preview.png` together, including the

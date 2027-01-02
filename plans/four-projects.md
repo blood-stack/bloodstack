@@ -41,6 +41,12 @@ from the showcase: `bpdf`, `bskills`, `bspotify` and `blunge`. Private
 - `fps-tuning.test.mjs` was stale against the published Bullet runtime
   (`qualityControl` returns a level number now); it was rewritten to the
   shipped contract, matching `bullet/tests/runtime.mjs`.
+- `scripts/blunge-page.mjs` copies the game page and adds only the preview
+  tags; `--check` passes against the committed copy. The 1280x640 card is the
+  real arena capture, cropped, not drawn.
+- Live: `/#bpdf`, `/#bskills`, `/#bspotify` and `/#blunge` exist, `/blunge`
+  returns 307 to `/blunge/`, the page serves 98442 bytes, and
+  `social-preview.png` on the apex is byte-identical to the committed card.
 
 ## Facts used
 
